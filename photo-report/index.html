@@ -60,8 +60,8 @@ const STEPS=[
 // view: rot — з якого боку дивимось (0 — знизу схеми, 180 — згори), tilt — нахил, length — масштаб, focus — центр кадру (% довжини).
 // flip: true — секцію фотографують з верхнього боку схеми, тому її показано перевернутою, як у кадрі.
 const PLANOGRAMS={
-  "inline-b2b-5m":{"title":"Apple Shop Core · Inline Back to Back · 5.00 m","image":"planograms/inline-b2b-5m.png","width":2000,"height":456,
-    "tables":[[0.85,49.05],[51.2,99.4]],"topY":[3.3,96.9],"cornerR":0.07,"banner":50.15,"bannerImages":["planograms/banner-mac.png","planograms/banner-iphone.png"],
+  "inline-b2b-5m":{"title":"Apple Shop Core · Inline Back to Back · 5.00 m","image":"inline-b2b-5m.png","width":2000,"height":456,
+    "tables":[[0.85,49.05],[51.2,99.4]],"topY":[3.3,96.9],"cornerR":0.07,"banner":50.15,"bannerImages":["banner-mac.png","banner-iphone.png"],
     "sideLabels":[{"text":"iPhone","table":1,"edge":"bottom"},{"text":"Apple Watch","table":1,"edge":"top"},{"text":"iMac","table":0,"edge":"top"},{"text":"MacBook","table":0,"edge":"bottom"}],
     "views":[
       {"name":"Сторона iPhone","hint":"Станьте біля правого кута столу з iPhone. У кадрі — обидва столи і банер посередині.","view":{"rot":50,"tilt":78,"length":320,"focus":60,"persp":550,"down":7},"cam":[101.5,116]},
@@ -88,7 +88,7 @@ const PLANOGRAMS={
       {"name":"MacBook","hint":"2 MacBook і 2 цінники праворуч від них.","x":22.25,"y":58.8,"w":22.75,"h":33.8,"view":{"rot":0,"tilt":50,"length":1100,"focus":34,"fy":71,"persp":310,"down":-5,"zc":1}}
     ],
     "closeup":[
-      {"name":"Пристрій зблизька","hint":"Будь-який пристрій разом із цінником.","plan":{"image":"planograms/closeup-iphone.png","width":1870,"height":1430,"tables":[[0,100]],"topY":[0,100],"cornerR":0,"banner":null,"legs":false,"edges":"front"},"view":{"rot":0,"tilt":40,"length":360,"focus":49,"fy":55.5,"persp":500,"down":3,"zc":1}}
+      {"name":"Пристрій зблизька","hint":"Будь-який пристрій разом із цінником.","plan":{"image":"closeup-iphone.png","width":1870,"height":1430,"tables":[[0,100]],"topY":[0,100],"cornerR":0,"banner":null,"legs":false,"edges":"front"},"view":{"rot":0,"tilt":40,"length":360,"focus":49,"fy":55.5,"persp":500,"down":3,"zc":1}}
     ],
     "accessories":[
       {"name":"Аксесуари","placeholder":"Apple Accessories","repeat":true}
