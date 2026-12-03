@@ -42,6 +42,12 @@
 .z-banner{backface-visibility:hidden!important;background:#eceef1 no-repeat 50% 0/100% auto;outline:1px solid #c3c9d2;border-radius:6px}
 .z-pin{width:1px;height:1px}
 .z-tag{position:absolute;z-index:2;transform:translate(-50%,-50%);background:#1468df;color:#fff;font:600 10px/1 -apple-system,Arial,sans-serif;padding:3px 7px;border-radius:9px;white-space:nowrap;pointer-events:none;box-shadow:0 1px 4px #14213d40}
+.z-carpet{background:#47484b;box-shadow:0 0 0 3px #6b5a50;border-radius:2px}
+.z-panel{background:#62666c;outline:1px solid #4d5056}
+.z-leg2{background:#3d3e42;outline:1px solid #2c2d30}
+.z-apron{background:#2f3033}
+.plan-map-layout{position:relative;width:100%;background:#47484b;border-radius:6px;box-shadow:0 0 0 2px #6b5a50}
+.plm-table{position:absolute;background-size:100% 100%;outline:1px solid #b9c0ca}
 .z-label{position:absolute;z-index:3;right:9px;top:6px;font-size:11px;color:#8a93a0}
 </style></head><body><div class="app"><header><div class="muted">APPLE • МЕРЧАНДАЙЗИНГ</div><h1>Фото-звіт бренд-зони</h1></header><main id="root"></main></div><script>
 const STORES = [{"id": "1622308", "name": "CITRUS LAVYNA"}, {"id": "722052", "name": "COMFY GLOBAL UA"}, {"id": "562587", "name": "COMFY FORUM"}, {"id": "3527801", "name": "CITRUS RESPUBLIKA"}, {"id": "548053", "name": "COMFY KOSMOPOLIT"}, {"id": "722050", "name": "COMFY CITY CENTER"}, {"id": "4145313", "name": "FOXTROT AEROMALL"}, {"id": "4439672", "name": "FOXTROT TERMINAL"}, {"id": "4145314", "name": "FOXTROT BUCHA"}, {"id": "4520516", "name": "FOXTROT CHABANI ТРЦ GALLERY"}, {"id": "1657014", "name": "FOXTROT HOLLYWOOD"}, {"id": "4145308", "name": "FOXTROT TYTOVA"}, {"id": "2069977", "name": "FOXTROT DNIPRO KARAVAN"}, {"id": "2070027", "name": "KTC ARSEN"}, {"id": "722061", "name": "FOXTROT MAZEPY"}, {"id": "3527809", "name": "FOXTROT NIKOLSKYI"}, {"id": "2069984", "name": "FOXTROT PROMENADA PARK"}, {"id": "1657024", "name": "FOXTROT PROSPEKT"}, {"id": "2069985", "name": "FOXTROT HORODOK"}, {"id": "1657030", "name": "FOXTROT VIKTORIIA GARDENS"}, {"id": "1856990", "name": "CITRUS LYUBAVA"}, {"id": "2069996", "name": "FOXTROT LVIV FORUM"}, {"id": "2339809", "name": "CITRUS YAVORNYTSKOHO"}, {"id": "1303043", "name": "CITRUS KARAVAN"}, {"id": "3506876", "name": "ALLO RESPUBLIKA"}, {"id": "562585", "name": "COMFY EKVATOR"}, {"id": "1656948", "name": "COMFY VEGA"}, {"id": "422865", "name": "COMFY MOST CITY"}, {"id": "562588", "name": "COMFY SHEVCHENKA"}, {"id": "839621", "name": "ALLO OCEAN PLAZA"}, {"id": "1303057", "name": "CITRUS POTEMKINSKA"}, {"id": "562604", "name": "FOXTROT PIRAMIDA"}, {"id": "633392", "name": "FOXTROT KOSMOPOLIT"}, {"id": "3506874", "name": "CITRUS DEPOT"}, {"id": "1975846", "name": "CITRUS VICTORY PLAZA"}, {"id": "765113", "name": "ALLO RAYON"}, {"id": "2339807", "name": "CITRUS RIVERMALL"}, {"id": "3527807", "name": "FOXTROT RESPUBLIKA"}, {"id": "2922132", "name": "COMFY NEW WAY"}, {"id": "546452", "name": "FOXTROT DREAMTOWN 2"}, {"id": "422873", "name": "COMFY RIVYERA"}, {"id": "3369711", "name": "FOXTROT RETROVILLE"}, {"id": "765075", "name": "ALLO PIRAMIDA"}, {"id": "4145309", "name": "FOXTROT OCEAN PLAZA"}, {"id": "1657028", "name": "FOXTROT PORT CITY"}, {"id": "809740", "name": "ALLO OASIS"}, {"id": "1303308", "name": "ALLO POKROVSKA"}, {"id": "1303053", "name": "CITRUS KHRESHCHATYK"}, {"id": "546443", "name": "FOXTROT KNYAHYNI"}, {"id": "765112", "name": "ALLO MEGAMALL"}, {"id": "546444", "name": "FOXTROT NOVOSHCHIPNYI"}, {"id": "722070", "name": "FOXTROT CITY CENTER"}, {"id": "1657057", "name": "CITRUS SKY MALL"}, {"id": "2922133", "name": "COMFY HOLLYWOOD"}, {"id": "2922138", "name": "COMFY MEGAMALL"}, {"id": "3381672", "name": "COMFY LUTSK"}, {"id": "4014058", "name": "COMFY VICTORIA GARDENS"}, {"id": "3572285", "name": "COMFY SPARTAK"}, {"id": "548065", "name": "COMFY MAZEPY"}, {"id": "3186508", "name": "COMFY DREAM TOWN"}, {"id": "4014064", "name": "COMFY PROSPEKT"}, {"id": "1784315", "name": "CITRUS HORODOK"}, {"id": "1517821", "name": "CITRUS HLOBUS"}, {"id": "2922141", "name": "COMFY APOLLO"}, {"id": "731228", "name": "COMFY SOVETSKAYA"}, {"id": "3506873", "name": "CITRUS HIT MALL"}, {"id": "4066094", "name": "CITRUS RETROVILLE"}, {"id": "2711030", "name": "ALLO MOST CITY"}, {"id": "1657058", "name": "CITRUS PIRAMIDA"}, {"id": "764978", "name": "ALLO CITY MALL"}, {"id": "1303060", "name": "CITRUS CITY CENTER"}, {"id": "562599", "name": "FOXTROT PANTELEIMONIVSKA"}, {"id": "3506855", "name": "COMFY AEROMALL"}, {"id": "764946", "name": "ALLO GLOBAL"}, {"id": "2070022", "name": "CITRUS GAGARIN PLAZA"}, {"id": "3920118", "name": "COMFY TERMINAL"}, {"id": "3381659", "name": "ALLO RETROVILLE"}, {"id": "1635160", "name": "ALLO LAVYNA"}, {"id": "2922126", "name": "COMFY SICHESLAVSKA NABEREZHNA"}, {"id": "1303067", "name": "CITRUS PANTELEIMONIVSKA 21"}, {"id": "4100044", "name": "COMFY GAGARIN MALL"}, {"id": "4100091", "name": "COMFY POLTAVA ZINKIVSKA"}, {"id": "3495450", "name": "COMFY OCEAN PLAZA"}, {"id": "4099471", "name": "COMFY BUCHA2"}, {"id": "4100095", "name": "COMFY OAZYS"}, {"id": "4145010", "name": "COMFY RETROVILLE"}, {"id": "2712927", "name": "CITRUS KOVPAKA"}, {"id": "4014060", "name": "COMFY VOVCHYNETSKA"}, {"id": "2712926", "name": "CITRUS ZENKOVSKA"}, {"id": "1657022", "name": "FOXTROT CENTER KYIV"}, {"id": "2444265", "name": "CITRUS MEGAMALL"}, {"id": "1622291", "name": "ALLO HORODOK"}, {"id": "1517845", "name": "ALLO HOLLYWOOD"}, {"id": "4145011", "name": "COMFY PANTELEYMONIVSKA"}, {"id": "4100082", "name": "COMFY UMAN"}, {"id": "4100084", "name": "COMFY VASYLKIV"}, {"id": "1303069", "name": "CITRUS ATLANTY"}, {"id": "1517847", "name": "ALLO HERMES"}, {"id": "4284041", "name": "COMFY SKY PARK"}, {"id": "4100049", "name": "COMFY KOTVSKIY"}, {"id": "4100039", "name": "COMFY KOROSTEN"}, {"id": "4100085", "name": "COMFY VINNYTSIA KOTSYUBYNSKOHO 78"}, {"id": "4232953", "name": "COMFY TERNOPIL"}, {"id": "3527811", "name": "FOXTROT RAYON"}, {"id": "562608", "name": "FOXTROT KVADRAT"}, {"id": "1657027", "name": "FOXTROT PERSPEKTYVNA"}, {"id": "839649", "name": "FOXTROT KALYNY"}, {"id": "573749", "name": "COMFY TC FOZZI"}, {"id": "4145307", "name": "FOXTROT NOVOMOSKOVSK"}, {"id": "546447", "name": "FOXTROT VERNADSKOHO"}, {"id": "2712857", "name": "FOXTROT HMELNYTSYI"}, {"id": "4232961", "name": "FOXTROT VICTORY PLAZA"}, {"id": "3511312", "name": "EPICENTER KYIV KOTSYUBYNSKE"}, {"id": "3920116", "name": "COMFY MEGAMARKET"}, {"id": "4284013", "name": "KIBERBETYKY LAVYNA"}, {"id": "546453", "name": "FOXTROT LEOPOLIS"}, {"id": "722064", "name": "FOXTROT MYKOLAIV 1"}, {"id": "624133", "name": "FOXTROT MYKOLAIV"}, {"id": "4235575", "name": "KIBERNETYKY PERVOMAISK HRUSHEVSKOHO"}, {"id": "2070029", "name": "KTC CHORNOVOLA"}, {"id": "1657033", "name": "FOXTROT MANUFACTURA"}, {"id": "562603", "name": "FOXTROT TEKSTILNAYA"}, {"id": "1657012", "name": "FOXTROT FONTANNA"}, {"id": "562600", "name": "FOXTROT UZHHOROD 1"}, {"id": "4145301", "name": "FOXTROT MEGAMALL"}, {"id": "562614", "name": "FOXTROT SOBORNYI 53"}, {"id": "722068", "name": "FOXTROT GLOBAL"}, {"id": "562590", "name": "COMFY OLIMPIA"}, {"id": "2922127", "name": "COMFY LAVYNA"}, {"id": "562582", "name": "COMFY VICTORY PLAZA"}, {"id": "548057", "name": "COMFY DAFI"}, {"id": "546441", "name": "FOXTROT LAVYNA"}, {"id": "562579", "name": "COMFY FONTAN SKY"}, {"id": "548055", "name": "COMFY ARKADIA"}, {"id": "548069", "name": "COMFY HORODOK"}, {"id": "722051", "name": "COMFY RAYON"}, {"id": "548064", "name": "COMFY KOVALENKA"}, {"id": "1517820", "name": "CITRUS DREAM TOWN"}, {"id": "722062", "name": "FOXTROT HERMES"}, {"id": "3920117", "name": "COMFY KREMENCHUK"}, {"id": "3527771", "name": "COMFY RESPUBLIKA"}, {"id": "2922130", "name": "COMFY LIUBAVA"}];
@@ -92,6 +98,109 @@ const PLANOGRAMS={
     ],
     "accessories":[
       {"name":"Аксесуари","placeholder":"Apple Accessories","repeat":true}
+    ]},
+  "multi-aar-2":{
+    "title":"Multi AAR · 2 столи",
+    "layout":{"w":3000,"d":4500,"carpet":true,"tables":[{"x":500,"y":2850,"w":2000,"d":1000,"h":900,"image":"multi2-t1.png","sign":{"w":430,"h":600,"front":"multi2-sign-iphone.png","back":"multi2-sign-watch.png"}},{"x":500,"y":650,"w":2000,"d":1000,"h":900,"image":"multi2-t2.png","sign":{"w":430,"h":600,"front":"multi2-sign-ipad.png","back":"multi2-sign-mac.png"}}]},
+    "views":[
+      {"name":"Сторона iPhone","hint":"","view":{"rot":39,"tilt":78,"length":190,"focus":62.5,"fy":69,"persp":450,"down":-6,"zc":0.8},"cam":[103,103]},
+      {"name":"Сторона MacBook","hint":"","view":{"rot":220,"tilt":78.5,"length":170,"focus":54.5,"fy":45.5,"persp":430,"down":-8,"zc":0.7},"cam":[-3,-3]},
+      {"name":"Сторона iPhone · лівий кут","optional":true,"hint":"","view":{"rot":320,"tilt":78,"length":190,"focus":36.5,"fy":69,"persp":450,"down":-5,"zc":0.8},"cam":[-3,103]},
+      {"name":"Сторона MacBook · правий кут","optional":true,"hint":"","view":{"rot":138,"tilt":77,"length":170,"focus":46.5,"fy":45,"persp":450,"down":-17,"zc":0.8},"cam":[103,-3]}
+    ],
+    "sides":[
+      {"name":"Сторона iPhone","hint":"Станьте по центру першого столу навпроти iPhone.","view":{"rot":0,"tilt":70,"length":320,"focus":50,"fy":77,"persp":370,"down":8,"zc":0.7},"x":16.67,"y":74.44,"w":66.67,"h":11.11,"cam":[50,103]},
+      {"name":"Сторона Apple Watch","hint":"Станьте між столами, навпроти Apple Watch.","view":{"rot":180,"tilt":72,"length":300,"focus":50,"fy":77,"persp":370,"down":1,"hide":[1]},"x":16.67,"y":63.33,"w":66.67,"h":11.11,"cam":[38,50]},
+      {"name":"Сторона iPad","hint":"Станьте між столами, навпроти iPad.","view":{"rot":0,"tilt":70,"length":320,"focus":50,"fy":27.5,"persp":370,"down":8,"zc":0.7,"hide":[0]},"x":16.67,"y":25.56,"w":66.67,"h":11.11,"cam":[62,50]},
+      {"name":"Сторона MacBook","hint":"Обійдіть другий стіл і станьте навпроти MacBook.","view":{"rot":180,"tilt":70,"length":320,"focus":51.5,"fy":24,"persp":370,"down":7},"x":16.67,"y":14.45,"w":66.67,"h":11.11,"cam":[50,-3]}
+    ],
+    "sections":[
+      {"name":"iPhone","hint":"Ліва половина: аксесуар MagSafe, графіка, 2 iPhone і цінники.","x":16.75,"y":77.83,"w":33.25,"h":7.12,"view":{"rot":0,"tilt":41,"length":790,"focus":33,"fy":81,"persp":400,"down":0,"zc":1}},
+      {"name":"iPhone","hint":"Права половина: 2 iPhone, посібник, iPhone і цінники.","x":50.0,"y":77.83,"w":31.61,"h":7.12,"view":{"rot":0,"tilt":41,"length":790,"focus":67,"fy":81,"persp":400,"down":0,"zc":1}},
+      {"name":"Apple Watch","hint":"Графіка, 2 Apple Watch і цінник.","x":53.08,"y":66.73,"w":28.12,"h":3.97,"view":{"rot":180,"tilt":41,"length":790,"focus":67.5,"fy":69,"persp":400,"down":0,"zc":1}},
+      {"name":"Apple Watch","hint":"Цінник, 2 Apple Watch і посібник.","x":18.8,"y":66.73,"w":27.91,"h":3.97,"view":{"rot":180,"tilt":41,"length":790,"focus":32.8,"fy":69,"persp":400,"down":0,"zc":1}},
+      {"name":"iPad","hint":"Посібник, iPad Pro, цінник і iPad з клавіатурою.","x":19.5,"y":29.08,"w":36.19,"h":6.99,"view":{"rot":0,"tilt":45,"length":700,"focus":34.5,"fy":30,"persp":380,"down":0,"zc":1}},
+      {"name":"iPad","hint":"iPad Air, Apple Pencil, цінник і iPad mini.","x":55.7,"y":29.08,"w":24.68,"h":6.99,"view":{"rot":0,"tilt":45,"length":780,"focus":68.5,"fy":30,"persp":380,"down":-5,"zc":1}},
+      {"name":"MacBook","hint":"MacBook Neo, цінник і аксесуар.","x":64.54,"y":15.1,"w":16.45,"h":6.58,"view":{"rot":180,"tilt":41,"length":1230,"focus":73.5,"fy":18.5,"persp":400,"down":0,"zc":1}},
+      {"name":"MacBook","hint":"MacBook і цінник.","x":47.88,"y":15.1,"w":15.83,"h":7.26,"view":{"rot":180,"tilt":41,"length":1230,"focus":55.8,"fy":18.5,"persp":400,"down":0,"zc":1}},
+      {"name":"MacBook","hint":"Цінник, MacBook і посібник.","x":19.5,"y":15.1,"w":26.12,"h":7.26,"view":{"rot":180,"tilt":41,"length":900,"focus":31.5,"fy":19,"persp":500,"down":0,"zc":1}}
+    ],
+    "closeup":[
+      {"name":"Пристрій зблизька","hint":"Будь-який пристрій разом із цінником.","plan":{"layout":null,"image":"closeup-iphone.png","width":1870,"height":1430,"tables":[[0,100]],"topY":[0,100],"cornerR":0,"banner":null,"legs":false,"edges":"front"},"view":{"rot":0,"tilt":40,"length":360,"focus":49,"fy":55.5,"persp":600,"down":3,"zc":1}}
+    ],
+    "accessories":[
+      {"name":"Аксесуари","placeholder":"Apple Accessories","repeat":true}
+    ]},
+  "multi-aar-1":{
+    "title":"Multi AAR · 1 стіл",
+    "layout":{"w":3000,"d":2300,"carpet":true,"tables":[{"x":500,"y":650,"w":2000,"d":1000,"h":900,"image":"multi1-t1.png","sign":{"w":430,"h":600,"front":"multi2-sign-iphone.png","back":"multi2-sign-mac.png"}}]},
+    "views":[
+      {"name":"Сторона iPhone","hint":"","view":{"rot":44,"tilt":75,"length":230,"focus":52.5,"fy":50,"persp":500,"down":-7,"zc":0.6},"cam":[103,103]},
+      {"name":"Сторона MacBook","hint":"","view":{"rot":226,"tilt":75,"length":230,"focus":47,"fy":50,"persp":500,"down":-13,"zc":0.6},"cam":[-3,-3]},
+      {"name":"Сторона iPhone · лівий кут","hint":"","view":{"rot":315,"tilt":75,"length":230,"focus":45.5,"fy":49.5,"persp":500,"down":-10,"zc":0.6},"cam":[-3,103],"optional":true},
+      {"name":"Сторона MacBook · правий кут","hint":"","view":{"rot":134,"tilt":76,"length":230,"focus":53.5,"fy":50,"persp":500,"down":-7,"zc":0.6},"cam":[103,-3],"optional":true}
+    ],
+    "sides":[
+      {"name":"Сторона iPhone","hint":"Станьте по центру столу навпроти iPhone і Apple Watch.","view":{"rot":0,"tilt":67,"length":320,"focus":49.5,"fy":54,"persp":350,"down":8,"zc":0.7},"x":16.67,"y":50.0,"w":66.67,"h":21.74,"cam":[50,103]},
+      {"name":"Сторона MacBook","hint":"Обійдіть стіл і станьте навпроти MacBook і iPad.","view":{"rot":180,"tilt":67,"length":320,"focus":50.5,"fy":48,"persp":350,"down":5,"zc":0.7},"x":16.67,"y":28.26,"w":66.67,"h":21.74,"cam":[50,-3]}
+    ],
+    "sections":[
+      {"name":"iPhone","hint":"Аксесуар MagSafe, графіка, 2 iPhone і цінники.","x":17.85,"y":57.95,"w":26.05,"h":12.09,"view":{"rot":0,"tilt":42,"length":1110,"focus":27,"fy":63,"persp":400,"down":0,"zc":1}},
+      {"name":"iPhone","hint":"Посібник, iPhone і цінник.","x":43.9,"y":57.95,"w":11.84,"h":12.09,"view":{"rot":0,"tilt":42,"length":1150,"focus":47,"fy":63,"persp":400,"down":0,"zc":1}},
+      {"name":"Apple Watch","hint":"Посібник, 3 Apple Watch і цінники.","x":58.31,"y":57.95,"w":23.88,"h":12.09,"view":{"rot":0,"tilt":42,"length":1030,"focus":71,"fy":63,"persp":400,"down":0,"zc":1}},
+      {"name":"iPad","hint":"2 iPad з клавіатурами, Apple Pencil, цінник і посібник.","x":45.88,"y":29.65,"w":35.92,"h":13.38,"view":{"rot":180,"tilt":42,"length":710,"focus":65,"fy":36,"persp":300,"down":2,"zc":1}},
+      {"name":"MacBook","hint":"Цінник, аксесуар, MacBook Neo і посібник.","x":18.25,"y":29.65,"w":25.46,"h":13.38,"view":{"rot":180,"tilt":42,"length":940,"focus":30,"fy":36,"persp":300,"down":0,"zc":1}}
+    ],
+    "closeup":[
+      {"name":"Пристрій зблизька","hint":"Будь-який пристрій разом із цінником.","plan":{"layout":null,"image":"closeup-iphone.png","width":1870,"height":1430,"tables":[[0,100]],"topY":[0,100],"cornerR":0,"banner":null,"legs":false,"edges":"front"},"view":{"rot":0,"tilt":40,"length":360,"focus":49,"fy":55.5,"persp":600,"down":3,"zc":1}}
+    ],
+    "accessories":[
+      {"name":"Аксесуари","placeholder":"Apple Accessories","repeat":true}
+    ]},
+  "white-plus":{
+    "title":"White Plus",
+    "image":"whiteplus-pano.png",
+    "width":1971,
+    "height":489,
+    "tables":[[0,49.0],[51.1,99.95]],
+    "topY":[0,100],
+    "cornerR":0,
+    "legs":false,
+    "base":"panels",
+    "topE":0.02,
+    "banner":50.05,
+    "bannerH":0.44,
+    "bannerBg":"#3d4046","bannerSquare":true,
+    "bannerImages":["whiteplus-banner-mac.png","whiteplus-banner-iphone.png"],
+    "views":[
+      {"name":"Сторона iPhone","hint":"","view":{"rot":50,"tilt":79.5,"length":310,"focus":59.5,"persp":500,"down":6,"fy":48,"zc":0.8},"cam":[101.5,116]},
+      {"name":"Сторона iMac","hint":"","view":{"rot":231.1,"tilt":79.5,"length":310,"focus":40.5,"persp":500,"down":7,"fy":48,"zc":0.8},"cam":[-1.5,-16]},
+      {"name":"Сторона MacBook","optional":true,"hint":"","view":{"rot":309,"tilt":79.5,"length":310,"focus":39,"persp":500,"down":6,"fy":47,"zc":0.8},"cam":[-1.5,116]},
+      {"name":"Сторона Apple Watch","optional":true,"hint":"","view":{"rot":129,"tilt":79.5,"length":320,"focus":63.5,"persp":500,"down":8,"fy":48,"zc":0.8},"cam":[101.5,-16]}
+    ],
+    "sides":[
+      {"name":"Сторона iPhone","hint":"Станьте по центру столу навпроти iPhone.","view":{"rot":0,"tilt":59,"length":490,"focus":75.5,"persp":350,"down":8,"fy":53,"zc":0.7},"x":51.1,"y":52,"w":48.85,"h":48,"cam":[75.5,116]},
+      {"name":"Сторона Apple Watch","hint":"Обійдіть стіл і станьте навпроти iPad і Apple Watch.","view":{"rot":180,"tilt":59,"length":480,"focus":75.5,"persp":350,"down":-1,"fy":53},"x":51.1,"y":0,"w":48.85,"h":48,"cam":[75.5,-16]},
+      {"name":"Сторона iMac","hint":"Станьте по центру другого столу навпроти iMac і MacBook.","view":{"rot":180,"tilt":59,"length":480,"focus":24.5,"persp":350,"down":0,"fy":53},"x":0.0,"y":0,"w":49.0,"h":48,"cam":[24.5,-16]},
+      {"name":"Сторона MacBook","hint":"Обійдіть стіл і станьте навпроти MacBook і Studio Display.","view":{"rot":0,"tilt":59,"length":480,"focus":24.5,"persp":350,"down":2,"fy":53},"x":0.0,"y":52,"w":49.0,"h":48,"cam":[24.5,116]}
+    ],
+    "sections":[
+      {"name":"iPhone","hint":"Пристрій, графіка, 2 iPhone і цінники.","x":53.83,"y":64.42,"w":18.52,"h":35.38,"view":{"rot":0,"tilt":49,"length":1020,"focus":65.5,"fy":76,"persp":400,"down":-3,"zc":1}},
+      {"name":"iPhone","hint":"Посібник, 3 iPhone, графіка і цінники.","x":72.35,"y":64.42,"w":27.14,"h":35.38,"view":{"rot":0,"tilt":49,"length":1260,"focus":90,"fy":76,"persp":400,"down":-3,"zc":1}},
+      {"name":"Apple Watch","hint":"2 Apple Watch, графіка і цінники.","x":79.71,"y":2.04,"w":16.49,"h":30.67,"view":{"rot":180,"tilt":49,"length":1270,"focus":90,"fy":17.4,"persp":400,"down":6,"zc":1}},
+      {"name":"iPad","hint":"iPad з клавіатурою і посібник.","x":66.26,"y":2.04,"w":13.19,"h":38.85,"view":{"rot":180,"tilt":49,"length":1180,"focus":68,"fy":21.5,"persp":450,"down":-1,"zc":1}},
+      {"name":"iPad","hint":"iPad, Apple Pencil, iPad з клавіатурою і цінники.","x":51.29,"y":2.04,"w":14.97,"h":38.85,"view":{"rot":180,"tilt":49,"length":1640,"focus":58,"fy":21.5,"persp":450,"down":-1,"zc":1}},
+      {"name":"Studio Display","hint":"Studio Display, клавіатура, миша і цінник.","x":34.8,"y":61.35,"w":12.94,"h":32.72,"view":{"rot":0,"tilt":49,"length":1420,"focus":41,"fy":78,"persp":450,"down":-1,"zc":1}},
+      {"name":"MacBook","hint":"MacBook і цінник.","x":22.12,"y":64.42,"w":10.4,"h":31.7,"view":{"rot":0,"tilt":49,"length":1540,"focus":27.3,"fy":80.3,"persp":450,"down":0,"zc":1}},
+      {"name":"MacBook","hint":"MacBook Neo, MacBook і цінники.","x":1.57,"y":64.42,"w":20.04,"h":31.7,"view":{"rot":0,"tilt":49,"length":1210,"focus":10.5,"fy":76.5,"persp":450,"down":0,"zc":1}},
+      {"name":"MacBook","hint":"2 MacBook, цінники й аксесуар.","x":1.32,"y":2.04,"w":22.32,"h":31.7,"view":{"rot":180,"tilt":49,"length":1130,"focus":11.5,"fy":20,"persp":450,"down":0,"zc":1}},
+      {"name":"iMac","hint":"Графіка, iMac, клавіатура, миша і цінник.","x":24.91,"y":2.04,"w":22.83,"h":38.85,"view":{"rot":180,"tilt":50,"length":1100,"focus":37,"fy":22,"persp":450,"down":0,"zc":1}}
+    ],
+    "closeup":[
+      {"name":"Пристрій зблизька","hint":"Будь-який пристрій разом із цінником.","plan":{"layout":null,"base":null,"bannerBg":null,"topE":null,"image":"closeup-iphone.png","width":1870,"height":1430,"tables":[[0,100]],"topY":[0,100],"cornerR":0,"banner":null,"legs":false,"edges":"front"},"view":{"rot":0,"tilt":40,"length":360,"focus":49,"fy":55.5,"persp":600,"down":3,"zc":1}}
+    ],
+    "accessories":[
+      {"name":"Аксесуари","placeholder":"Apple Accessories","repeat":true}
     ]}
 };
 // Яка схема для якого типу бренд-зони. Тип зони і кількість столів беруться з таблиці
@@ -99,6 +208,9 @@ const PLANOGRAMS={
 // Зони без запису працюють як раніше, без схем.
 const ZONE_PLANOGRAMS={
   "Apple Shop Core Inline": "inline-b2b-5m",
+  "Multi AAR|2": "multi-aar-2",
+  "Multi AAR|1": "multi-aar-1",
+  "White Plus": "white-plus",
 };
 const PLAN_KEYS=['views','sides','sections','closeup','accessories']; // етапи 1–5
 const PLAN_TEXT={
@@ -108,7 +220,7 @@ const PLAN_TEXT={
   sections:{description:'Зробіть фото крупного плану, як зображено на прикладах.',hint:['Для зручності ми розділили бренд-зону на блоки, щоб нічого не пропустити.','Не обрізайте техніку, графіку та цінники.']}
 };
 function planogramKey(){const z=String(state.zone||'').trim(),t=String(state.tables||'').trim();return z?(ZONE_PLANOGRAMS[z+'|'+t]||ZONE_PLANOGRAMS[z]||''):''}
-function planogramFor(store){const p=PLANOGRAMS[planogramKey(store)];return p&&p.image?p:null}
+function planogramFor(store){const p=PLANOGRAMS[planogramKey(store)];return p&&(p.image||p.layout)?p:null}
 function planStage(i){const p=planogramFor(state.store),k=PLAN_KEYS[i];const items=p&&k&&Array.isArray(p[k])&&p[k].length?p[k]:null;return items?{plan:p,items,key:k,required:items.filter(it=>!it.optional).length}:null}
 // Під обрану зону підганяємо кількість фото на етапах 1–3 (лише коли зона змінилася).
 function applyPlanogram(){
@@ -125,7 +237,8 @@ function planCrop(plan,it){
 }
 // Об'ємна схема зони: два столи з ніжками і банер посередині, верх столів — панорама.
 function zoneScene(plan,v,label,pins){
-  const L=v.length||250,D=L*plan.height/plan.width,T=L*.18,HB=L*.4,E=Math.max(3,L*.012),img=esc(plan.image);
+  if(plan.layout)return zoneSceneLayout(plan,v,label);
+  const L=v.length||250,D=L*plan.height/plan.width,T=L*.18,HB=L*(plan.bannerH||.4),E=Math.max(3,L*(plan.topE||.012)),img=esc(plan.image);
   const tables=plan.tables||[[0.6,49.2],[51.1,99.5]],d=(cls,css,inner='')=>`<div class="${cls}" style="${css}">${inner}</div>`;
   let h=d('z-shadow',`left:-2%;top:-6%;width:104%;height:112%`);
   // Поверхня столу — лише область усередині намальованого контуру; зовнішні кути заокруглені.
@@ -136,6 +249,10 @@ function zoneScene(plan,v,label,pins){
       h+=d('z-leg',`left:${x-2}px;top:${y}px;width:5px;height:${T}px;transform-origin:50% 0;transform:rotateX(90deg)`);
       h+=d('z-leg',`left:${x}px;top:${y-2}px;width:5px;height:${T}px;transform-origin:0 0;transform:rotateZ(90deg) rotateX(90deg)`);
     }));
+    // Суцільна тумба на зовнішньому краю столу (замість ніжок), base: "panels".
+    if(plan.base==='panels'){const pt=L*.02,ins=L*.004,xo=outerLeft?x0+ins:x1-ins-pt,y0p=D*.03,dp=D*.94,ph=T-E;
+      [xo,xo+pt].forEach(x=>h+=d('z-panel',`left:${x}px;top:${y0p}px;width:${dp}px;height:${ph}px;transform-origin:0 0;transform:rotateZ(90deg) rotateX(90deg)`));
+      [y0p,y0p+dp].forEach(y=>h+=d('z-panel',`left:${xo}px;top:${y}px;width:${pt}px;height:${ph}px;transform-origin:0 0;transform:rotateX(90deg)`));}
     (plan.edges==='front'?[D]:[0,D]).forEach(y=>h+=d('z-edge',`left:${outerLeft?x0+R:x0}px;top:${y}px;width:${w-R}px;height:${E}px;transform-origin:0 0;transform:translateZ(${T-E}px) rotateX(90deg)`));
     if(plan.edges!=='front')[x0,x1].forEach(x=>{const outer=(x===x0)===outerLeft;h+=d('z-edge',`left:${x}px;top:${outer?R:0}px;width:${outer?D-2*R:D}px;height:${E}px;transform-origin:0 0;transform:translateZ(${T-E}px) rotateZ(90deg) rotateX(90deg)`)});
     // Бічна грань по заокругленню зовнішніх кутів (дуга з коротких сегментів).
@@ -145,15 +262,43 @@ function zoneScene(plan,v,label,pins){
   });
   // Банер посередині: дві сторони, щоб напис читався з будь-якого боку.
   // Банер посередині: дві сторони з графікою з планограми (bannerImages: [бік правого столу, бік лівого столу]).
-  if(plan.banner!=null)['',` translateX(${D}px) rotateY(180deg)`].forEach((back,k)=>{const art=(plan.bannerImages||[])[k];h+=d('z-banner',`left:${L*plan.banner/100}px;top:0;width:${D}px;height:${HB}px;transform-origin:0 0;transform:translateZ(${HB}px) rotateZ(90deg) rotateX(-90deg)${back}${art?`;background-image:url('${esc(art)}')`:''}`)});
+  if(plan.banner!=null)['',` translateX(${D}px) rotateY(180deg)`].forEach((back,k)=>{const art=(plan.bannerImages||[])[k];h+=d('z-banner',`${plan.bannerBg?`background-color:${plan.bannerBg};`:''}${plan.bannerSquare?'border-radius:0;':''}left:${L*plan.banner/100}px;top:0;width:${D}px;height:${HB}px;transform-origin:0 0;transform:translateZ(${HB}px) rotateZ(90deg) rotateX(-90deg)${back}${art?`;background-image:url('${esc(art)}')`:''}`)});
   // Невидимі точки біля кожної сторони: над ними layoutPins() ставить підписи, що завжди читаються рівно.
   if(pins&&plan.sideLabels)plan.sideLabels.forEach(sl=>{const t=tables[sl.table];if(!t)return;h+=`<div class="z-pin" data-text="${esc(sl.text)}" style="left:${L*(t[0]+t[1])/200}px;top:${sl.edge==='top'?-D*.22:D*1.22}px;transform:translateZ(${T*.5}px)"></div>`});
   const tx=-((v.focus??50)-50)/100*L,ty=-((v.fy??50)-50)/100*D;
   return `<div class="z-scene"${v.persp?` style="--zp:${v.persp}px"`:''}><div class="z-fit"><div class="z-world" style="width:${L}px;height:${D}px;margin:${-D/2+(v.down||0)}px 0 0 ${-L/2}px;transform:rotateX(${v.tilt||63}deg) rotateZ(${v.rot||0}deg) translateX(${tx}px) translateY(${ty}px) translateZ(${-T*(v.zc??.7)}px)">${h}</div></div>${label?`<span class="z-label">${esc(label)}</span>`:''}</div>`;
 }
+// [НОВЕ] 3D для зон із кількох окремих столів на килимі (розміри в мм).
+function zoneSceneLayout(plan,v,label){
+  const lay=plan.layout,L=v.length||250,k=L/lay.w,D=lay.d*k,d=(cls,css)=>`<div class="${cls}" style="${css}"></div>`;
+  let h=lay.carpet===false?'':d('z-carpet',`left:0;top:0;width:${L}px;height:${D}px`),T=0;
+  (lay.tables||[]).forEach((t,ti)=>{
+    if([].concat(v.hide??[]).includes(ti))return; // цей стіл не показуємо в цьому ракурсі
+    const x0=t.x*k,y0=t.y*k,w=t.w*k,dd=t.d*k,H=(t.h||900)*k,top=(t.top||60)*k,apr=(t.apron||90)*k,leg=(t.leg||70)*k,ins=(t.inset||40)*k,lh=H-top;T=Math.max(T,H);
+    // Ніжки: квадратні, по 4 грані
+    [[x0+ins,y0+ins],[x0+w-ins-leg,y0+ins],[x0+ins,y0+dd-ins-leg],[x0+w-ins-leg,y0+dd-ins-leg]].forEach(([lx,ly])=>{
+      [ly,ly+leg].forEach(y=>h+=d('z-leg2',`left:${lx}px;top:${y}px;width:${leg}px;height:${lh}px;transform-origin:0 0;transform:rotateX(90deg)`));
+      [lx,lx+leg].forEach(x=>h+=d('z-leg2',`left:${x}px;top:${ly}px;width:${leg}px;height:${lh}px;transform-origin:0 0;transform:rotateZ(90deg) rotateX(90deg)`));
+    });
+    // Царга (темна рама під стільницею)
+    [y0+ins,y0+dd-ins].forEach(y=>h+=d('z-apron',`left:${x0+ins}px;top:${y}px;width:${w-2*ins}px;height:${apr}px;transform-origin:0 0;transform:translateZ(${lh-apr}px) rotateX(90deg)`));
+    [x0+ins,x0+w-ins].forEach(x=>h+=d('z-apron',`left:${x}px;top:${y0+ins}px;width:${dd-2*ins}px;height:${apr}px;transform-origin:0 0;transform:translateZ(${lh-apr}px) rotateZ(90deg) rotateX(90deg)`));
+    // Біла стільниця з товщиною
+    [y0,y0+dd].forEach(y=>h+=d('z-edge',`left:${x0}px;top:${y}px;width:${w}px;height:${top}px;transform-origin:0 0;transform:translateZ(${lh}px) rotateX(90deg)`));
+    [x0,x0+w].forEach(x=>h+=d('z-edge',`left:${x}px;top:${y0}px;width:${dd}px;height:${top}px;transform-origin:0 0;transform:translateZ(${lh}px) rotateZ(90deg) rotateX(90deg)`));
+    h+=d('z-top',`left:${x0}px;top:${y0}px;width:${w}px;height:${dd}px;background-image:url('${esc(t.image)}');background-size:100% 100%;transform:translateZ(${H}px)`);
+    // Двостороння табличка посередині столу
+    if(t.sign){const sw=t.sign.w*k,sh=t.sign.h*k,cx=x0+w*(t.sign.cx??.5),cy=y0+dd*(t.sign.cy??.5);
+      [[t.sign.front,''],[t.sign.back,` translateX(${sw}px) rotateY(180deg)`]].forEach(([img,back])=>h+=d('z-banner',`left:${cx-sw/2}px;top:${cy}px;width:${sw}px;height:${sh}px;transform-origin:0 0;transform:translateZ(${H+sh}px) rotateX(-90deg)${back};background-image:url('${esc(img||'')}');background-size:100% 100%;border-radius:0`));}
+  });
+  const tx=-((v.focus??50)-50)/100*L,ty=-((v.fy??50)-50)/100*D;
+  return `<div class="z-scene"${v.persp?` style="--zp:${v.persp}px"`:''}><div class="z-fit"><div class="z-world" style="width:${L}px;height:${D}px;margin:${-D/2+(v.down||0)}px 0 0 ${-L/2}px;transform:rotateX(${v.tilt||63}deg) rotateZ(${v.rot||0}deg) translateX(${tx}px) translateY(${ty}px) translateZ(${-T*(v.zc??.7)}px)">${h}</div></div>${label?`<span class="z-label">${esc(label)}</span>`:''}</div>`;
+}
+// [НОВЕ] Мінікарта для зон із layout: килим і столи згори.
+function layoutMap(plan){const lay=plan.layout;return `<div class="plan-map-layout" style="aspect-ratio:${lay.w}/${lay.d}">${(lay.tables||[]).map(t=>`<div class="plm-table" style="left:${t.x/lay.w*100}%;top:${t.y/lay.d*100}%;width:${t.w/lay.w*100}%;height:${t.d/lay.d*100}%;background-image:url('${esc(t.image)}')"></div>`).join('')}</div>`}
 function planSlots(ps,files,s){
   const {plan,items,required}=ps,showTip=false,name=(it,j)=>it.name||'Фото '+(j+1);
-  const map=`<div class="plan-map" id="planMap"><div class="plan-map-inner"><img src="${esc(plan.image)}" alt="Схема бренд-зони">${items.map((it,j)=>(it.w?`<button type="button" class="plan-box${files[j]?' done':''}" data-go="${j}" aria-label="${esc(name(it,j))}" style="left:${pct(it.x)}%;top:${pct(it.y)}%;width:${pct(it.w)}%;height:${pct(it.h)}%"></button>`:'')+(it.cam?`<button type="button" class="plan-cam${it.optional?' opt':''}${files[j]?' done':''}" data-go="${j}" aria-label="Звідки фотографувати: ${esc(name(it,j))}" style="left:${pct(it.cam[0])}%;top:${pct(it.cam[1])}%">${items.length>1?j+1:'📷'}</button>`:'')).join('')}</div></div>`;
+  const map=`<div class="plan-map" id="planMap"><div class="plan-map-inner"${plan.layout?` style="width:min(100%,${Math.round(170*plan.layout.w/plan.layout.d)}px);margin:0 auto"`:''}>${plan.layout?layoutMap(plan):`<img src="${esc(plan.image)}" alt="Схема бренд-зони">`}${items.map((it,j)=>(it.w?`<button type="button" class="plan-box${files[j]?' done':''}" data-go="${j}" aria-label="${esc(name(it,j))}" style="left:${pct(it.x)}%;top:${pct(it.y)}%;width:${pct(it.w)}%;height:${pct(it.h)}%"></button>`:'')+(it.cam?`<button type="button" class="plan-cam${it.optional?' opt':''}${files[j]?' done':''}" data-go="${j}" aria-label="Звідки фотографувати: ${esc(name(it,j))}" style="left:${pct(it.cam[0])}%;top:${pct(it.cam[1])}%">${items.length>1?j+1:'📷'}</button>`:'')).join('')}</div></div>`;
   const cards=files.map((f,j)=>{const it=items[j]||(items[items.length-1].repeat?items[items.length-1]:null);
     const head=it?`<span class="plan-num${it.optional?' opt':''}">${j+1}</span><strong>${esc(name(it,j))}${it.optional?' <small class="muted">(за бажанням)</small>':''}</strong>${it.hint&&showTip?`<button type="button" class="plan-info" data-info="${j}" aria-label="Підказка">i</button>`:''}`:`<strong>Додаткове фото ${j-items.length+1}</strong>`;
     const picture=f?`<img class="plan-photo" src="${preview(f)}" alt="Фото: ${esc(it?name(it,j):'додаткове')}">`:!it?'<p class="muted plan-extra">Фото не додано</p>':it.placeholder?`<div class="plan-ph"><span>${esc(it.placeholder)}</span></div>`:it.view?zoneScene(it.plan?{...plan,...it.plan}:plan,it.view,'Приклад'):planCrop(plan,it);
