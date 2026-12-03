@@ -17,7 +17,7 @@
 .plan-num{flex:none;width:24px;height:24px;border-radius:50%;background:#1468df;color:#fff;font-size:13px;font-weight:700;line-height:24px;text-align:center}
 .plan-card.done .plan-num{background:#1f9d55}
 .plan-info{width:28px;height:28px;padding:0;border-radius:50%;background:#eef3fb;color:#1468df;font-weight:700;flex:none}
-.plan-check{margin-left:auto;color:#1f9d55;font-weight:600;font-size:13px;white-space:nowrap}
+.plan-check{margin-left:auto;color:#1f9d55;font-weight:700;font-size:18px;line-height:1;white-space:nowrap}
 .plan-tip{margin:0 0 8px;padding:8px 10px;border-radius:8px;background:#eef5ff;font-size:13px;color:#33547c}
 .plan-crop{position:relative;overflow:hidden;border-radius:8px;background:white;border:1px solid #d7dce3}
 .plan-crop.flip{transform:rotate(180deg)}
@@ -302,7 +302,7 @@ function planSlots(ps,files,s){
   const cards=files.map((f,j)=>{const it=items[j]||(items[items.length-1].repeat?items[items.length-1]:null);
     const head=it?`<span class="plan-num${it.optional?' opt':''}">${j+1}</span><strong>${esc(name(it,j))}${it.optional?' <small class="muted">(за бажанням)</small>':''}</strong>${it.hint&&showTip?`<button type="button" class="plan-info" data-info="${j}" aria-label="Підказка">i</button>`:''}`:`<strong>Додаткове фото ${j-items.length+1}</strong>`;
     const picture=f?`<img class="plan-photo" src="${preview(f)}" alt="Фото: ${esc(it?name(it,j):'додаткове')}">`:!it?'<p class="muted plan-extra">Фото не додано</p>':it.placeholder?`<div class="plan-ph"><span>${esc(it.placeholder)}</span></div>`:it.view?zoneScene(it.plan?{...plan,...it.plan}:plan,it.view,'Приклад'):planCrop(plan,it);
-    return `<div class="plan-card${f?' done':''}" id="planSec${j}"><div class="plan-head">${head}${f?'<span class="plan-check">✓ Є фото</span>':''}</div>${it&&it.hint&&showTip?`<p class="plan-tip hidden" id="planTip${j}">${esc(it.hint)}</p>`:''}${picture}<div class="actions"><button data-camera="${j}">📷 Камера</button><button data-gallery="${j}">🖼️ Галерея</button>${f?`<button data-clear="${j}">Видалити</button>`:''}</div></div>`}).join('');
+    return `<div class="plan-card${f?' done':''}" id="planSec${j}"><div class="plan-head">${head}${f?'<span class="plan-check" title="Є фото">✓</span>':''}</div>${it&&it.hint&&showTip?`<p class="plan-tip hidden" id="planTip${j}">${esc(it.hint)}</p>`:''}${picture}<div class="actions"><button data-camera="${j}">📷 Камера</button><button data-gallery="${j}">🖼️ Галерея</button>${f?`<button data-clear="${j}">Видалити</button>`:''}</div></div>`}).join('');
   const max=Math.max(s.max,required);
   const extra=s.add&&max>required?`<div class="actions"><button id="removeExtra" ${files.length<=required?'disabled':''}>− Прибрати додаткове</button><button id="addExtra" ${files.length>=max?'disabled':''}>＋ Додати фото</button></div>`:'';
   return (items.some(it=>it.w||it.cam)?map:'')+`<div class="plan-list">${cards}</div>`+extra;
@@ -327,7 +327,8 @@ const state={screen:'store',store:null,checked:false,step:0,counts:[4,2,4,1,1],p
 // [НОВЕ] Довідник магазинів із Google Таблиці: відповідальний, бренд-зона, столи.
 const directory={status:'idle',stores:new Map(),employees:[],error:''};
 const tablesLabel=t=>t?(t==='1'?'1 table':t+' tables'):'';
-const zoneLabel=(z,t)=>z?(z+(t?' · '+tablesLabel(t):'')):'Не вказано';
+// Кількість столів показуємо лише для Multi AAR (для White Plus і Apple Shop вона не потрібна).
+const zoneLabel=(z,t)=>z?(z+(t&&/multi/i.test(z)?' · '+tablesLabel(t):'')):'Не вказано';
 function zoneOptions(){
   const m=new Map();
   directory.stores.forEach(s=>{if(s.zone)m.set(s.zone+'|'+(s.tables||''),zoneLabel(s.zone,s.tables))});
