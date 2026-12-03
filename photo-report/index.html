@@ -331,7 +331,8 @@ const zoneLabel=(z,t)=>z?(z+(t?' · '+tablesLabel(t):'')):'Не вказано';
 function zoneOptions(){
   const m=new Map();
   directory.stores.forEach(s=>{if(s.zone)m.set(s.zone+'|'+(s.tables||''),zoneLabel(s.zone,s.tables))});
-  Object.keys(ZONE_PLANOGRAMS).forEach(k=>{const [z,t='']=k.split('|');if(![...m.keys()].some(x=>x.split('|')[0]===z))m.set(z+'|'+t,zoneLabel(z,t))});
+  // Зони зі схемами завжди доступні для ручного вибору (напр. «Multi AAR · 2 столи»), навіть якщо в довіднику не вказано столи.
+  Object.keys(ZONE_PLANOGRAMS).forEach(k=>{const [z,t='']=k.split('|');if(t?!m.has(z+'|'+t):![...m.keys()].some(x=>x.split('|')[0]===z))m.set(z+'|'+t,zoneLabel(z,t))});
   if(state.zone&&!m.has(state.zone+'|'+state.tables))m.set(state.zone+'|'+state.tables,zoneLabel(state.zone,state.tables));
   return [...m].sort((a,b)=>a[1].localeCompare(b[1],'uk'));
 }
