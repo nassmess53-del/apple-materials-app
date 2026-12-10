@@ -94,13 +94,28 @@ function photoKey(f){if(!photoKeys.has(f))photoKeys.set(f,newId());return photoK
 
 // ---------- Промопозиції ----------
 // Колір не впливає на промо: однакові моделі різних кольорів з ОДНАКОВОЮ ціною
-// та періодом показуються однією карткою. Якщо ціна за кольором різна — окремими.
-const PROMO_COLORS=['Natural Titanium','Desert Titanium','Black Titanium','White Titanium','Blue Titanium','Space Black','Space Gray','Space Grey','Jet Black','Rose Gold','Light Gold','Sky Blue','Mist Blue','Deep Blue','Anchor Blue','Midnight Blue','Cosmic Orange','Cloud White','Neon Yellow','Dark Grey','Dark Gray','Natural Silver','Midnight','Starlight','Silver','Gold','Black','White','Blue','Green','Pink','Yellow','Orange','Purple','Red','Graphite','Lavender','Sage','Teal','Ultramarine','Slate','Natural','Desert','Beige','Navy','Космічний чорний','Космічний сірий','Темна ніч','Зіркове сяйво','Сріблястий','Срібний','Чорний','Білий','Синій','Блакитний','Рожевий','Золотий','Зелений','Фіолетовий','Помаранчевий','Жовтий'].sort((a,b)=>b.length-a.length);
+// та періодом показуються однією карткою БЕЗ кольорів. Якщо ціна за кольором різна —
+// окремі картки за ціною, і лише тоді в назві з'являються кольори.
+// [ЗМІНЕНО] Додано Burgundy, Glacier; для iPhone колір після пам'яті визначається автоматично.
+const PROMO_COLORS=['Natural Titanium','Desert Titanium','Black Titanium','White Titanium','Blue Titanium','Space Black','Space Gray','Space Grey','Jet Black','Rose Gold','Light Gold','Sky Blue','Mist Blue','Deep Blue','Anchor Blue','Midnight Blue','Cosmic Orange','Cloud White','Neon Yellow','Dark Grey','Dark Gray','Natural Silver','Midnight','Starlight','Silver','Gold','Black','White','Blue','Green','Pink','Yellow','Orange','Purple','Red','Graphite','Lavender','Sage','Teal','Ultramarine','Burgundy','Glacier','Slate','Natural','Desert','Beige','Navy','Космічний чорний','Космічний сірий','Темна ніч','Зіркове сяйво','Сріблястий','Срібний','Чорний','Білий','Синій','Блакитний','Рожевий','Золотий','Зелений','Фіолетовий','Помаранчевий','Жовтий'].sort((a,b)=>b.length-a.length);
 const colorRegex=c=>new RegExp('(^|[^\\p{L}])('+c.replace(/[.*+?^${}()|[\]\\]/g,'\\$&').replace(/ /g,'\\s*')+')(?=$|[^\\p{L}])','giu');
 function splitColor(model){
  let rest=String(model||'');const colors=[];
  for(const c of PROMO_COLORS){rest=rest.replace(colorRegex(c),(m,pre,word)=>{colors.push(word.replace(/\s+/g,' '));return pre+' '})}
  rest=rest.replace(/\(\s*\)/g,' ').replace(/\s+[-–—,/]\s*(?=$|[-–—,/])/g,' ').replace(/\s*[-–—,/]\s*$/,'').replace(/\s+/g,' ').trim();
+ // [НОВЕ] iPhone: усе, що стоїть ПІСЛЯ пам'яті (256 / 512GB / 1TB), — це колір,
+ // навіть якщо такого кольору немає в списку вище (Burgundy, Glacier, нові кольори).
+ // Так «iPhone 18 Pro 256 Burgundy» і «iPhone 18 Pro 256» стають однією моделлю.
+ // Чохли не чіпаємо.
+ if(/iphone/i.test(rest)&&!/case|чохол|cover|folio|wallet/i.test(rest)){
+  const m=rest.match(/^(.*?\biphone\b.*?\b(?:64|128|256|512|1|2)\s*(?:gb|tb|гб|тб)?)(?![\p{L}\d])\s*[-–—:,(]?\s*([^\d]+?)\)?\s*$/iu);
+  if(m&&!/^(?:pro|max|plus|mini|air|e)\b/i.test(m[2].trim())){
+   for(const c of m[2].split(/\s*[,/&+]\s*|\s+(?:та|і|and)\s+/i).map(x=>x.trim()).filter(Boolean)){
+    if(!colors.some(x=>x.toLowerCase()===c.toLowerCase()))colors.push(c);
+   }
+   rest=m[1].trim();
+  }
+ }
  return {rest,colors};
 }
 let promoItemsCache={src:null,list:[]};
