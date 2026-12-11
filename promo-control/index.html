@@ -143,8 +143,39 @@ function promoItems(){
   const clash=same.filter(x=>(byCores?x.detail:x.base).toLowerCase()===label.toLowerCase()).length>1;
   g.name=label+(clash&&g.colors.length?' — '+g.colors.join(', '):'');
  });
- promoItemsCache={src:currentPromo.offers,list};
- return list;
+ // [НОВЕ 11.12.2026] Одна картка на модель iPhone: усі обсяги пам'яті й ціни всередині.
+ // Співробітник робить ОДНЕ фото цінника з таблицею цін замість 4–6 фото.
+ const out=[],fams=new Map();
+ for(const g of list){
+  const f=iphoneFamily(g.base);
+  if(!f){out.push(g);continue}
+  let fam=fams.get(f.key);
+  if(!fam){fam={key:'fam|'+f.key,name:f.name,base:f.name,model:g.model,promoPrice:g.promoPrice,period:g.period,partNumber:'',offers:[],rows:[]};fams.set(f.key,fam);out.push(fam)}
+  fam.rows.push({gb:f.gb,label:f.label,colors:g.colors,promoPrice:g.promoPrice,period:g.period,model:g.model,partNumber:g.partNumber});
+  fam.offers.push(...g.offers);
+ }
+ fams.forEach(fam=>{
+  fam.rows.sort((a,b)=>a.gb-b.gb||a.promoPrice-b.promoPrice);
+  // Кольори показуємо лише там, де в одного обсягу пам'яті різні ціни.
+  fam.rows.forEach(r=>{const same=fam.rows.filter(x=>x.gb===r.gb).length;r.text=r.label+(same>1&&r.colors.length?' '+r.colors.join(', '):'')});
+  const periods=new Set(fam.rows.map(r=>r.period||''));
+  fam.mixedPeriod=periods.size>1;fam.period=fam.mixedPeriod?'':fam.rows[0].period;
+  fam.promoPrice=Math.min(...fam.rows.map(r=>r.promoPrice));
+  fam.partNumber=fam.rows.map(r=>r.partNumber).filter(Boolean).join(' ');
+ });
+ promoItemsCache={src:currentPromo.offers,list:out};
+ return out;
+}
+// [НОВЕ 11.12.2026] «iPhone 18 Pro 512» → {name:'iPhone 18 Pro', gb:512}. Чохли й аксесуари не чіпаємо.
+function iphoneFamily(text){
+ const t=String(text||'').replace(/\s+/g,' ').trim();
+ if(!/iphone/i.test(t)||/case|чохол|cover|folio|wallet|magsafe|band|cable|adapter/i.test(t))return null;
+ const m=t.match(/^(.*?\biPhone\s*(?:\d+\s*e|\d+|air)(?:\s+(?:pro\s+max|pro|plus|max|mini))?)\s+(\d+)\s*(gb|tb|гб|тб)?(?![\p{L}\d])(.*)$/iu);
+ if(!m||m[4].trim())return null;
+ const n=Number(m[2]),tb=/^(tb|тб)$/i.test(m[3]||'')||n<=8;
+ const gb=tb?n*1024:n;
+ const name=m[1].replace(/iphone/i,'iPhone').replace(/\bpro\b/gi,'Pro').replace(/\bmax\b/gi,'Max').replace(/\bplus\b/gi,'Plus').replace(/\bair\b/gi,'Air').replace(/\bmini\b/gi,'mini').replace(/(\d)\s*e\b/i,'$1e').replace(/\s+/g,' ').trim();
+ return {key:name.toLowerCase(),name,gb,label:tb?(gb/1024)+' ТБ':gb+' ГБ'};
 }
 function offerKey(o){return o.key}
 function offerMark(o){const k=offerKey(o);return state.offerMarks[k]||(state.offerMarks[k]={absent:false,photos:[]})}
@@ -152,7 +183,7 @@ function offerResolved(o){const m=state.offerMarks[offerKey(o)];return !!m&&(m.a
 function promoProgress(){const items=promoItems();return {total:items.length,done:items.filter(offerResolved).length}}
 function promoAllResolved(){return currentPromo.status==='ready'&&promoItems().every(offerResolved)}
 function absentOffers(){
- return promoItems().filter(g=>state.offerMarks[g.key]?.absent).map(g=>({model:g.model,promoPrice:g.promoPrice,partNumber:g.partNumber}));
+ return promoItems().filter(g=>state.offerMarks[g.key]?.absent).flatMap(g=>(g.rows||[g]).map(r=>({model:r.model,promoPrice:r.promoPrice,partNumber:r.partNumber||''})));
 }
 // ---------- Чи є товар картки на її фото (після перевірки Gemini, без нових запитів) ----------
 // Порівнюємо лише тип товару та лінійку: без пам'яті й кольору, щоб не було хибних тривог.
@@ -386,13 +417,13 @@ function offerCardHtml(o,i){
   else if(photos.length)actions=photos.length>=MAX_PHOTOS_PER_OFFER?'':`<div class="offer-actions"><button type="button" data-act="cam" data-i="${i}">📷 Ще фото</button><button type="button" data-act="gal" data-i="${i}">⬆️ Завантажити фото</button></div>`;
   else actions=`<div class="offer-actions three"><button type="button" class="cam" data-act="cam" data-i="${i}"><span class="ic">📷</span><span>Зробити<br>фото</span></button><button type="button" data-act="gal" data-i="${i}"><span class="ic">⬆️</span><span>Завантажити<br>фото</span></button><button type="button" data-act="absent" data-i="${i}"><span class="ic">🚫</span><span>Товар<br>відсутній</span></button></div>`;
  }
- return `<div class="promo-offer ${cls}"><div class="offer-head"><strong>${esc(o.name)}</strong>${badge}</div><div class="promo-price">Промоціна: <b>${esc(priceFormat.format(o.promoPrice))} грн</b></div><div class="muted">Період: ${esc(o.period||'—')}</div>${thumbsHtml(photos,`data-i="${i}"`)}${warn}${actions}</div>`;
+ return `<div class="promo-offer ${cls}"><div class="offer-head"><strong>${esc(o.name)}</strong>${badge}</div>${o.rows?`${o.rows.map(r=>`<div class="promo-price">${esc(r.text)} — <b>${esc(priceFormat.format(r.promoPrice))} грн</b></div>${o.mixedPeriod?`<div class="muted">Період: ${esc(r.period||'—')}</div>`:''}`).join('')}${o.mixedPeriod?'':`<div class="muted">Період: ${esc(o.period||'—')}</div>`}<div class="muted">Сфотографуйте цінник так, щоб було видно всю таблицю цін.</div>`:`<div class="promo-price">Промоціна: <b>${esc(priceFormat.format(o.promoPrice))} грн</b></div><div class="muted">Період: ${esc(o.period||'—')}</div>`}${thumbsHtml(photos,`data-i="${i}"`)}${warn}${actions}</div>`;
 }
 function renderPromoGroups(){
  const list=document.getElementById('currentPromoList');if(!list)return;
  const query=currentPromo.query.trim().toLowerCase();
  const allItems=promoItems();
- const rows=allItems.map((o,i)=>({o,i})).filter(({o})=>(!query||[o.model,o.name,o.partNumber,promoDisplayCategory(o.model)].some(v=>String(v||'').toLowerCase().includes(query)))&&(!promoOnlyPending||!offerResolved(o)));
+ const rows=allItems.map((o,i)=>({o,i})).filter(({o})=>(!query||[o.model,o.name,o.partNumber,promoDisplayCategory(o.model),...(o.rows||[]).map(r=>r.model)].some(v=>String(v||'').toLowerCase().includes(query)))&&(!promoOnlyPending||!offerResolved(o)));
  list.innerHTML=PROMO_CATEGORIES.map(category=>{
   const items=rows.filter(r=>promoDisplayCategory(r.o.model)===category);
   if(!items.length)return '';
