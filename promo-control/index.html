@@ -242,16 +242,18 @@ function pricePhotoEntries(){
 
 function render(){
 if(state.screen==='store'){
-root.innerHTML=`<section class="card"><h2>Оберіть співробітника та магазин</h2><label class="field-label" for="employeeSelect">Співробітник</label><select class="employee-select" id="employeeSelect" ${employeeDirectory.status==='ready'?'':'disabled'}><option value="">${employeeDirectory.status==='loading'?'Завантаження співробітників…':'Оберіть співробітника'}</option>${employeeDirectory.names.map(name=>`<option value="${esc(name)}" ${state.employee===name?'selected':''}>${esc(name)}</option>`).join('')}</select>${employeeDirectory.status==='error'?`<p class="directory-error" role="alert">${esc(employeeDirectory.error)}</p><button type="button" id="directoryRetry">Повторити завантаження</button>`:''}<label class="field-label" for="search">Магазин</label><input type="search" id="search" placeholder="Пошук магазину або APID" value="${state.store?esc(label(state.store)):''}" ${state.employee?'':'disabled'}><div id="storeResults" ${state.employee&&!state.store?'':'hidden'}></div><p class="hint" id="selected">${state.store?esc(label(state.store)):'Магазин не вибрано'}</p></section><div class="footer"><button class="primary" style="width:100%" id="next" ${promoSelectionReady()?'':'disabled'}>Продовжити →</button></div>`;
+root.innerHTML=`<section class="card"><h2>Оберіть співробітника та магазин</h2><label class="field-label" for="employeeSelect">Співробітник</label><select class="employee-select" id="employeeSelect" ${employeeDirectory.status==='ready'?'':'disabled'}><option value="">${employeeDirectory.status==='loading'?'Завантаження співробітників…':'Оберіть співробітника'}</option>${employeeDirectory.names.map(name=>`<option value="${esc(name)}" ${state.employee===name?'selected':''}>${esc(name)}</option>`).join('')}</select>${employeeDirectory.status==='error'?`<p class="directory-error" role="alert">${esc(employeeDirectory.error)}</p><button type="button" id="directoryRetry">Повторити завантаження</button>`:''}<label class="field-label" for="search">Магазин</label><input type="search" id="search" placeholder="Пошук магазину або APID" value="${state.store?esc(label(state.store)):''}" ${state.employee?'':'disabled'}><div id="storeResults" ${state.employee&&!state.store?'':'hidden'}></div><p class="hint" id="selected">${state.store?esc(label(state.store)):'Магазин не вибрано'}</p></section>${FIX_MODE?`<p class="hint" style="margin-top:-4px">✏️ <b>Режим виправлення.</b> Оберіть співробітника і магазин — покажемо тільки позиції з помилками останнього звіту.</p>`:''}<div class="footer ${FIX_MODE?'':'actions'}">${FIX_MODE?`<button class="primary" style="width:100%" id="fixStart" ${promoSelectionReady()?'':'disabled'}>✏️ Перейти до виправлення →</button><button id="next" hidden></button>`:`<button id="fixStart" ${promoSelectionReady()?'':'disabled'}>✏️ Виправлення</button><button class="primary" id="next" ${promoSelectionReady()?'':'disabled'}>Продовжити →</button>`}</div>`;
 const employee=document.getElementById('employeeSelect'),search=document.getElementById('search');
-employee.onchange=()=>{state.employee=employeeDirectory.names.includes(employee.value)?employee.value:'';state.store=null;render()};
-search.oninput=()=>{if(!state.employee)return;state.store=null;document.getElementById('selected').textContent='Магазин не вибрано';document.getElementById('next').disabled=true;showStores(search.value)};
+employee.onchange=()=>{state.employee=employeeDirectory.names.includes(employee.value)?employee.value:'';state.store=FIX_STORE||null;render()};
+search.oninput=()=>{if(!state.employee)return;state.store=null;document.getElementById('selected').textContent='Магазин не вибрано';setStoreButtons(false);showStores(search.value)};
 search.onfocus=()=>{if(state.employee)showStores(state.store?'':search.value)};
 if(state.employee&&!state.store)showStores('');
 const retry=document.getElementById('directoryRetry');if(retry)retry.onclick=loadPromoEmployees;
 document.getElementById('next').onclick=()=>{if(!promoSelectionReady())return;state.screen='currentPromo';render();loadCurrentPromo()};
+document.getElementById('fixStart').onclick=()=>{if(!promoSelectionReady())return;openFix()};
 if(employeeDirectory.status==='idle')loadPromoEmployees();return}
 if(state.screen==='currentPromo'){renderCurrentPromo();return}
+if(state.screen==='fix'){renderFix();return}
 if(state.screen==='steps'){renderA5Step();return}
 if(state.screen==='upload'){
 root.innerHTML=`<section class="card"><h2>Надсилання фотозвіту</h2><p>${esc(state.progress)}</p>${state.error?`<p style="color:#b42318">${esc(state.error)}</p><button class="primary" id="retry">Повторити надсилання</button>`:'<p class="hint">Будь ласка, не закривайте застосунок до завершення.</p>'}</section>`;
@@ -946,7 +948,129 @@ function showStores(query){
  const el=document.getElementById('storeResults');if(!state.employee){el.hidden=true;return}
  const q=query.trim().toLocaleLowerCase();const matches=STORES.filter(s=>label(s).toLocaleLowerCase().includes(q)).sort((a,b)=>label(a).localeCompare(label(b),'uk'));
  el.hidden=false;el.innerHTML=matches.map(s=>`<button type="button" data-id="${esc(s.id)}">${esc(label(s))}</button>`).join('')||'<p class="muted">Магазин не знайдено</p>';
- el.querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>{state.store=STORES.find(s=>s.id===b.dataset.id);if(!state.store)return;document.getElementById('search').value=label(state.store);document.getElementById('selected').textContent=label(state.store);document.getElementById('next').disabled=!promoSelectionReady();el.innerHTML='';el.hidden=true})
+ el.querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>{state.store=STORES.find(s=>s.id===b.dataset.id);if(!state.store)return;document.getElementById('search').value=label(state.store);document.getElementById('selected').textContent=label(state.store);setStoreButtons(promoSelectionReady());el.innerHTML='';el.hidden=true})
 }
+
+// =====================================================================
+// [НОВЕ 11.12.2026] Етап 2 «Надіслати виправлення».
+// Тільки позиції з помилками останнього звіту магазину → нові фото цінників →
+// перевірка Gemini (як у звичайному звіті) → сервер звіряє ціни і дописує
+// виправлення в той самий звіт. Звідси ж відкривається кнопка з повідомлення бота
+// (?mode=fix&apid=…).
+// =====================================================================
+const URL_PARAMS=new URLSearchParams(location.search);
+const FIX_MODE=URL_PARAMS.get('mode')==='fix';
+const FIX_STORE=FIX_MODE?(STORES.find(s=>s.id===URL_PARAMS.get('apid'))||null):null;
+if(FIX_STORE)state.store=FIX_STORE;
+const fix={status:'idle',items:[],reportId:'',reportDate:'',message:'',error:'',photos:{},results:null,checking:false,sending:false,progress:'',checkHtml:''};
+function setStoreButtons(enabled){for(const id of ['next','fixStart']){const b=document.getElementById(id);if(b)b.disabled=!enabled}}
+function fixMoney(v){return Number.isFinite(Number(v))&&Number(v)>0?priceFormat.format(Number(v))+' грн':'—'}
+function fixAllPhotos(){const out=[],seen=new Set();fix.items.forEach((it,i)=>(fix.photos[i]||[]).forEach(f=>{if(!seen.has(f)){seen.add(f);out.push({file:f,step:2,label:it.model,i})}}));return out}
+function fixReady(){const p=fixAllPhotos();return p.length>0&&p.every(x=>promoPrecheckCache.get(x.file)?.status==='ok')}
+async function openFix(){
+ fix.status='loading';fix.items=[];fix.photos={};fix.results=null;fix.error='';fix.message='';fix.checkHtml='';state.screen='fix';render();
+ try{
+  const initData=getInitData();if(!initData)throw new Error('Відкрийте застосунок через кнопку Telegram-бота.');
+  const r=await apiPostPromo('/promo/fix-items',{initData,apid:String(state.store.id)},70000);
+  fix.items=Array.isArray(r.items)?r.items:[];fix.reportId=r.reportId||'';fix.reportDate=r.reportDate||'';fix.message=r.message||'';fix.status='ready';
+ }catch(e){fix.status='error';fix.error=e.message||'Не вдалося завантажити позиції'}
+ render();
+}
+function fixCardHtml(it,i){
+ const photos=fix.photos[i]||[],locked=fix.sending||fix.checking;
+ const badge=photos.length?`<span class="badge ok">✓ ${photos.length} фото</span>`:'<span class="req">* нове фото</span>';
+ const promo=it.promo?fixMoney(it.promo):(it.promoText?esc(it.promoText)+' грн':'—');
+ const actions=locked||photos.length>=MAX_PHOTOS_PER_OFFER?'':(photos.length?`<div class="offer-actions"><button type="button" data-act="cam" data-i="${i}">📷 Ще фото</button><button type="button" data-act="gal" data-i="${i}">⬆️ Завантажити фото</button></div>`:`<div class="offer-actions"><button type="button" class="cam" data-act="cam" data-i="${i}">📷 Зробити фото</button><button type="button" data-act="gal" data-i="${i}">⬆️ Завантажити фото</button></div>`);
+ const thumbs=photos.length?`<div class="thumbs">${photos.map((f,j)=>{const c=promoPrecheckCache.get(f);const bad=c&&c.status!=='ok';return `<div class="thumb ${bad?'bad':''}" ${bad?`title="${esc(c.reason||'')}"`:''}><img src="${preview(f)}" alt="Фото ${j+1}">${locked?'':`<button type="button" data-act="del" data-i="${i}" data-p="${j}" aria-label="Видалити фото">×</button>`}</div>`}).join('')}</div>`:'';
+ return `<div class="promo-offer ${photos.length?'done':''}"><div class="offer-head"><strong>${esc(it.model)}</strong>${badge}</div><div class="promo-price">На фото було: <b style="color:#b42318">${esc(fixMoney(it.photo))}</b></div><div class="promo-price">Промоціна: <b>${promo}</b></div>${thumbs}${actions}</div>`;
+}
+function renderFix(){
+ const head=`<header style="margin-bottom:4px"><div class="muted">ВИПРАВЛЕННЯ</div></header>`;
+ const store=`<div class="summary-store">${esc(state.store.name)} <span class="muted">APID ${esc(state.store.id)}</span></div><div class="muted">Співробітник: <b>${esc(state.employee)}</b>${fix.reportDate?` · звіт від ${esc(fix.reportDate)}`:''}</div>`;
+ if(fix.status==='loading'){root.innerHTML=`<section class="card">${store}<p class="hint" style="margin-top:12px">Завантажуємо позиції з помилками…</p></section>`;return}
+ if(fix.status==='error'){root.innerHTML=`<section class="card">${store}<p style="color:#b42318">${esc(fix.error)}</p><button class="primary" id="fixRetry">Спробувати ще раз</button></section><div class="footer"><button id="fixBack" style="width:100%">← Назад</button></div>`;document.getElementById('fixRetry').onclick=openFix;document.getElementById('fixBack').onclick=()=>{state.screen='store';render()};return}
+ if(fix.status==='sending'){root.innerHTML=`<section class="card"><h2>Надсилання виправлення</h2>${store}<p>${esc(fix.progress)}</p>${fix.error?`<p style="color:#b42318">${esc(fix.error)}</p><button class="primary" id="fixSendRetry">Повторити надсилання</button>`:'<p class="hint">Будь ласка, не закривайте застосунок до завершення.</p>'}</section>`;if(fix.error)document.getElementById('fixSendRetry').onclick=sendFix;return}
+ if(fix.status==='done'){
+  const label={fixed:'✅ Виправлено',still_wrong:'❌ Ціна досі не відповідає промо',unclear:'⚠️ Потрібна ручна перевірка',not_found:'⚠️ На фото не знайдено цей товар'};
+  const rows=(fix.results||[]).map(r=>`<div class="summary-row"><div><div class="summary-title">${esc(r.model)}</div><div class="muted">${label[r.status]||esc(r.status)}${r.detected?` · на фото: ${esc(fixMoney(r.detected))}`:''}${r.status==='still_wrong'?` · має бути: ${r.expected?esc(fixMoney(r.expected)):esc(r.promoText?r.promoText+' грн':'—')}`:''}</div></div></div>`).join('');
+  const allOk=(fix.results||[]).length&&(fix.results||[]).every(r=>r.status==='fixed');
+  root.innerHTML=`<section class="card"><h2>${allOk?'Виправлено ✓':'Виправлення надіслано'}</h2>${store}<div class="summary-list">${rows||'<p class="muted">Немає позицій.</p>'}</div>${allOk?'<p class="hint" style="margin-top:12px">Звіт оновлено. Дякуємо!</p>':'<p class="hint" style="margin-top:12px">Позиції, які ще не виправлено, можна перезняти.</p>'}</section><div class="footer actions">${allOk?'':'<button id="fixAgain">Перезняти</button>'}<button class="primary" id="fixClose">Закрити</button></div>`;
+  const again=document.getElementById('fixAgain');if(again)again.onclick=openFix;
+  document.getElementById('fixClose').onclick=()=>{try{window.Telegram?.WebApp?.close()}catch(e){}state.screen='store';render()};
+  return}
+ if(!fix.items.length){root.innerHTML=`<section class="card">${store}<p class="hint" style="margin-top:12px">${esc(fix.message||'Помилок для виправлення немає ✅')}</p></section><div class="footer"><button id="fixBack" style="width:100%">← Назад</button></div>`;document.getElementById('fixBack').onclick=()=>{state.screen='store';render()};return}
+ const ready=fixReady(),busy=fix.checking||fix.sending;
+ root.innerHTML=`<section class="card">${head}<h2>Що виправити</h2>${store}<p class="lead" style="margin-top:10px">Сфотографуйте лише виправлені цінники. Повторно проходити весь звіт не потрібно.</p><div class="promo-category"><div class="block-head">Позиції з помилками <span class="muted">${fix.items.length}</span></div>${fix.items.map(fixCardHtml).join('')}</div></section><section class="card"><h2>Перевірка фото</h2><p class="lead">Перевіримо, чи добре читаються ціни й назви на фото. Якщо фото не вдасться розібрати, замініть його.</p><button type="button" class="check-btn" id="fixCheck" ${busy||!fixAllPhotos().length?'disabled':''}>🔎 Перевірити фото</button>${ready?'':'<p class="muted after-check">Після перевірки виправлення можна буде надіслати.</p>'}<div id="fixResult" class="ai-result" role="status" aria-live="polite" ${fix.checkHtml?'':'hidden'}>${fix.checkHtml}</div></section><input class="fileSelect" id="fixCamera" type="file" accept="image/*" capture="environment"><input class="fileSelect" id="fixGallery" type="file" accept="image/*" multiple><div class="footer actions"><button id="fixBack" ${busy?'disabled':''}>← Назад</button><button class="primary" id="fixSend" ${busy||!ready?'disabled':''}>Надіслати виправлення</button></div>`;
+ let target=null;
+ const camera=document.getElementById('fixCamera'),gallery=document.getElementById('fixGallery');
+ root.querySelector('.promo-category').onclick=e=>{
+  const b=e.target.closest('button[data-act]');if(!b||fix.checking||fix.sending)return;const i=+b.dataset.i;
+  if(b.dataset.act==='cam'){target=i;camera.click()}
+  else if(b.dataset.act==='gal'){target=i;gallery.click()}
+  else if(b.dataset.act==='del'){const list=fix.photos[i]||[];const f=list[+b.dataset.p];if(!f)return;list.splice(+b.dataset.p,1);if(!fixAllPhotos().some(x=>x.file===f))release(f);fix.checkHtml='';render()}
+ };
+ const save=e=>{const picked=[...(e.target.files||[])];e.target.value='';if(target===null)return;const list=fix.photos[target]=fix.photos[target]||[];
+  for(const raw of picked){if(!raw.type.startsWith('image/')&&raw.type)continue;if(list.length>=MAX_PHOTOS_PER_OFFER){alert(`Можна додати до ${MAX_PHOTOS_PER_OFFER} фото.`);break}const f=canonicalFile('fix',raw);if(!list.includes(f))list.push(f)}
+  fix.checkHtml='';render()};
+ camera.onchange=save;gallery.onchange=save;
+ document.getElementById('fixBack').onclick=()=>{if(busy)return;state.screen='store';render()};
+ document.getElementById('fixCheck').onclick=checkFixPhotos;
+ document.getElementById('fixSend').onclick=sendFix;
+}
+async function checkFixPhotos(){
+ if(fix.checking||fix.sending)return;
+ const initData=getInitData();if(!initData){alert('Відкрийте застосунок через Telegram-бота.');return}
+ const photos=fixAllPhotos(),pending=photos.filter(p=>promoPrecheckCache.get(p.file)?.status!=='ok');
+ fix.checking=true;fix.checkHtml='Триває перевірка фотографій…';render();
+ try{
+  for(let i=0;i<pending.length;i+=2){
+   const group=pending.slice(i,i+2);
+   fix.checkHtml=`Триває перевірка фотографій… ${Math.floor(i/2)+1} із ${Math.ceil(pending.length/2)}`;render();
+   let rows=[],why='';
+   try{rows=await analyzePromoGroup(group,initData)}catch(e){why=e.message?` (${e.message})`:''}
+   for(const row of rows){const reason=promoPhotoReadability(row.photo,row.items);promoPrecheckCache.set(row.photo.file,{status:reason?'replace':'ok',reason,items:row.items})}
+   for(const p of group)if(!rows.some(r=>r.photo.file===p.file))promoPrecheckCache.set(p.file,{status:'error',reason:'Не вдалося перевірити фотографію'+why});
+  }
+ }finally{
+  fix.checking=false;
+  const lines=fixAllPhotos().map((p,n)=>{const r=promoPrecheckCache.get(p.file);const seen=(r?.items||[]).map(x=>`${x.model||'?'}${x.color?' '+x.color:''} — ${fixMoney(x.priceUah)}`).join('; ');
+   return r?.status==='ok'?`✓ ${esc(p.label)}: розпізнано ${esc(seen)}`:r?.status==='replace'?`✕ ${esc(p.label)}: ${esc(r.reason)}. Замініть фото.`:`! ${esc(p.label)}: ${esc(r?.reason||'Ще не перевірено')}. Натисніть «Перевірити фото» ще раз.`});
+  fix.checkHtml=lines.join('<br><br>')+'<br><br>'+(fixReady()?'Можна надсилати виправлення.':'Перевірте фото з позначками та повторіть перевірку.');
+  render();
+ }
+}
+async function sendFix(){
+ if(fix.sending||!fixReady())return;
+ const initData=getInitData();if(!initData){alert('Відкрийте застосунок через кнопку Telegram-бота.');return}
+ fix.sending=true;fix.status='sending';fix.error='';
+ const photos=fixAllPhotos();
+ try{
+  // 1. Фото виправлення зберігаються в ту саму папку звіту.
+  for(let n=0;n<photos.length;n++){
+   const p=photos[n];
+   if(uploadedFiles.get('fix:'+photoKey(p.file))===p.file)continue;
+   fix.progress=`Завантажуємо фото ${n+1} із ${photos.length}…`;render();
+   const prepared=await preparePhoto(p.file,2);
+   const base64Data=await fileToBase64Promo(prepared);
+   const model=String(p.label||'').replace(/[^\p{L}\p{N} _.()-]/gu,' ').replace(/\s+/g,' ').trim().slice(0,60);
+   const fileName='Fix_'+String(n+1).padStart(2,'0')+(model?'_'+model:'')+'.jpg';
+   let last=null;
+   for(let attempt=1;attempt<=MAX_ATTEMPTS;attempt++){
+    try{await apiPostPromo('/promo/upload',{initData,storeName:label(state.store),reportDate:fix.reportDate||promoKyivDate(),fileName,mimeType:prepared.type||'image/jpeg',uploadId:uploadIdFor('fix:'+photoKey(p.file),p.file),base64Data});uploadedFiles.set('fix:'+photoKey(p.file),p.file);last=null;break}
+    catch(e){last=e;if(!e.retryable||attempt===MAX_ATTEMPTS)break;await wait(1500*attempt)}
+   }
+   if(last)throw last;
+  }
+  // 2. Звірка і запис у звіт.
+  fix.progress='Перевіряємо ціни та оновлюємо звіт…';render();
+  const priceItems=[];
+  for(const p of photos)priceItems.push(...(promoPrecheckCache.get(p.file)?.items||[]).map(x=>({model:x.model??null,sizeMm:x.sizeMm??null,storageGb:x.storageGb??null,color:x.color??null,priceUah:x.priceUah??null,priceType:x.priceType??'unknown',confidence:x.confidence??'low',note:x.note??''})));
+  const r=await apiPostPromo('/promo/fix-save',{initData,apid:String(state.store.id),reportId:fix.reportId,priceItems,employee:state.employee},70000);
+  fix.results=Array.isArray(r.results)?r.results:[];if(r.message&&!fix.results.length)fix.message=r.message;
+  fix.status='done';
+ }catch(e){console.error('Виправлення:',e);fix.error=e.message||'Не вдалося надіслати виправлення. Спробуйте ще раз.'}
+ finally{fix.sending=false;render()}
+}
+
 try{window.Telegram?.WebApp?.ready();window.Telegram?.WebApp?.expand()}catch(e){}render();
 </script></body></html>
