@@ -430,17 +430,35 @@ const PHOTO_JPEG_QUALITY=0.90;
 const preparedPhotoCache=new WeakMap();
 
 // Етапи 1–3 та 5 оптимізуються. Close-up (4) і DCOTA (6) — оригінали.
+// [ЗМІНЕНО 11.12.2026] Фото HEIC/HEIF (камера iPhone, галерея Mac) та інші формати
+// автоматично перетворюються на JPEG: сервер і AI приймають лише JPEG, PNG, WebP.
+const SUPPORTED_PHOTO_TYPES=['image/jpeg','image/png','image/webp'];
+async function decodePhoto(file){
+  try{return await createImageBitmap(file,{imageOrientation:'from-image'})}
+  catch(first){
+    // Запасний шлях: Safari/Telegram на Mac і iPhone відкривають HEIC через <img>.
+    const url=URL.createObjectURL(file);
+    try{
+      const img=new Image();img.decoding='async';img.src=url;
+      await img.decode();
+      return img;
+    }finally{setTimeout(()=>URL.revokeObjectURL(url),0)}
+  }
+}
 async function preparePhoto(file,step){
-  if(step===4||step===6||!['image/jpeg','image/png','image/webp'].includes(file.type))return file;
+  const supported=SUPPORTED_PHOTO_TYPES.includes(file.type);
+  if(supported&&(step===4||step===6))return file;
   if(preparedPhotoCache.has(file))return preparedPhotoCache.get(file);
   const task=(async()=>{
     let bitmap;
     try{
-      bitmap=await createImageBitmap(file,{imageOrientation:'from-image'});
-      const scale=Math.min(1,PHOTO_MAX_WIDTH/bitmap.width,PHOTO_MAX_HEIGHT/bitmap.height);
-      if(scale>=1)return file;
-      const width=Math.max(1,Math.round(bitmap.width*scale));
-      const height=Math.max(1,Math.round(bitmap.height*scale));
+      bitmap=await decodePhoto(file);
+      const w0=bitmap.width||bitmap.naturalWidth,h0=bitmap.height||bitmap.naturalHeight;
+      if(!w0||!h0)throw new Error('Порожнє зображення');
+      const scale=Math.min(1,PHOTO_MAX_WIDTH/w0,PHOTO_MAX_HEIGHT/h0);
+      if(scale>=1&&supported)return file;
+      const width=Math.max(1,Math.round(w0*scale));
+      const height=Math.max(1,Math.round(h0*scale));
       const canvas=document.createElement('canvas');
       canvas.width=width;canvas.height=height;
       const ctx=canvas.getContext('2d');
@@ -453,15 +471,16 @@ async function preparePhoto(file,step){
         'image/jpeg',PHOTO_JPEG_QUALITY
       ));
       canvas.width=0;canvas.height=0;
-      // Якщо оптимізація не зменшує файл, зберігаємо оригінал.
-      if(blob.size>=file.size)return file;
+      // Якщо оптимізація не зменшує файл підтримуваного формату, зберігаємо оригінал.
+      if(supported&&blob.size>=file.size)return file;
       return new File([blob],file.name.replace(/\.[^.]+$/,'')+'.jpg',{
         type:'image/jpeg',lastModified:file.lastModified
       });
     }catch(error){
-      console.warn('Оптимізація недоступна, використовується оригінал:',error);
-      return file;
-    }finally{if(bitmap)bitmap.close()}
+      if(supported){console.warn('Оптимізація недоступна, використовується оригінал:',error);return file}
+      preparedPhotoCache.delete(file);
+      throw new Error('Формат фото не підтримується ('+(file.type||'невідомий')+'). Зробіть фото кнопкою «Зробити фото» або збережіть його як JPEG.');
+    }finally{if(bitmap&&bitmap.close)bitmap.close()}
   })();
   preparedPhotoCache.set(file,task);
   return task;
