@@ -242,15 +242,16 @@ function pricePhotoEntries(){
 
 function render(){
 if(state.screen==='store'){
-root.innerHTML=`<section class="card"><h2>Оберіть співробітника та магазин</h2><label class="field-label" for="employeeSelect">Співробітник</label><select class="employee-select" id="employeeSelect" ${employeeDirectory.status==='ready'?'':'disabled'}><option value="">${employeeDirectory.status==='loading'?'Завантаження співробітників…':'Оберіть співробітника'}</option>${employeeDirectory.names.map(name=>`<option value="${esc(name)}" ${state.employee===name?'selected':''}>${esc(name)}</option>`).join('')}</select>${employeeDirectory.status==='error'?`<p class="directory-error" role="alert">${esc(employeeDirectory.error)}</p><button type="button" id="directoryRetry">Повторити завантаження</button>`:''}<label class="field-label" for="search">Магазин</label><input type="search" id="search" placeholder="Пошук магазину або APID" value="${state.store?esc(label(state.store)):''}" ${state.employee?'':'disabled'}><div id="storeResults" ${state.employee&&!state.store?'':'hidden'}></div><p class="hint" id="selected">${state.store?esc(label(state.store)):'Магазин не вибрано'}</p></section>${FIX_MODE?`<p class="hint" style="margin-top:-4px">✏️ <b>Режим виправлення.</b> Оберіть співробітника і магазин — покажемо тільки позиції з помилками останнього звіту.</p>`:''}<div class="footer ${FIX_MODE?'':'actions'}">${FIX_MODE?`<button class="primary" style="width:100%" id="fixStart" ${promoSelectionReady()?'':'disabled'}>✏️ Перейти до виправлення →</button><button id="next" hidden></button>`:`<button id="fixStart" ${promoSelectionReady()?'':'disabled'}>✏️ Виправлення</button><button class="primary" id="next" ${promoSelectionReady()?'':'disabled'}>Продовжити →</button>`}</div>`;
+root.innerHTML=`<section class="card"><h2>Оберіть співробітника та магазин</h2><label class="field-label" for="employeeSelect">Співробітник</label><select class="employee-select" id="employeeSelect" ${employeeDirectory.status==='ready'?'':'disabled'}><option value="">${employeeDirectory.status==='loading'?'Завантаження співробітників…':'Оберіть співробітника'}</option>${employeeDirectory.names.map(name=>`<option value="${esc(name)}" ${state.employee===name?'selected':''}>${esc(name)}</option>`).join('')}</select>${employeeDirectory.status==='error'?`<p class="directory-error" role="alert">${esc(employeeDirectory.error)}</p><button type="button" id="directoryRetry">Повторити завантаження</button>`:''}<label class="field-label" for="search">Магазин</label><input type="search" id="search" placeholder="Пошук магазину або APID" value="${state.store?esc(label(state.store)):''}" ${state.employee?'':'disabled'}><div id="storeResults" ${state.employee&&!state.store?'':'hidden'}></div><p class="hint" id="selected">${state.store?esc(label(state.store)):'Магазин не вибрано'}</p>${state.store&&state.autoStore&&state.store.id===state.autoStore?'<p class="muted" style="margin:6px 0 0">Вибрано автоматично. Щоб змінити — натисніть на поле «Магазин» і оберіть інший.</p>':''}</section>${fixNoticeHtml()}${FIX_MODE?`<p class="hint" style="margin-top:-4px">✏️ <b>Режим виправлення.</b> Оберіть співробітника і магазин — покажемо тільки позиції з помилками останнього звіту.</p>`:''}<div class="footer ${FIX_MODE?'':'actions'}">${FIX_MODE?`<button class="primary" style="width:100%" id="fixStart" ${promoSelectionReady()?'':'disabled'}>✏️ Перейти до виправлення →</button><button id="next" hidden></button>`:(fixAvailable()?`<button id="fixStart" ${promoSelectionReady()?'':'disabled'}>✏️ Виправлення</button>`:'')+`<button class="primary" id="next" ${fixAvailable()?'':'style="width:100%"'} ${promoSelectionReady()?'':'disabled'}>Продовжити →</button>`}</div>`;
 const employee=document.getElementById('employeeSelect'),search=document.getElementById('search');
-employee.onchange=()=>{state.employee=employeeDirectory.names.includes(employee.value)?employee.value:'';state.store=FIX_STORE||null;render()};
+employee.onchange=()=>{state.employee=employeeDirectory.names.includes(employee.value)?employee.value:'';state.store=state.store||FIX_STORE||null;render()};
 search.oninput=()=>{if(!state.employee)return;state.store=null;document.getElementById('selected').textContent='Магазин не вибрано';setStoreButtons(false);showStores(search.value)};
 search.onfocus=()=>{if(state.employee)showStores(state.store?'':search.value)};
 if(state.employee&&!state.store)showStores('');
 const retry=document.getElementById('directoryRetry');if(retry)retry.onclick=loadPromoEmployees;
-document.getElementById('next').onclick=()=>{if(!promoSelectionReady())return;state.screen='currentPromo';render();loadCurrentPromo()};
-document.getElementById('fixStart').onclick=()=>{if(!promoSelectionReady())return;openFix()};
+document.getElementById('next').onclick=()=>{if(!promoSelectionReady())return;rememberSelection();state.screen='currentPromo';render();loadCurrentPromo()};
+const fixBtn=document.getElementById('fixStart');if(fixBtn)fixBtn.onclick=()=>{if(!promoSelectionReady())return;rememberSelection();openFix()};
+if(!FIX_MODE&&state.store)checkFixAvailability(state.store.id);
 if(employeeDirectory.status==='idle')loadPromoEmployees();return}
 if(state.screen==='currentPromo'){renderCurrentPromo();return}
 if(state.screen==='fix'){renderFix();return}
@@ -940,7 +941,7 @@ async function loadPromoEmployees(){
   const result=await response.json();if(!response.ok||result.ok!==true)throw new Error('Не вдалося завантажити список співробітників.');
   employeeDirectory.names=normalizePromoEmployees(result.employees);
   employeeDirectory.status='ready';
-  if(!employeeDirectory.names.includes(state.employee)){state.employee='';state.store=null}
+  if(!employeeDirectory.names.includes(state.employee)){state.employee='';state.store=state.store||FIX_STORE||null}
  }catch(error){employeeDirectory.status='error';employeeDirectory.error=error.name==='AbortError'?'Час очікування списку співробітників вичерпано.':(error.message||'Не вдалося завантажити список співробітників.');}
  finally{clearTimeout(timer);if(state.screen==='store')render()}
 }
@@ -948,7 +949,7 @@ function showStores(query){
  const el=document.getElementById('storeResults');if(!state.employee){el.hidden=true;return}
  const q=query.trim().toLocaleLowerCase();const matches=STORES.filter(s=>label(s).toLocaleLowerCase().includes(q)).sort((a,b)=>label(a).localeCompare(label(b),'uk'));
  el.hidden=false;el.innerHTML=matches.map(s=>`<button type="button" data-id="${esc(s.id)}">${esc(label(s))}</button>`).join('')||'<p class="muted">Магазин не знайдено</p>';
- el.querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>{state.store=STORES.find(s=>s.id===b.dataset.id);if(!state.store)return;document.getElementById('search').value=label(state.store);document.getElementById('selected').textContent=label(state.store);setStoreButtons(promoSelectionReady());el.innerHTML='';el.hidden=true})
+ el.querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>{state.store=STORES.find(s=>s.id===b.dataset.id);if(!state.store)return;document.getElementById('search').value=label(state.store);document.getElementById('selected').textContent=label(state.store);setStoreButtons(promoSelectionReady());el.innerHTML='';el.hidden=true;if(!FIX_MODE)checkFixAvailability(state.store.id)})
 }
 
 // =====================================================================
@@ -961,8 +962,38 @@ function showStores(query){
 const URL_PARAMS=new URLSearchParams(location.search);
 const FIX_MODE=URL_PARAMS.get('mode')==='fix';
 const FIX_STORE=FIX_MODE?(STORES.find(s=>s.id===URL_PARAMS.get('apid'))||null):null;
-if(FIX_STORE)state.store=FIX_STORE;
+// [НОВЕ] Магазин і співробітник вибираються автоматично (можна змінити):
+// з повідомлення бота — магазин з повідомлення; з меню — останній вибір на цьому телефоні.
+const LAST_SELECTION_KEY='promoLastSelection';
+function rememberSelection(){try{localStorage.setItem(LAST_SELECTION_KEY,JSON.stringify({employee:state.employee,storeId:state.store&&state.store.id}))}catch(e){}}
+(function preselect(){
+ let saved=null;try{saved=JSON.parse(localStorage.getItem(LAST_SELECTION_KEY)||'null')}catch(e){saved=null}
+ const savedStore=saved&&STORES.find(s=>s.id===saved.storeId);
+ state.store=FIX_STORE||savedStore||null;
+ state.autoStore=state.store?state.store.id:'';
+ if(saved&&typeof saved.employee==='string')state.employee=saved.employee;
+})();
 const fix={status:'idle',items:[],reportId:'',reportDate:'',message:'',error:'',photos:{},results:null,checking:false,sending:false,progress:'',checkHtml:''};
+// [НОВЕ] Звичайний режим (з меню): кнопка «✏️ Виправлення» з'являється ЛИШЕ тоді,
+// коли в останньому звіті вибраного магазину є помилки. Інакше — тільки «Продовжити».
+// Режим з повідомлення бота (?mode=fix): навпаки, лише «Перейти до виправлення».
+const fixAvailability=new Map(); // apid → {status:'loading'|'ready'|'error', count, reportDate}
+function fixAvailable(){const a=state.store&&fixAvailability.get(state.store.id);return !!(a&&a.status==='ready'&&a.count>0)}
+function fixNoticeHtml(){
+ if(FIX_MODE||!state.store)return '';
+ const a=fixAvailability.get(state.store.id);
+ if(a&&a.status==='loading')return '<p class="muted" style="margin:-4px 0 10px">Перевіряємо, чи є помилки для виправлення…</p>';
+ if(a&&a.status==='ready'&&a.count>0)return `<p class="warn-box" style="margin:-4px 0 12px">⚠️ У звіті від ${esc(a.reportDate||'')} є помилки в цінниках: ${a.count}. Щоб виправити лише їх, натисніть «✏️ Виправлення». Новий повний звіт — «Продовжити».</p>`;
+ return '';
+}
+async function checkFixAvailability(apid){
+ if(!apid||fixAvailability.has(apid))return;
+ const initData=getInitData();if(!initData)return;
+ fixAvailability.set(apid,{status:'loading'});if(state.screen==='store')render();
+ try{const r=await apiPostPromo('/promo/fix-items',{initData,apid:String(apid)},30000);fixAvailability.set(apid,{status:'ready',count:Array.isArray(r.items)?r.items.length:0,reportDate:r.reportDate||''})}
+ catch(e){fixAvailability.set(apid,{status:'error',count:0})}
+ if(state.screen==='store'&&state.store&&state.store.id===apid)render();
+}
 function setStoreButtons(enabled){for(const id of ['next','fixStart']){const b=document.getElementById(id);if(b)b.disabled=!enabled}}
 function fixMoney(v){return Number.isFinite(Number(v))&&Number(v)>0?priceFormat.format(Number(v))+' грн':'—'}
 function fixAllPhotos(){const out=[],seen=new Set();fix.items.forEach((it,i)=>(fix.photos[i]||[]).forEach(f=>{if(!seen.has(f)){seen.add(f);out.push({file:f,step:2,label:it.model,i})}}));return out}
