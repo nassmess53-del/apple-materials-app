@@ -57,7 +57,8 @@
 .lead{margin:0 0 14px;font-size:15px}
 .check-btn{width:100%;font-weight:600}
 .after-check{margin:10px 0 0;text-align:center}
-</style></head><body><div class="app"><header><div class="muted">APPLE</div><h1>Звіт оформлення промо</h1></header><main id="root"></main></div><script>
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px}.home-btn{flex:none;padding:8px 12px;border:0;border-radius:11px;background:#eef3fb;color:#1468df;font-weight:600;font-size:13px;cursor:pointer;font-family:inherit}
+</style></head><body><div class="app"><header class="top"><div><div class="muted">APPLE</div><h1>Звіт оформлення промо</h1></div><button type="button" class="home-btn" id="homeBtn">🏠 Головна</button></header><main id="root"></main></div><script>
 const STORES=[{"id": "1622308", "name": "CITRUS LAVYNA"}, {"id": "722052", "name": "COMFY GLOBAL UA"}, {"id": "562587", "name": "COMFY FORUM"}, {"id": "3527801", "name": "CITRUS RESPUBLIKA"}, {"id": "548053", "name": "COMFY KOSMOPOLIT"}, {"id": "722050", "name": "COMFY CITY CENTER"}, {"id": "4145313", "name": "FOXTROT AEROMALL"}, {"id": "4439672", "name": "FOXTROT TERMINAL"}, {"id": "4145314", "name": "FOXTROT BUCHA"}, {"id": "4520516", "name": "FOXTROT CHABANI ТРЦ GALLERY"}, {"id": "1657014", "name": "FOXTROT HOLLYWOOD"}, {"id": "4145308", "name": "FOXTROT TYTOVA"}, {"id": "2069977", "name": "FOXTROT DNIPRO KARAVAN"}, {"id": "2070027", "name": "KTC ARSEN"}, {"id": "722061", "name": "FOXTROT MAZEPY"}, {"id": "3527809", "name": "FOXTROT NIKOLSKYI"}, {"id": "2069984", "name": "FOXTROT PROMENADA PARK"}, {"id": "1657024", "name": "FOXTROT PROSPEKT"}, {"id": "2069985", "name": "FOXTROT HORODOK"}, {"id": "1657030", "name": "FOXTROT VIKTORIIA GARDENS"}, {"id": "1856990", "name": "CITRUS LYUBAVA"}, {"id": "2069996", "name": "FOXTROT LVIV FORUM"}, {"id": "2339809", "name": "CITRUS YAVORNYTSKOHO"}, {"id": "1303043", "name": "CITRUS KARAVAN"}, {"id": "3506876", "name": "ALLO RESPUBLIKA"}, {"id": "562585", "name": "COMFY EKVATOR"}, {"id": "1656948", "name": "COMFY VEGA"}, {"id": "422865", "name": "COMFY MOST CITY"}, {"id": "562588", "name": "COMFY SHEVCHENKA"}, {"id": "839621", "name": "ALLO OCEAN PLAZA"}, {"id": "1303057", "name": "CITRUS POTEMKINSKA"}, {"id": "562604", "name": "FOXTROT PIRAMIDA"}, {"id": "633392", "name": "FOXTROT KOSMOPOLIT"}, {"id": "3506874", "name": "CITRUS DEPOT"}, {"id": "1975846", "name": "CITRUS VICTORY PLAZA"}, {"id": "765113", "name": "ALLO RAYON"}, {"id": "2339807", "name": "CITRUS RIVERMALL"}, {"id": "3527807", "name": "FOXTROT RESPUBLIKA"}, {"id": "2922132", "name": "COMFY NEW WAY"}, {"id": "546452", "name": "FOXTROT DREAMTOWN 2"}, {"id": "422873", "name": "COMFY RIVYERA"}, {"id": "3369711", "name": "FOXTROT RETROVILLE"}, {"id": "765075", "name": "ALLO PIRAMIDA"}, {"id": "4145309", "name": "FOXTROT OCEAN PLAZA"}, {"id": "1657028", "name": "FOXTROT PORT CITY"}, {"id": "809740", "name": "ALLO OASIS"}, {"id": "1303308", "name": "ALLO POKROVSKA"}, {"id": "1303053", "name": "CITRUS KHRESHCHATYK"}, {"id": "546443", "name": "FOXTROT KNYAHYNI"}, {"id": "765112", "name": "ALLO MEGAMALL"}, {"id": "546444", "name": "FOXTROT NOVOSHCHIPNYI"}, {"id": "722070", "name": "FOXTROT CITY CENTER"}, {"id": "1657057", "name": "CITRUS SKY MALL"}, {"id": "2922133", "name": "COMFY HOLLYWOOD"}, {"id": "2922138", "name": "COMFY MEGAMALL"}, {"id": "3381672", "name": "COMFY LUTSK"}, {"id": "4014058", "name": "COMFY VICTORIA GARDENS"}, {"id": "3572285", "name": "COMFY SPARTAK"}, {"id": "548065", "name": "COMFY MAZEPY"}, {"id": "3186508", "name": "COMFY DREAM TOWN"}, {"id": "4014064", "name": "COMFY PROSPEKT"}, {"id": "1784315", "name": "CITRUS HORODOK"}, {"id": "1517821", "name": "CITRUS HLOBUS"}, {"id": "2922141", "name": "COMFY APOLLO"}, {"id": "731228", "name": "COMFY SOVETSKAYA"}, {"id": "3506873", "name": "CITRUS HIT MALL"}, {"id": "4066094", "name": "CITRUS RETROVILLE"}, {"id": "2711030", "name": "ALLO MOST CITY"}, {"id": "1657058", "name": "CITRUS PIRAMIDA"}, {"id": "764978", "name": "ALLO CITY MALL"}, {"id": "1303060", "name": "CITRUS CITY CENTER"}, {"id": "562599", "name": "FOXTROT PANTELEIMONIVSKA"}, {"id": "3506855", "name": "COMFY AEROMALL"}, {"id": "764946", "name": "ALLO GLOBAL"}, {"id": "2070022", "name": "CITRUS GAGARIN PLAZA"}, {"id": "3920118", "name": "COMFY TERMINAL"}, {"id": "3381659", "name": "ALLO RETROVILLE"}, {"id": "1635160", "name": "ALLO LAVYNA"}, {"id": "2922126", "name": "COMFY SICHESLAVSKA NABEREZHNA"}, {"id": "1303067", "name": "CITRUS PANTELEIMONIVSKA 21"}, {"id": "4100044", "name": "COMFY GAGARIN MALL"}, {"id": "4100091", "name": "COMFY POLTAVA ZINKIVSKA"}, {"id": "3495450", "name": "COMFY OCEAN PLAZA"}, {"id": "4099471", "name": "COMFY BUCHA2"}, {"id": "4100095", "name": "COMFY OAZYS"}, {"id": "4145010", "name": "COMFY RETROVILLE"}, {"id": "2712927", "name": "CITRUS KOVPAKA"}, {"id": "4014060", "name": "COMFY VOVCHYNETSKA"}, {"id": "2712926", "name": "CITRUS ZENKOVSKA"}, {"id": "1657022", "name": "FOXTROT CENTER KYIV"}, {"id": "2444265", "name": "CITRUS MEGAMALL"}, {"id": "1622291", "name": "ALLO HORODOK"}, {"id": "1517845", "name": "ALLO HOLLYWOOD"}, {"id": "4145011", "name": "COMFY PANTELEYMONIVSKA"}, {"id": "4100082", "name": "COMFY UMAN"}, {"id": "4100084", "name": "COMFY VASYLKIV"}, {"id": "1303069", "name": "CITRUS ATLANTY"}, {"id": "1517847", "name": "ALLO HERMES"}, {"id": "4284041", "name": "COMFY SKY PARK"}, {"id": "4100049", "name": "COMFY KOTVSKIY"}, {"id": "4100039", "name": "COMFY KOROSTEN"}, {"id": "4100085", "name": "COMFY VINNYTSIA KOTSYUBYNSKOHO 78"}, {"id": "4232953", "name": "COMFY TERNOPIL"}, {"id": "3527811", "name": "FOXTROT RAYON"}, {"id": "562608", "name": "FOXTROT KVADRAT"}, {"id": "1657027", "name": "FOXTROT PERSPEKTYVNA"}, {"id": "839649", "name": "FOXTROT KALYNY"}, {"id": "573749", "name": "COMFY TC FOZZI"}, {"id": "4145307", "name": "FOXTROT NOVOMOSKOVSK"}, {"id": "546447", "name": "FOXTROT VERNADSKOHO"}, {"id": "2712857", "name": "FOXTROT HMELNYTSYI"}, {"id": "4232961", "name": "FOXTROT VICTORY PLAZA"}, {"id": "3511312", "name": "EPICENTER KYIV KOTSYUBYNSKE"}, {"id": "3920116", "name": "COMFY MEGAMARKET"}, {"id": "4284013", "name": "KIBERBETYKY LAVYNA"}, {"id": "546453", "name": "FOXTROT LEOPOLIS"}, {"id": "722064", "name": "FOXTROT MYKOLAIV 1"}, {"id": "624133", "name": "FOXTROT MYKOLAIV"}, {"id": "4235575", "name": "KIBERNETYKY PERVOMAISK HRUSHEVSKOHO"}, {"id": "2070029", "name": "KTC CHORNOVOLA"}, {"id": "1657033", "name": "FOXTROT MANUFACTURA"}, {"id": "562603", "name": "FOXTROT TEKSTILNAYA"}, {"id": "1657012", "name": "FOXTROT FONTANNA"}, {"id": "562600", "name": "FOXTROT UZHHOROD 1"}, {"id": "4145301", "name": "FOXTROT MEGAMALL"}, {"id": "562614", "name": "FOXTROT SOBORNYI 53"}, {"id": "722068", "name": "FOXTROT GLOBAL"}, {"id": "562590", "name": "COMFY OLIMPIA"}, {"id": "2922127", "name": "COMFY LAVYNA"}, {"id": "562582", "name": "COMFY VICTORY PLAZA"}, {"id": "548057", "name": "COMFY DAFI"}, {"id": "546441", "name": "FOXTROT LAVYNA"}, {"id": "562579", "name": "COMFY FONTAN SKY"}, {"id": "548055", "name": "COMFY ARKADIA"}, {"id": "548069", "name": "COMFY HORODOK"}, {"id": "722051", "name": "COMFY RAYON"}, {"id": "548064", "name": "COMFY KOVALENKA"}, {"id": "1517820", "name": "CITRUS DREAM TOWN"}, {"id": "722062", "name": "FOXTROT HERMES"}, {"id": "3920117", "name": "COMFY KREMENCHUK"}, {"id": "3527771", "name": "COMFY RESPUBLIKA"}, {"id": "2922130", "name": "COMFY LIUBAVA"}];
 // А5 необов'язкова; цінники прив'язані до конкретних промопозицій.
 const MAX_A5_PHOTOS=20;
@@ -241,8 +242,9 @@ function pricePhotoEntries(){
 }
 
 function render(){
+scheduleDraftSave();
 if(state.screen==='store'){
-root.innerHTML=`<section class="card"><h2>Оберіть співробітника та магазин</h2><label class="field-label" for="employeeSelect">Співробітник</label><select class="employee-select" id="employeeSelect" ${employeeDirectory.status==='ready'?'':'disabled'}><option value="">${employeeDirectory.status==='loading'?'Завантаження співробітників…':'Оберіть співробітника'}</option>${employeeDirectory.names.map(name=>`<option value="${esc(name)}" ${state.employee===name?'selected':''}>${esc(name)}</option>`).join('')}</select>${employeeDirectory.status==='error'?`<p class="directory-error" role="alert">${esc(employeeDirectory.error)}</p><button type="button" id="directoryRetry">Повторити завантаження</button>`:''}<label class="field-label" for="search">Магазин</label><input type="search" id="search" placeholder="Пошук магазину або APID" value="${state.store?esc(label(state.store)):''}" ${state.employee?'':'disabled'}><div id="storeResults" ${state.employee&&!state.store?'':'hidden'}></div><p class="hint" id="selected">${state.store?esc(label(state.store)):'Магазин не вибрано'}</p>${state.store&&state.autoStore&&state.store.id===state.autoStore?'<p class="muted" style="margin:6px 0 0">Вибрано автоматично. Щоб змінити — натисніть на поле «Магазин» і оберіть інший.</p>':''}</section>${fixNoticeHtml()}${FIX_MODE?`<p class="hint" style="margin-top:-4px">✏️ <b>Режим виправлення.</b> Оберіть співробітника і магазин — покажемо тільки позиції з помилками останнього звіту.</p>`:''}<div class="footer ${FIX_MODE?'':'actions'}">${FIX_MODE?`<button class="primary" style="width:100%" id="fixStart" ${promoSelectionReady()?'':'disabled'}>✏️ Перейти до виправлення →</button><button id="next" hidden></button>`:(fixAvailable()?`<button id="fixStart" ${promoSelectionReady()?'':'disabled'}>✏️ Виправлення</button>`:'')+`<button class="primary" id="next" ${fixAvailable()?'':'style="width:100%"'} ${promoSelectionReady()?'':'disabled'}>Продовжити →</button>`}</div>`;
+root.innerHTML=`<section class="card"><h2>Оберіть відповідального та магазин</h2><label class="field-label" for="employeeSelect">Відповідальний</label><select class="employee-select" id="employeeSelect" ${employeeDirectory.status==='ready'?'':'disabled'}><option value="">${employeeDirectory.status==='loading'?'Завантаження відповідальних…':'Оберіть відповідального'}</option>${employeeDirectory.names.map(name=>`<option value="${esc(name)}" ${state.employee===name?'selected':''}>${esc(name)}</option>`).join('')}</select>${employeeDirectory.status==='error'?`<p class="directory-error" role="alert">${esc(employeeDirectory.error)}</p><button type="button" id="directoryRetry">Повторити завантаження</button>`:''}<label class="field-label" for="search">Магазин</label><input type="search" id="search" placeholder="Пошук магазину або APID" value="${state.store?esc(label(state.store)):''}" ${state.employee?'':'disabled'}><div id="storeResults" ${state.employee&&!state.store?'':'hidden'}></div><p class="hint" id="selected">${state.store?esc(label(state.store)):'Магазин не вибрано'}</p>${state.store&&state.autoStore&&state.store.id===state.autoStore?'<p class="muted" style="margin:6px 0 0">Вибрано автоматично. Щоб змінити — натисніть на поле «Магазин» і оберіть інший.</p>':''}</section>${fixNoticeHtml()}${FIX_MODE?`<p class="hint" style="margin-top:-4px">✏️ <b>Режим виправлення.</b> Оберіть магазин і відповідального — покажемо тільки позиції з помилками останнього звіту.</p>`:''}<div class="footer ${FIX_MODE?'':'actions'}">${FIX_MODE?`<button class="primary" style="width:100%" id="fixStart" ${promoSelectionReady()?'':'disabled'}>✏️ Перейти до виправлення →</button><button id="next" hidden></button>`:(fixAvailable()?`<button id="fixStart" ${promoSelectionReady()?'':'disabled'}>✏️ Виправлення</button>`:'')+`<button class="primary" id="next" ${fixAvailable()?'':'style="width:100%"'} ${promoSelectionReady()?'':'disabled'}>Продовжити →</button>`}</div>`;
 const employee=document.getElementById('employeeSelect'),search=document.getElementById('search');
 employee.onchange=()=>{state.employee=employeeDirectory.names.includes(employee.value)?employee.value:'';state.store=state.store||FIX_STORE||null;render()};
 search.oninput=()=>{if(!state.employee)return;state.store=null;document.getElementById('selected').textContent='Магазин не вибрано';setStoreButtons(false);showStores(search.value)};
@@ -295,7 +297,7 @@ function renderReview(){
  const promoSub=priceCount+' фото'+(absentCount?' · відсутні: '+absentCount:'');
  const a5Sub=a5Count?a5Count+' фото':'не додано';
  const ready=allPromoPhotosReady();
- root.innerHTML=`<section class="card"><h2>Перевірка фотозвіту</h2><div class="summary-store">${esc(state.store.name)} <span class="muted">APID ${esc(state.store.id)}</span></div><div class="muted">Співробітник: <b>${esc(state.employee)}</b></div><div class="summary-list"><div class="summary-row"><div><div class="summary-title">Промопозиції</div><div class="muted">${esc(promoSub)}</div></div><button type="button" class="small-btn" data-edit="promo" ${locked?'disabled':''}>Змінити</button></div><div class="summary-row"><div><div class="summary-title">Графіка А5</div><div class="muted">${esc(a5Sub)}</div></div><button type="button" class="small-btn" data-edit="a5" ${locked?'disabled':''}>Змінити</button></div></div></section><section class="card"><h2>Перевірка фото</h2><p class="lead">Перевіримо, чи добре читаються ціни й назви на фото. Якщо фото не вдасться розібрати, замініть його.</p><button type="button" class="check-btn" id="aiTest" ${state.uploading||promoChecking?'disabled':''}>🔎 Перевірити фото</button>${ready?'':'<p class="muted after-check">Після перевірки звіт можна буде надіслати.</p>'}<div id="aiResult" class="ai-result" role="status" aria-live="polite" hidden></div></section><div class="footer actions"><button id="back" ${locked?'disabled':''}>← Назад</button><button class="primary" id="send" ${state.uploading||promoChecking||!ready?'disabled':''}>Надіслати звіт</button></div>`;
+ root.innerHTML=`<section class="card"><h2>Перевірка фотозвіту</h2><div class="summary-store">${esc(state.store.name)} <span class="muted">APID ${esc(state.store.id)}</span></div><div class="muted">Відповідальний: <b>${esc(state.employee)}</b></div><div class="summary-list"><div class="summary-row"><div><div class="summary-title">Промопозиції</div><div class="muted">${esc(promoSub)}</div></div><button type="button" class="small-btn" data-edit="promo" ${locked?'disabled':''}>Змінити</button></div><div class="summary-row"><div><div class="summary-title">Графіка А5</div><div class="muted">${esc(a5Sub)}</div></div><button type="button" class="small-btn" data-edit="a5" ${locked?'disabled':''}>Змінити</button></div></div></section><section class="card"><h2>Перевірка фото</h2><p class="lead">Перевіримо, чи добре читаються ціни й назви на фото. Якщо фото не вдасться розібрати, замініть його.</p><button type="button" class="check-btn" id="aiTest" ${state.uploading||promoChecking?'disabled':''}>🔎 Перевірити фото</button>${ready?'':'<p class="muted after-check">Після перевірки звіт можна буде надіслати.</p>'}<div id="aiResult" class="ai-result" role="status" aria-live="polite" hidden></div></section><div class="footer actions"><button id="back" ${locked?'disabled':''}>← Назад</button><button class="primary" id="send" ${state.uploading||promoChecking||!ready?'disabled':''}>Надіслати звіт</button></div>`;
  root.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>{if(state.reportId)return;state.screen=b.dataset.edit==='promo'?'currentPromo':'steps';render()});
  document.getElementById('back').onclick=()=>{if(state.reportId)return;state.screen='steps';render()};
  document.getElementById('send').onclick=sendReport;
@@ -444,7 +446,7 @@ function updatePromoProgress(){
  if(bar)bar.style.width=(total?Math.round(done/total*100):100)+'%';
  if(next){const ok=promoAllResolved();next.disabled=!ok;next.textContent=ok||currentPromo.status!=='ready'?'Далі →':`Залишилось: ${total-done}`}
 }
-function refreshPromo(){renderPromoGroups();updatePromoProgress()}
+function refreshPromo(){renderPromoGroups();updatePromoProgress();scheduleDraftSave()}
 function onPromoListClick(e){
  const b=e.target.closest('button[data-act]');if(!b||state.reportId)return;
  const i=+b.dataset.i,o=promoItems()[i];if(!o)return;
@@ -924,11 +926,11 @@ async function apiPostPromo(path,payload,timeoutMs=70000){
 
 function promoSelectionReady(){return employeeDirectory.status==='ready'&&employeeDirectory.names.includes(state.employee)&&!!state.store}
 function normalizePromoEmployees(names){
- if(!Array.isArray(names))throw new Error('Некоректний формат довідника співробітників.');
+ if(!Array.isArray(names))throw new Error('Некоректний формат довідника відповідальних.');
  const unique=new Map();
  for(const raw of names){if(typeof raw!=='string')continue;const name=raw.trim();if(name&&!unique.has(name.toLocaleLowerCase('uk')))unique.set(name.toLocaleLowerCase('uk'),name)}
  const list=[...unique.values()].sort((a,b)=>a.localeCompare(b,'uk'));
- if(!list.length)throw new Error('Список співробітників порожній.');
+ if(!list.length)throw new Error('Список відповідальних порожній.');
  return list;
 }
 async function loadPromoEmployees(){
@@ -938,11 +940,11 @@ async function loadPromoEmployees(){
  try{
   const initData=getInitData();if(!initData)throw new Error('Відкрийте застосунок через Telegram-бота.');
   const response=await fetch(EMPLOYEE_DIRECTORY_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({initData}),signal:controller.signal});
-  const result=await response.json();if(!response.ok||result.ok!==true)throw new Error('Не вдалося завантажити список співробітників.');
+  const result=await response.json();if(!response.ok||result.ok!==true)throw new Error('Не вдалося завантажити список відповідальних.');
   employeeDirectory.names=normalizePromoEmployees(result.employees);
   employeeDirectory.status='ready';
   if(!employeeDirectory.names.includes(state.employee)){state.employee='';state.store=state.store||FIX_STORE||null}
- }catch(error){employeeDirectory.status='error';employeeDirectory.error=error.name==='AbortError'?'Час очікування списку співробітників вичерпано.':(error.message||'Не вдалося завантажити список співробітників.');}
+ }catch(error){employeeDirectory.status='error';employeeDirectory.error=error.name==='AbortError'?'Час очікування списку відповідальних вичерпано.':(error.message||'Не вдалося завантажити список відповідальних.');}
  finally{clearTimeout(timer);if(state.screen==='store')render()}
 }
 function showStores(query){
@@ -1017,7 +1019,7 @@ function fixCardHtml(it,i){
 }
 function renderFix(){
  const head=`<header style="margin-bottom:4px"><div class="muted">ВИПРАВЛЕННЯ</div></header>`;
- const store=`<div class="summary-store">${esc(state.store.name)} <span class="muted">APID ${esc(state.store.id)}</span></div><div class="muted">Співробітник: <b>${esc(state.employee)}</b>${fix.reportDate?` · звіт від ${esc(fix.reportDate)}`:''}</div>`;
+ const store=`<div class="summary-store">${esc(state.store.name)} <span class="muted">APID ${esc(state.store.id)}</span></div><div class="muted">Відповідальний: <b>${esc(state.employee)}</b>${fix.reportDate?` · звіт від ${esc(fix.reportDate)}`:''}</div>`;
  if(fix.status==='loading'){root.innerHTML=`<section class="card">${store}<p class="hint" style="margin-top:12px">Завантажуємо позиції з помилками…</p></section>`;return}
  if(fix.status==='error'){root.innerHTML=`<section class="card">${store}<p style="color:#b42318">${esc(fix.error)}</p><button class="primary" id="fixRetry">Спробувати ще раз</button></section><div class="footer"><button id="fixBack" style="width:100%">← Назад</button></div>`;document.getElementById('fixRetry').onclick=openFix;document.getElementById('fixBack').onclick=()=>{state.screen='store';render()};return}
  if(fix.status==='sending'){root.innerHTML=`<section class="card"><h2>Надсилання виправлення</h2>${store}<p>${esc(fix.progress)}</p>${fix.error?`<p style="color:#b42318">${esc(fix.error)}</p><button class="primary" id="fixSendRetry">Повторити надсилання</button>`:'<p class="hint">Будь ласка, не закривайте застосунок до завершення.</p>'}</section>`;if(fix.error)document.getElementById('fixSendRetry').onclick=sendFix;return}
@@ -1103,5 +1105,76 @@ async function sendFix(){
  finally{fix.sending=false;render()}
 }
 
-try{window.Telegram?.WebApp?.ready();window.Telegram?.WebApp?.expand()}catch(e){}render();
+
+// =====================================================================
+// [НОВЕ 12.12.2026] Автозбереження незавершеного звіту (чернетка на телефоні).
+// Фото, позиції, «Товар відсутній» і результати перевірки зберігаються в пам'яті
+// телефону (IndexedDB). Якщо закрити додаток і відкрити знову того самого дня —
+// все відновиться. О 00:00 (Київ) чернетка мовчки видаляється: звіт треба робити
+// заново, бо промо могли змінитися. Після успішного надсилання чернетка видаляється.
+// =====================================================================
+const DRAFT_KIND='promo';
+const DRAFT_SCREENS=['store','currentPromo','steps','review'];
+const draftFileIds=new WeakMap();
+let draftTimer=null,draftChain=Promise.resolve(),draftDay='',draftRestoring=true;
+function draftDb(){return new Promise((resolve,reject)=>{try{const r=indexedDB.open('merchDrafts',1);r.onupgradeneeded=()=>{const db=r.result;if(!db.objectStoreNames.contains('drafts'))db.createObjectStore('drafts');if(!db.objectStoreNames.contains('files'))db.createObjectStore('files')};r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)}catch(e){reject(e)}})}
+function draftTx(stores,mode,fn){return draftDb().then(db=>new Promise((resolve,reject)=>{const tx=db.transaction(stores,mode);let out;tx.oncomplete=()=>{db.close();resolve(out)};tx.onerror=tx.onabort=()=>{db.close();reject(tx.error)};out=fn(tx)}))}
+function draftGet(store,key){return draftTx([store],'readonly',tx=>{const req=tx.objectStore(store).get(key);return req}).then(req=>req&&req.result)}
+async function clearDraft(){try{await draftTx(['drafts','files'],'readwrite',tx=>{tx.objectStore('drafts').delete(DRAFT_KIND);const fs=tx.objectStore('files');const c=fs.openCursor();c.onsuccess=()=>{const cur=c.result;if(!cur)return;if(String(cur.key).startsWith(DRAFT_KIND+':'))cur.delete();cur.continue()}})}catch(e){}draftDay=''}
+function scheduleDraftSave(){
+ if(draftRestoring||FIX_MODE)return;
+ if(state.screen==='done'){if(draftDay){draftDay='';draftChain=draftChain.then(clearDraft)}return}
+ if(!DRAFT_SCREENS.includes(state.screen)||state.uploading||state.reportId)return;
+ clearTimeout(draftTimer);draftTimer=setTimeout(()=>{draftChain=draftChain.then(saveDraft).catch(e=>console.warn('Чернетка:',e))},900);
+}
+async function saveDraft(){
+ const a5=state.photos[0].filter(Boolean),marks={},files=[];
+ for(const f of a5)files.push({f,step:1});
+ for(const [k,m] of Object.entries(state.offerMarks)){if(!m.absent&&!m.photos.length)continue;marks[k]={absent:!!m.absent,photos:m.photos.slice()};for(const f of m.photos)files.push({f,step:2})}
+ if(!state.store&&!files.length&&!Object.keys(marks).length){if(draftDay)await clearDraft();return}
+ const today=promoKyivDate();draftDay=today;
+ const toStore=[];
+ for(const {f,step} of files){if(draftFileIds.has(f))continue;const id=DRAFT_KIND+':'+Date.now().toString(36)+Math.random().toString(36).slice(2,10);
+  let prepared=f;try{prepared=await preparePhoto(f,step)}catch(e){continue}
+  draftFileIds.set(f,id);toStore.push({id,blob:prepared,name:prepared.name||f.name||'photo.jpg',type:prepared.type||'image/jpeg',lastModified:f.lastModified||Date.now()})}
+ const idOf=f=>draftFileIds.get(f);
+ const checks={};for(const {f} of files){const c=promoPrecheckCache.get(f),id=idOf(f);if(c&&id&&(c.status==='ok'||c.status==='replace'))checks[id]={status:c.status,reason:c.reason||'',items:c.items||[]}}
+ const data={day:today,savedAt:Date.now(),employee:state.employee,storeId:state.store?state.store.id:'',screen:state.screen,
+  a5:a5.map(idOf).filter(Boolean),marks:Object.fromEntries(Object.entries(marks).map(([k,m])=>[k,{absent:m.absent,photos:m.photos.map(idOf).filter(Boolean)}])),checks};
+ const keep=new Set([...data.a5,...Object.values(data.marks).flatMap(m=>m.photos)]);
+ await draftTx(['drafts','files'],'readwrite',tx=>{const fs=tx.objectStore('files');for(const x of toStore)fs.put(x,x.id);tx.objectStore('drafts').put(data,DRAFT_KIND);
+  const c=fs.openCursor();c.onsuccess=()=>{const cur=c.result;if(!cur)return;const k=String(cur.key);if(k.startsWith(DRAFT_KIND+':')&&!keep.has(k))cur.delete();cur.continue()}});
+}
+async function restoreDraft(){
+ try{
+  if(FIX_MODE||typeof indexedDB==='undefined')return;
+  const d=await draftGet('drafts',DRAFT_KIND);if(!d)return;
+  if(d.day!==promoKyivDate()){await clearDraft();return} // новий день — мовчки починаємо заново
+  const ids=[...new Set([...(d.a5||[]),...Object.values(d.marks||{}).flatMap(m=>m.photos||[])])];
+  const files=new Map();
+  for(const id of ids){const x=await draftGet('files',id);if(!x||!x.blob)continue;const f=new File([x.blob],x.name||'photo.jpg',{type:x.type||'image/jpeg',lastModified:x.lastModified||Date.now()});draftFileIds.set(f,id);files.set(id,f);
+   const c=d.checks&&d.checks[id];if(c)promoPrecheckCache.set(f,{status:c.status,reason:c.reason,items:c.items})}
+  const store=STORES.find(s=>s.id===d.storeId)||null;
+  if(store){state.store=store;state.autoStore=''}
+  if(d.employee)state.employee=d.employee;
+  state.photos[0]=(d.a5||[]).map(id=>files.get(id)).filter(Boolean);
+  state.offerMarks={};for(const [k,m] of Object.entries(d.marks||{}))state.offerMarks[k]={absent:!!m.absent,photos:(m.photos||[]).map(id=>files.get(id)).filter(Boolean)};
+  draftDay=d.day;
+  if(store&&DRAFT_SCREENS.includes(d.screen)&&d.screen!=='store'){state.screen=d.screen;loadCurrentPromo()}
+ }catch(e){console.warn('Чернетку не відновлено:',e)}
+ finally{draftRestoring=false;render()}
+}
+// Якщо додаток відкритий опівночі — мовчки скидаємо чернетку і починаємо заново.
+setInterval(()=>{if(draftDay&&draftDay!==promoKyivDate()&&!state.uploading&&state.screen!=='upload'&&state.screen!=='done'){draftDay='';clearDraft().then(()=>location.reload())}},60000);
+
+// [НОВЕ 12.12.2026] Кнопка «🏠 Головна» — повернення на головний екран Merchandiser Assistant.
+// Незавершений звіт перед переходом зберігається (чернетка), тож нічого не губиться.
+const HOME_URL='https://nassmess53-del.github.io/apple-materials-app/home/';
+document.getElementById('homeBtn').onclick=()=>{
+ if(state.uploading||fix.sending){alert('Зачекайте, будь ласка, завершення надсилання.');return}
+ clearTimeout(draftTimer);
+ const save=(!FIX_MODE&&!draftRestoring&&DRAFT_SCREENS.includes(state.screen)&&!state.reportId)?saveDraft:()=>Promise.resolve();
+ draftChain.then(save).catch(()=>{}).finally(()=>{location.href=HOME_URL});
+};
+try{window.Telegram?.WebApp?.ready();window.Telegram?.WebApp?.expand()}catch(e){}render();restoreDraft();
 </script></body></html>
