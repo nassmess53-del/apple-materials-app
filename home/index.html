@@ -1,0 +1,91 @@
+<!doctype html><html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Merchandiser Assistant</title><script src="https://telegram.org/js/telegram-web-app.js"></script><style>
+:root{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;color:#20242c;background:#f5f6f8}*{box-sizing:border-box}body{margin:0;padding:16px 14px 40px}.app{max-width:660px;margin:auto}
+.muted{color:#68717f;font-size:13px}.card{background:white;border-radius:18px;padding:16px;margin:12px 0;box-shadow:0 2px 14px #14213d0b}
+h1{font-size:24px;margin:6px 0 4px}h2{font-size:19px;margin:0 0 10px}
+button{font:inherit;border:0;border-radius:12px;padding:12px 15px;cursor:pointer;background:#e9edf3;color:#1b2634}button.primary{background:#1468df;color:white}button:disabled{opacity:.45;cursor:not-allowed}
+.who{display:flex;justify-content:space-between;align-items:center;gap:10px}.who b{font-size:16px}
+.chg{flex:none;padding:8px 13px;font-size:13px;font-weight:600;color:#1468df;background:#eef3fb}
+.week{margin:16px 4px 2px;font-size:12px;font-weight:600;color:#68717f;letter-spacing:.3px}
+.tile{display:flex;gap:12px;align-items:center;width:100%;text-align:left;background:white;padding:0}
+.ic{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:22px;flex:none}
+.t-photo{background:#eef5ff}.t-promo{background:#fff4e5}.t-materials{background:#eaf7ee}
+.tt{font-weight:700;font-size:15.5px}.st{font-size:13px;margin-top:3px;color:#68717f}
+.st.ok{color:#188038}.st.warn{color:#b42318}.st.wait{color:#a15c07}
+.go{margin-left:auto;color:#9aa3b0;font-size:22px}
+.fixbtn{width:100%;margin-top:12px;background:#fdecea;color:#b42318;font-weight:600}
+.field-label{display:block;margin:14px 0 7px;font-weight:600;font-size:14px}.field-label:first-of-type{margin-top:0}
+select,input[type=search]{width:100%;border:1px solid #d7dce3;border-radius:12px;padding:13px;font:inherit;font-size:16px;background:white;color:#20242c}
+#storeResults{max-height:260px;overflow:auto;border:1px solid #e0e4eb;border-radius:12px;margin-top:8px}#storeResults button{width:100%;border-radius:0;background:white;text-align:left;border-bottom:1px solid #edf0f3}
+.hint{padding:11px;border-radius:10px;background:#eef5ff;font-size:13px;color:#33547c;margin-top:10px}.err{color:#b42318;font-size:13px;margin:8px 0}
+</style></head><body><div class="app"><header><div class="muted">MERCHANDISER ASSISTANT</div><h1>Мої звіти</h1></header><main id="root"></main></div><script>
+// Merchandiser Assistant — головний екран (12.12.2026).
+// Магазин і співробітник вибираються один раз і передаються в усі додатки.
+// Статуси тижня (середа–вівторок) — з Google Таблиць через Worker /hub/status.
+// Щоб додати новий додаток — додайте рядок у APPS (show:false — сховати).
+const STORES=[{"id": "1622308", "name": "CITRUS LAVYNA"}, {"id": "722052", "name": "COMFY GLOBAL UA"}, {"id": "562587", "name": "COMFY FORUM"}, {"id": "3527801", "name": "CITRUS RESPUBLIKA"}, {"id": "548053", "name": "COMFY KOSMOPOLIT"}, {"id": "722050", "name": "COMFY CITY CENTER"}, {"id": "4145313", "name": "FOXTROT AEROMALL"}, {"id": "4439672", "name": "FOXTROT TERMINAL"}, {"id": "4145314", "name": "FOXTROT BUCHA"}, {"id": "4520516", "name": "FOXTROT CHABANI ТРЦ GALLERY"}, {"id": "1657014", "name": "FOXTROT HOLLYWOOD"}, {"id": "4145308", "name": "FOXTROT TYTOVA"}, {"id": "2069977", "name": "FOXTROT DNIPRO KARAVAN"}, {"id": "2070027", "name": "KTC ARSEN"}, {"id": "722061", "name": "FOXTROT MAZEPY"}, {"id": "3527809", "name": "FOXTROT NIKOLSKYI"}, {"id": "2069984", "name": "FOXTROT PROMENADA PARK"}, {"id": "1657024", "name": "FOXTROT PROSPEKT"}, {"id": "2069985", "name": "FOXTROT HORODOK"}, {"id": "1657030", "name": "FOXTROT VIKTORIIA GARDENS"}, {"id": "1856990", "name": "CITRUS LYUBAVA"}, {"id": "2069996", "name": "FOXTROT LVIV FORUM"}, {"id": "2339809", "name": "CITRUS YAVORNYTSKOHO"}, {"id": "1303043", "name": "CITRUS KARAVAN"}, {"id": "3506876", "name": "ALLO RESPUBLIKA"}, {"id": "562585", "name": "COMFY EKVATOR"}, {"id": "1656948", "name": "COMFY VEGA"}, {"id": "422865", "name": "COMFY MOST CITY"}, {"id": "562588", "name": "COMFY SHEVCHENKA"}, {"id": "839621", "name": "ALLO OCEAN PLAZA"}, {"id": "1303057", "name": "CITRUS POTEMKINSKA"}, {"id": "562604", "name": "FOXTROT PIRAMIDA"}, {"id": "633392", "name": "FOXTROT KOSMOPOLIT"}, {"id": "3506874", "name": "CITRUS DEPOT"}, {"id": "1975846", "name": "CITRUS VICTORY PLAZA"}, {"id": "765113", "name": "ALLO RAYON"}, {"id": "2339807", "name": "CITRUS RIVERMALL"}, {"id": "3527807", "name": "FOXTROT RESPUBLIKA"}, {"id": "2922132", "name": "COMFY NEW WAY"}, {"id": "546452", "name": "FOXTROT DREAMTOWN 2"}, {"id": "422873", "name": "COMFY RIVYERA"}, {"id": "3369711", "name": "FOXTROT RETROVILLE"}, {"id": "765075", "name": "ALLO PIRAMIDA"}, {"id": "4145309", "name": "FOXTROT OCEAN PLAZA"}, {"id": "1657028", "name": "FOXTROT PORT CITY"}, {"id": "809740", "name": "ALLO OASIS"}, {"id": "1303308", "name": "ALLO POKROVSKA"}, {"id": "1303053", "name": "CITRUS KHRESHCHATYK"}, {"id": "546443", "name": "FOXTROT KNYAHYNI"}, {"id": "765112", "name": "ALLO MEGAMALL"}, {"id": "546444", "name": "FOXTROT NOVOSHCHIPNYI"}, {"id": "722070", "name": "FOXTROT CITY CENTER"}, {"id": "1657057", "name": "CITRUS SKY MALL"}, {"id": "2922133", "name": "COMFY HOLLYWOOD"}, {"id": "2922138", "name": "COMFY MEGAMALL"}, {"id": "3381672", "name": "COMFY LUTSK"}, {"id": "4014058", "name": "COMFY VICTORIA GARDENS"}, {"id": "3572285", "name": "COMFY SPARTAK"}, {"id": "548065", "name": "COMFY MAZEPY"}, {"id": "3186508", "name": "COMFY DREAM TOWN"}, {"id": "4014064", "name": "COMFY PROSPEKT"}, {"id": "1784315", "name": "CITRUS HORODOK"}, {"id": "1517821", "name": "CITRUS HLOBUS"}, {"id": "2922141", "name": "COMFY APOLLO"}, {"id": "731228", "name": "COMFY SOVETSKAYA"}, {"id": "3506873", "name": "CITRUS HIT MALL"}, {"id": "4066094", "name": "CITRUS RETROVILLE"}, {"id": "2711030", "name": "ALLO MOST CITY"}, {"id": "1657058", "name": "CITRUS PIRAMIDA"}, {"id": "764978", "name": "ALLO CITY MALL"}, {"id": "1303060", "name": "CITRUS CITY CENTER"}, {"id": "562599", "name": "FOXTROT PANTELEIMONIVSKA"}, {"id": "3506855", "name": "COMFY AEROMALL"}, {"id": "764946", "name": "ALLO GLOBAL"}, {"id": "2070022", "name": "CITRUS GAGARIN PLAZA"}, {"id": "3920118", "name": "COMFY TERMINAL"}, {"id": "3381659", "name": "ALLO RETROVILLE"}, {"id": "1635160", "name": "ALLO LAVYNA"}, {"id": "2922126", "name": "COMFY SICHESLAVSKA NABEREZHNA"}, {"id": "1303067", "name": "CITRUS PANTELEIMONIVSKA 21"}, {"id": "4100044", "name": "COMFY GAGARIN MALL"}, {"id": "4100091", "name": "COMFY POLTAVA ZINKIVSKA"}, {"id": "3495450", "name": "COMFY OCEAN PLAZA"}, {"id": "4099471", "name": "COMFY BUCHA2"}, {"id": "4100095", "name": "COMFY OAZYS"}, {"id": "4145010", "name": "COMFY RETROVILLE"}, {"id": "2712927", "name": "CITRUS KOVPAKA"}, {"id": "4014060", "name": "COMFY VOVCHYNETSKA"}, {"id": "2712926", "name": "CITRUS ZENKOVSKA"}, {"id": "1657022", "name": "FOXTROT CENTER KYIV"}, {"id": "2444265", "name": "CITRUS MEGAMALL"}, {"id": "1622291", "name": "ALLO HORODOK"}, {"id": "1517845", "name": "ALLO HOLLYWOOD"}, {"id": "4145011", "name": "COMFY PANTELEYMONIVSKA"}, {"id": "4100082", "name": "COMFY UMAN"}, {"id": "4100084", "name": "COMFY VASYLKIV"}, {"id": "1303069", "name": "CITRUS ATLANTY"}, {"id": "1517847", "name": "ALLO HERMES"}, {"id": "4284041", "name": "COMFY SKY PARK"}, {"id": "4100049", "name": "COMFY KOTVSKIY"}, {"id": "4100039", "name": "COMFY KOROSTEN"}, {"id": "4100085", "name": "COMFY VINNYTSIA KOTSYUBYNSKOHO 78"}, {"id": "4232953", "name": "COMFY TERNOPIL"}, {"id": "3527811", "name": "FOXTROT RAYON"}, {"id": "562608", "name": "FOXTROT KVADRAT"}, {"id": "1657027", "name": "FOXTROT PERSPEKTYVNA"}, {"id": "839649", "name": "FOXTROT KALYNY"}, {"id": "573749", "name": "COMFY TC FOZZI"}, {"id": "4145307", "name": "FOXTROT NOVOMOSKOVSK"}, {"id": "546447", "name": "FOXTROT VERNADSKOHO"}, {"id": "2712857", "name": "FOXTROT HMELNYTSYI"}, {"id": "4232961", "name": "FOXTROT VICTORY PLAZA"}, {"id": "3511312", "name": "EPICENTER KYIV KOTSYUBYNSKE"}, {"id": "3920116", "name": "COMFY MEGAMARKET"}, {"id": "4284013", "name": "KIBERBETYKY LAVYNA"}, {"id": "546453", "name": "FOXTROT LEOPOLIS"}, {"id": "722064", "name": "FOXTROT MYKOLAIV 1"}, {"id": "624133", "name": "FOXTROT MYKOLAIV"}, {"id": "4235575", "name": "KIBERNETYKY PERVOMAISK HRUSHEVSKOHO"}, {"id": "2070029", "name": "KTC CHORNOVOLA"}, {"id": "1657033", "name": "FOXTROT MANUFACTURA"}, {"id": "562603", "name": "FOXTROT TEKSTILNAYA"}, {"id": "1657012", "name": "FOXTROT FONTANNA"}, {"id": "562600", "name": "FOXTROT UZHHOROD 1"}, {"id": "4145301", "name": "FOXTROT MEGAMALL"}, {"id": "562614", "name": "FOXTROT SOBORNYI 53"}, {"id": "722068", "name": "FOXTROT GLOBAL"}, {"id": "562590", "name": "COMFY OLIMPIA"}, {"id": "2922127", "name": "COMFY LAVYNA"}, {"id": "562582", "name": "COMFY VICTORY PLAZA"}, {"id": "548057", "name": "COMFY DAFI"}, {"id": "546441", "name": "FOXTROT LAVYNA"}, {"id": "562579", "name": "COMFY FONTAN SKY"}, {"id": "548055", "name": "COMFY ARKADIA"}, {"id": "548069", "name": "COMFY HORODOK"}, {"id": "722051", "name": "COMFY RAYON"}, {"id": "548064", "name": "COMFY KOVALENKA"}, {"id": "1517820", "name": "CITRUS DREAM TOWN"}, {"id": "722062", "name": "FOXTROT HERMES"}, {"id": "3920117", "name": "COMFY KREMENCHUK"}, {"id": "3527771", "name": "COMFY RESPUBLIKA"}, {"id": "2922130", "name": "COMFY LIUBAVA"}];
+const APPS=[
+ {id:'photo',show:true,icon:'📸',title:'Фотозвіт',desc:'Фотозвіт бренд-зони',url:'https://nassmess53-del.github.io/apple-materials-app/photo-report/'},
+ {id:'promo',show:true,icon:'📋',title:'Звіт оформлення промо',desc:'Фото цінників і графіки актуальних промо',url:'https://nassmess53-del.github.io/apple-materials-app/promo-control/'},
+ {id:'materials',show:true,icon:'📦',title:'Замовлення матеріалів',desc:'Каталог комплектуючих до бренд-зони',url:'https://nassmess53-del.github.io/apple-materials-app/'}
+];
+const API_URL='https://apple-photo-reports.nass-mess53.workers.dev';
+const EMPLOYEE_DIRECTORY_URL='https://apple-promo-control-test.nass-mess53.workers.dev/stores';
+const SELECTION_KEY='promoLastSelection'; // спільний з додатками
+const root=document.getElementById('root');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const label=s=>`${s.name} APID${s.id}`;
+const initData=()=>window.Telegram?.WebApp?.initData||'';
+const state={editing:false,employee:'',store:null,employees:[],empStatus:'idle',empError:'',status:null,statusFor:'',statusError:''};
+(function(){let saved=null;try{saved=JSON.parse(localStorage.getItem(SELECTION_KEY)||'null')}catch(e){}
+ if(saved){state.store=STORES.find(s=>s.id===saved.storeId)||null;state.employee=typeof saved.employee==='string'?saved.employee:''}
+ state.editing=!state.store||!state.employee})();
+function saveSelection(){try{localStorage.setItem(SELECTION_KEY,JSON.stringify({employee:state.employee,storeId:state.store&&state.store.id}))}catch(e){}}
+async function post(url,body,ms=30000){const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);try{const r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({initData:initData(),...body}),signal:c.signal});const j=await r.json();if(!r.ok)throw new Error(j.error||'Сервер недоступний');return j}finally{clearTimeout(t)}}
+async function loadEmployees(){
+ if(state.empStatus==='loading'||state.empStatus==='ready')return;state.empStatus='loading';render();
+ try{if(!initData())throw new Error('Відкрийте застосунок через кнопку Telegram-бота.');const j=await post(EMPLOYEE_DIRECTORY_URL,{});if(j.ok!==true)throw new Error('Не вдалося завантажити список відповідальних.');
+  state.employees=[...new Set((j.employees||[]).map(n=>String(n).trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'uk'));state.empStatus='ready'}
+ catch(e){state.empStatus='error';state.empError=e.name==='AbortError'?'Час очікування вичерпано.':e.message}
+ render();
+}
+async function loadStatus(){
+ if(!state.store)return;const apid=state.store.id;if(state.statusFor===apid)return;
+ state.statusFor=apid;state.status=null;state.statusError='';render();
+ try{const j=await post(API_URL+'/hub/status',{apid});if(j.success!==true)throw new Error(j.error||'');if(state.store&&state.store.id===apid)state.status=j}
+ catch(e){if(state.store&&state.store.id===apid)state.statusError='Статус тимчасово недоступний'}
+ render();
+}
+function short(d){return String(d||'').slice(0,5)}
+// Під назвою — короткий сірий опис. Червоним лише тоді, коли у звіті промо є помилки.
+function tileStatus(a){
+ const p=state.status&&state.status.promo;
+ if(a.id==='promo'&&p&&p.status==='errors')return {cls:'warn',text:'⚠️ Помилок у цінниках: '+p.errors};
+ return {cls:'',text:a.desc||''};
+}
+function render(){
+ if(state.editing){
+  if(state.empStatus==='idle')loadEmployees();
+  const ready=state.empStatus==='ready';
+  root.innerHTML=`<section class="card"><h2>Оберіть магазин</h2><p class="muted" style="margin:-4px 0 12px">Знайдіть магазин за назвою або APID.</p><input type="search" id="search" placeholder="Пошук магазину або APID" value="${state.store?esc(label(state.store)):''}"><div id="storeResults" hidden></div><p class="hint" id="sel">${state.store?esc(label(state.store)):'Магазин не вибрано'}</p><label class="field-label" for="emp" style="margin-top:16px">Відповідальний</label><select id="emp" ${ready?'':'disabled'}><option value="">${state.empStatus==='loading'?'Завантаження…':'Оберіть відповідального'}</option>${state.employees.map(n=>`<option value="${esc(n)}" ${n===state.employee?'selected':''}>${esc(n)}</option>`).join('')}</select>${state.empStatus==='error'?`<p class="err">${esc(state.empError)}</p><button id="empRetry">Повторити</button>`:''}</section><button class="primary" id="save" style="width:100%" ${state.store&&state.employee&&ready?'':'disabled'}>Готово</button>`;
+  const emp=document.getElementById('emp'),search=document.getElementById('search'),res=document.getElementById('storeResults');
+  emp.onchange=()=>{state.employee=state.employees.includes(emp.value)?emp.value:'';document.getElementById('save').disabled=!(state.store&&state.employee)};
+  const show=q=>{q=q.trim().toLocaleLowerCase();const m=STORES.filter(s=>label(s).toLocaleLowerCase().includes(q)).sort((a,b)=>label(a).localeCompare(label(b),'uk'));res.hidden=false;res.innerHTML=m.map(s=>`<button type="button" data-id="${esc(s.id)}">${esc(label(s))}</button>`).join('')||'<p class="muted" style="padding:10px">Магазин не знайдено</p>';
+   res.querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>{state.store=STORES.find(s=>s.id===b.dataset.id);search.value=label(state.store);document.getElementById('sel').textContent=label(state.store);res.hidden=true;document.getElementById('save').disabled=!(state.store&&state.employee)})};
+  search.oninput=()=>show(search.value);search.onfocus=()=>show('');
+  const retry=document.getElementById('empRetry');if(retry)retry.onclick=()=>{state.empStatus='idle';render()};
+  document.getElementById('save').onclick=()=>{if(!state.store||!state.employee)return;saveSelection();state.editing=false;state.statusFor='';render()};
+  return;
+ }
+ loadStatus();
+ const s=state.status;
+ const tiles=APPS.filter(a=>a.show!==false).map(a=>{const st=tileStatus(a);const fix=a.id==='promo'&&s&&s.promo.status==='errors';
+  return `<div class="card"><button type="button" class="tile" data-app="${a.id}"><div class="ic t-${a.id}">${a.icon}</div><div><div class="tt">${esc(a.title)}</div>${st.text?`<div class="st ${st.cls}">${esc(st.text)}</div>`:''}</div><span class="go">›</span></button>${fix?'<button type="button" class="fixbtn" id="fixBtn">✏️ Виправити помилку</button>':''}</div>`}).join('');
+ root.innerHTML=`<section class="card who"><div><b>${esc(state.store.name)}</b><div class="muted">APID ${esc(state.store.id)} · Відповідальний: ${esc(state.employee)}</div></div><button type="button" class="chg" id="change">Змінити</button></section><div class="week">ДОДАТКИ</div>${tiles}`;
+ document.getElementById('change').onclick=()=>{state.editing=true;render()};
+ root.querySelectorAll('[data-app]').forEach(b=>b.onclick=()=>{const a=APPS.find(x=>x.id===b.dataset.app);if(a){saveSelection();location.href=a.url+'?apid='+encodeURIComponent(state.store.id)}});
+ const fixBtn=document.getElementById('fixBtn');if(fixBtn)fixBtn.onclick=()=>{saveSelection();location.href=APPS.find(a=>a.id==='promo').url+'?mode=fix&apid='+encodeURIComponent(state.store.id)};
+}
+// Повернулися з додатка кнопкою «Назад» браузера — оновлюємо статуси.
+window.addEventListener('pageshow',e=>{if(e.persisted){state.statusFor='';render()}});
+try{window.Telegram?.WebApp?.ready();window.Telegram?.WebApp?.expand()}catch(e){}render();
+</script></body></html>
