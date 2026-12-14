@@ -42,7 +42,7 @@ const APPS=[
  {id:'materials',show:true,icon:'📦',title:'Замовлення матеріалів',desc:'Каталог комплектуючих до бренд-зони',url:'https://nassmess53-del.github.io/apple-materials-app/'},
  // [НОВЕ 14.12.2026] Цінники відкриваються всередині цієї сторінки (inner:true), файли — з Google Диска.
  {id:'plan',show:true,icon:'🗺️',title:'Планограми',desc:'Актуальна планограма бренд-зони',inner:true},
- {id:'guide',show:true,icon:'📘',title:'Мерчендайзинг гайдлайни',desc:'Аксесуари та правила викладки',inner:true},
+ {id:'guide',show:true,icon:'📘',title:'ACC Guideline',desc:'Аксесуари та правила викладки',inner:true},
  {id:'tags',show:true,icon:'🏷️',title:'Цінники',desc:'Готові цінники для вашої бренд-зони',inner:true}
 ];
 const TAG_BLOCKS=['iPhone','AirPods','iPad','Apple Watch','Mac','Інше'];
@@ -61,16 +61,22 @@ const root=document.getElementById('root');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const label=s=>`${s.name} APID${s.id}`;
 const initData=()=>window.Telegram?.WebApp?.initData||'';
-const state={screen:'',editing:false,employee:'',store:null,employees:[],empStatus:'idle',empError:'',status:null,statusFor:'',statusError:''};
+const STORE_EMP_KEY='hubStoreEmployee'; // останній відповідальний для кожного магазину
+const state={dirResp:{},screen:'',editing:false,employee:'',store:null,employees:[],empStatus:'idle',empError:'',status:null,statusFor:'',statusError:''};
 (function(){let saved=null;try{saved=JSON.parse(localStorage.getItem(SELECTION_KEY)||'null')}catch(e){}
  if(saved){state.store=STORES.find(s=>s.id===saved.storeId)||null;state.employee=typeof saved.employee==='string'?saved.employee:''}
  state.editing=!state.store||!state.employee})();
-function saveSelection(){try{localStorage.setItem(SELECTION_KEY,JSON.stringify({employee:state.employee,storeId:state.store&&state.store.id}))}catch(e){}}
+function saveSelection(){try{localStorage.setItem(SELECTION_KEY,JSON.stringify({employee:state.employee,storeId:state.store&&state.store.id}));
+ if(state.store&&state.employee){const m=JSON.parse(localStorage.getItem(STORE_EMP_KEY)||'{}');m[state.store.id]=state.employee;localStorage.setItem(STORE_EMP_KEY,JSON.stringify(m))}}catch(e){}}
+// Відповідальний для магазину: той, кого вибирали для нього останнього разу, інакше — з довідника.
+function autoEmployee(id){let m={};try{m=JSON.parse(localStorage.getItem(STORE_EMP_KEY)||'{}')}catch(e){}
+ const c=[m[id],state.dirResp[id]].find(v=>v&&(state.employees.includes(v)||isStaff(v)));return c||''}
 async function post(url,body,ms=30000){const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);try{const r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({initData:initData(),...body}),signal:c.signal});const j=await r.json();if(!r.ok)throw new Error(j.error||'Сервер недоступний');return j}finally{clearTimeout(t)}}
 async function loadEmployees(){
  if(state.empStatus==='loading'||state.empStatus==='ready')return;state.empStatus='loading';render();
- try{if(!initData())throw new Error('Відкрийте застосунок через кнопку Telegram-бота.');const j=await post(EMPLOYEE_DIRECTORY_URL,{});if(j.ok!==true)throw new Error('Не вдалося завантажити список відповідальних.');
-  state.employees=[...new Set((j.employees||[]).map(n=>String(n).trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'uk'));state.empStatus='ready'}
+ try{if(!initData())throw new Error('Відкрийте застосунок через кнопку Telegram-бота.');const j=await post(API_URL+'/stores',{});if(j.success!==true)throw new Error('Не вдалося завантажити список відповідальних.');
+  state.employees=[...new Set((j.employees||[]).map(n=>String(n).trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'uk'));
+  state.dirResp={};(j.stores||[]).forEach(x=>{if(x&&x.apid)state.dirResp[String(x.apid)]=String(x.responsible||'').trim()});state.empStatus='ready'}
  catch(e){state.empStatus='error';state.empError=e.name==='AbortError'?'Час очікування вичерпано.':e.message}
  render();
 }
@@ -102,7 +108,7 @@ function render(){
   emp.onchange=()=>{state.employee=emp.value==='__staff__'?STAFF_LABEL:(state.employees.includes(emp.value)?emp.value:'');render();const st=document.getElementById('staff');if(st)st.focus()};
   const staffInput=document.getElementById('staff');if(staffInput)staffInput.oninput=()=>{{const n=staffInput.value.replace(/[\x00-\x1f]/g,'').trim().slice(0,80);state.employee=n?STAFF_PREFIX+n:STAFF_LABEL;}document.getElementById('save').disabled=!(state.store&&empValid(state.employee))};
   const show=q=>{q=q.trim().toLocaleLowerCase();const m=STORES.filter(s=>label(s).toLocaleLowerCase().includes(q)).sort((a,b)=>label(a).localeCompare(label(b),'uk'));res.hidden=false;res.innerHTML=m.map(s=>`<button type="button" data-id="${esc(s.id)}">${esc(label(s))}</button>`).join('')||'<p class="muted" style="padding:10px">Магазин не знайдено</p>';
-   res.querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>{state.store=STORES.find(s=>s.id===b.dataset.id);search.value=label(state.store);document.getElementById('sel').textContent=label(state.store);res.hidden=true;document.getElementById('save').disabled=!(state.store&&empValid(state.employee))})};
+   res.querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>{state.store=STORES.find(s=>s.id===b.dataset.id);const ae=autoEmployee(state.store.id);if(ae)state.employee=ae;render()})};
   search.oninput=()=>show(search.value);search.onfocus=()=>show('');
   const retry=document.getElementById('empRetry');if(retry)retry.onclick=()=>{state.empStatus='idle';render()};
   document.getElementById('save').onclick=()=>{if(!state.store||!empValid(state.employee))return;state.saved=null;state.employee=state.employee.trim();saveSelection();state.editing=false;state.statusFor='';render()};
@@ -160,7 +166,7 @@ function docUrl(d,mode){return mode==='view'?'https://drive.google.com/file/d/'+
 function openExternal(d){const u=docUrl(d,'view'),tg=window.Telegram&&window.Telegram.WebApp;try{if(tg&&tg.openLink){tg.openLink(u);return}}catch(e){}window.open(u,'_blank')}
 function renderDocs(kind){
  const t=state.status&&state.status.tags,list=(t&&(kind==='plan'?t.planograms:t.guidelines))||[];
- const title=kind==='plan'?'Планограми':'Гайдлайни';
+ const title=kind==='plan'?'Планограми':'ACC Guideline';
  if(list.length===1&&state.docOpen===undefined)state.docOpen=0;
  const d=state.docOpen!==undefined&&state.docOpen!==null?list[state.docOpen]:null;
  let body;
