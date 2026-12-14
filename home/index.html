@@ -41,7 +41,7 @@ const APPS=[
  {id:'promo',show:true,icon:'📋',title:'Звіт оформлення промо',desc:'Фото цінників і графіки актуальних промо',url:'https://nassmess53-del.github.io/apple-materials-app/promo-control/'},
  {id:'materials',show:true,icon:'📦',title:'Замовлення матеріалів',desc:'Каталог комплектуючих до бренд-зони',url:'https://nassmess53-del.github.io/apple-materials-app/'},
  // [НОВЕ 14.12.2026] Цінники відкриваються всередині цієї сторінки (inner:true), файли — з Google Диска.
- {id:'plan',show:true,icon:'🗺️',title:'Планограми',desc:'Актуальна планограма бренд-зони',inner:true},
+ {id:'plan',show:true,icon:'🗺️',title:'Планограма',desc:'Актуальна планограма бренд-зони',inner:true},
  {id:'guide',show:true,icon:'📘',title:'ACC Guideline',desc:'Аксесуари та правила викладки',inner:true},
  {id:'tags',show:true,icon:'🏷️',title:'Цінники',desc:'Готові цінники для вашої бренд-зони',inner:true}
 ];
@@ -166,7 +166,7 @@ function docUrl(d,mode){return mode==='view'?'https://drive.google.com/file/d/'+
 function openExternal(d){const u=docUrl(d,'view'),tg=window.Telegram&&window.Telegram.WebApp;try{if(tg&&tg.openLink){tg.openLink(u);return}}catch(e){}window.open(u,'_blank')}
 function renderDocs(kind){
  const t=state.status&&state.status.tags,list=(t&&(kind==='plan'?t.planograms:t.guidelines))||[];
- const title=kind==='plan'?'Планограми':'ACC Guideline';
+ const title=kind==='plan'?'Планограма':'ACC Guideline';
  if(list.length===1&&state.docOpen===undefined)state.docOpen=0;
  const d=state.docOpen!==undefined&&state.docOpen!==null?list[state.docOpen]:null;
  let body;
