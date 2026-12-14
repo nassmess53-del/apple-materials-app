@@ -8,7 +8,10 @@ button{font:inherit;border:0;border-radius:12px;padding:12px 15px;cursor:pointer
 .week{margin:16px 4px 2px;font-size:12px;font-weight:600;color:#68717f;letter-spacing:.3px}
 .tile{display:flex;gap:12px;align-items:center;width:100%;text-align:left;background:white;padding:0}
 .ic{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:22px;flex:none}
-.t-photo{background:#eef5ff}.t-promo{background:#fff4e5}.t-materials{background:#eaf7ee}.t-tags{background:#f3effa}
+.t-photo{background:#eef5ff}.t-promo{background:#fff4e5}.t-materials{background:#eaf7ee}.t-tags{background:#f3effa}.t-plan{background:#eef3fb}.t-guide{background:#eef3fb}
+.doc{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:white;padding:14px 16px;border-radius:16px;margin:10px 0;box-shadow:0 2px 14px #14213d0b;font-weight:600;font-size:14.5px;line-height:1.35}.doc .go{flex:none}
+.viewer{width:100%;height:calc(100vh - 210px);min-height:420px;border:0;border-radius:14px;background:white;box-shadow:0 2px 14px #14213d0b}.vimg{width:100%;border-radius:14px;background:white;box-shadow:0 2px 14px #14213d0b;display:block}
+.vname{font-size:13px;color:#68717f;margin:4px 2px 10px;line-height:1.35}
 .tagsHead{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;margin-top:4px}.tagsHead h1{margin:2px 0 0}
 .blk{background:white;border-radius:16px;margin:10px 0;overflow:hidden;box-shadow:0 2px 14px #14213d0b}
 .bh{display:flex;justify-content:space-between;align-items:center;width:100%;background:white;border-radius:0;padding:15px 16px;font-weight:700;font-size:15.5px;text-align:left}
@@ -38,6 +41,8 @@ const APPS=[
  {id:'promo',show:true,icon:'📋',title:'Звіт оформлення промо',desc:'Фото цінників і графіки актуальних промо',url:'https://nassmess53-del.github.io/apple-materials-app/promo-control/'},
  {id:'materials',show:true,icon:'📦',title:'Замовлення матеріалів',desc:'Каталог комплектуючих до бренд-зони',url:'https://nassmess53-del.github.io/apple-materials-app/'},
  // [НОВЕ 14.12.2026] Цінники відкриваються всередині цієї сторінки (inner:true), файли — з Google Диска.
+ {id:'plan',show:true,icon:'🗺️',title:'Планограми',desc:'Актуальна планограма бренд-зони',inner:true},
+ {id:'guide',show:true,icon:'📘',title:'Мерчендайзинг гайдлайни',desc:'Аксесуари та правила викладки',inner:true},
  {id:'tags',show:true,icon:'🏷️',title:'Цінники',desc:'Готові цінники для вашої бренд-зони',inner:true}
 ];
 const TAG_BLOCKS=['iPhone','AirPods','iPad','Apple Watch','Mac','Інше'];
@@ -82,6 +87,7 @@ function tileStatus(a){
  const p=state.status&&state.status.promo;
  if(a.id==='promo'&&p&&p.status==='errors')return {cls:'warn',text:'⚠️ Помилок у цінниках: '+p.errors};
  const tg=state.status&&state.status.tags;
+ if(a.id==='plan'&&tg&&tg.planograms&&tg.planograms.length>1)return {cls:'',text:'Варіантів: '+tg.planograms.length};
  if(a.id==='tags'&&tg&&tg.items&&tg.items.length)return {cls:'',text:'Цінників: '+tg.items.length+(tg.asOf?' · ціни станом на '+short(tg.asOf):'')};
  return {cls:'',text:a.desc||''};
 }
@@ -103,14 +109,15 @@ function render(){
   return;
  }
  loadStatus();
- document.getElementById('mainHead').hidden=state.screen==='tags';
+ document.getElementById('mainHead').hidden=!!state.screen;
  if(state.screen==='tags')return renderTags();
+ if(state.screen==='plan'||state.screen==='guide')return renderDocs(state.screen);
  const s=state.status;
  const tiles=APPS.filter(a=>a.show!==false).map(a=>{const st=tileStatus(a);const fix=a.id==='promo'&&s&&s.promo.status==='errors';
   return `<div class="card"><button type="button" class="tile" data-app="${a.id}"><div class="ic t-${a.id}">${a.icon}</div><div><div class="tt">${esc(a.title)}</div>${st.text?`<div class="st ${st.cls}">${esc(st.text)}</div>`:''}</div><span class="go">›</span></button>${fix?'<button type="button" class="fixbtn" id="fixBtn">✏️ Виправити помилку</button>':''}</div>`}).join('');
  root.innerHTML=`<section class="card who"><div><b>${esc(state.store.name)}</b><div class="muted">APID ${esc(state.store.id)} · ${isStaff(state.employee)?'Співробітник магазину'+(staffName(state.employee)?': '+esc(staffName(state.employee)):''):'Відповідальний: '+esc(state.employee)}</div></div><button type="button" class="chg" id="change">Змінити</button></section><div class="week">ДОДАТКИ</div>${tiles}`;
  document.getElementById('change').onclick=()=>{state.openBlock=undefined;state.saved={store:state.store,employee:state.employee};state.editing=true;render()};
- root.querySelectorAll('[data-app]').forEach(b=>b.onclick=()=>{const a=APPS.find(x=>x.id===b.dataset.app);if(!a)return;if(a.inner){state.screen=a.id;render();window.scrollTo(0,0);return}saveSelection();location.href=a.url+'?from=home&apid='+encodeURIComponent(state.store.id)});
+ root.querySelectorAll('[data-app]').forEach(b=>b.onclick=()=>{const a=APPS.find(x=>x.id===b.dataset.app);if(!a)return;if(a.inner){state.screen=a.id;state.docOpen=undefined;render();window.scrollTo(0,0);return}saveSelection();location.href=a.url+'?from=home&apid='+encodeURIComponent(state.store.id)});
  const fixBtn=document.getElementById('fixBtn');if(fixBtn)fixBtn.onclick=()=>{saveSelection();location.href=APPS.find(a=>a.id==='promo').url+'?mode=fix&from=home&apid='+encodeURIComponent(state.store.id)};
 }
 // [НОВЕ 14.12.2026] Розділ «Цінники»: лише цінники бренд-зони магазину, блоками (як у макеті).
@@ -147,6 +154,26 @@ function renderTags(){
  root.querySelectorAll('[data-pdf]').forEach(b=>b.onclick=()=>{const it=find(b.dataset.pdf);if(it)downloadTag(it,true)});
  const home=()=>{state.screen='';render();window.scrollTo(0,0)};
  document.getElementById('tagsBack').onclick=home;document.getElementById('tagsHome').onclick=home;
+}
+// [НОВЕ 14.12.2026] «Планограми» і «Мерчендайзинг гайдлайни»: відкриваються всередині додатку.
+function docUrl(d,mode){return mode==='view'?'https://drive.google.com/file/d/'+d.id+'/view':d.kind==='pdf'?'https://drive.google.com/file/d/'+d.id+'/preview':'https://drive.google.com/thumbnail?id='+d.id+'&sz=w2400'}
+function openExternal(d){const u=docUrl(d,'view'),tg=window.Telegram&&window.Telegram.WebApp;try{if(tg&&tg.openLink){tg.openLink(u);return}}catch(e){}window.open(u,'_blank')}
+function renderDocs(kind){
+ const t=state.status&&state.status.tags,list=(t&&(kind==='plan'?t.planograms:t.guidelines))||[];
+ const title=kind==='plan'?'Планограми':'Гайдлайни';
+ if(list.length===1&&state.docOpen===undefined)state.docOpen=0;
+ const d=state.docOpen!==undefined&&state.docOpen!==null?list[state.docOpen]:null;
+ let body;
+ if(!state.status&&!state.statusError)body='<p class="muted">Завантаження…</p>';
+ else if(!list.length)body=`<p class="muted">${kind==='plan'?'Для бренд-зони цього магазину планограми поки немає.':'Гайдлайнів поки немає.'}</p>`;
+ else if(!d)body=(kind==='plan'&&list.length>1?'<p class="hint" style="margin:6px 0 4px">Оберіть варіант вашої бренд-зони:</p>':'')+list.map((x,k)=>`<button type="button" class="doc" data-doc="${k}"><span>${esc(x.name)}</span><span class="go">›</span></button>`).join('');
+ else body=`<div class="vname">${esc(d.name)}</div>${d.kind==='pdf'?`<iframe class="viewer" src="${esc(docUrl(d))}" allow="autoplay"></iframe>`:`<img class="vimg" src="${esc(docUrl(d))}" alt="${esc(d.name)}">`}<button type="button" class="back" id="docExt">⤢ Відкрити на весь екран</button>`;
+ root.innerHTML=`<div class="tagsHead"><div><div class="muted">${esc(state.store.name)}${t&&t.zone?' · '+esc(zoneLabel(t)):''}</div><h1>${title}</h1></div><button type="button" class="chg" id="docHome">🏠 Головна</button></div>${body}<button type="button" class="back" id="docBack">← Назад</button>`;
+ root.querySelectorAll('[data-doc]').forEach(b=>b.onclick=()=>{state.docOpen=Number(b.dataset.doc);render();window.scrollTo(0,0)});
+ const ext=document.getElementById('docExt');if(ext)ext.onclick=()=>openExternal(d);
+ const home=()=>{state.screen='';state.docOpen=undefined;render();window.scrollTo(0,0)};
+ document.getElementById('docHome').onclick=home;
+ document.getElementById('docBack').onclick=()=>{if(d&&list.length>1){state.docOpen=null;render();window.scrollTo(0,0)}else home()};
 }
 // Повернулися з додатка кнопкою «Назад» браузера — оновлюємо статуси.
 window.addEventListener('pageshow',e=>{if(e.persisted){state.statusFor='';render()}});
