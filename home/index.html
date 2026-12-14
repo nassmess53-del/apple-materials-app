@@ -8,7 +8,17 @@ button{font:inherit;border:0;border-radius:12px;padding:12px 15px;cursor:pointer
 .week{margin:16px 4px 2px;font-size:12px;font-weight:600;color:#68717f;letter-spacing:.3px}
 .tile{display:flex;gap:12px;align-items:center;width:100%;text-align:left;background:white;padding:0}
 .ic{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:22px;flex:none}
-.t-photo{background:#eef5ff}.t-promo{background:#fff4e5}.t-materials{background:#eaf7ee}
+.t-photo{background:#eef5ff}.t-promo{background:#fff4e5}.t-materials{background:#eaf7ee}.t-tags{background:#f3effa}
+.tagsHead{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;margin-top:4px}.tagsHead h1{margin:2px 0 0}
+.blk{background:white;border-radius:16px;margin:10px 0;overflow:hidden;box-shadow:0 2px 14px #14213d0b}
+.bh{display:flex;justify-content:space-between;align-items:center;width:100%;background:white;border-radius:0;padding:15px 16px;font-weight:700;font-size:15.5px;text-align:left}
+.bh .m{font-weight:500;font-size:13px;color:#68717f}.arr{margin-left:4px}
+.it{border-top:1px solid #eef0f3;padding:12px 16px}.it .nm{font-weight:600;font-size:15px}
+.pp{font-size:13.5px;color:#626977;margin-top:4px}.pp b{color:#1468df}
+.dbl{display:inline-block;font-size:11px;background:#f3eefe;color:#6b3fc6;border-radius:999px;padding:2px 7px;margin-left:4px;font-weight:600;vertical-align:1px}
+.acts{display:flex;gap:8px;margin-top:10px}.acts button{flex:1;padding:10px 4px;font-size:14px;font-weight:600}
+.soon{font-size:13px;color:#9aa3b0;margin-top:6px}
+.back{width:100%;margin-top:12px}
 .tt{font-weight:700;font-size:15.5px}.st{font-size:13px;margin-top:3px;color:#68717f}
 .st.ok{color:#188038}.st.warn{color:#b42318}.st.wait{color:#a15c07}
 .go{margin-left:auto;color:#9aa3b0;font-size:22px}
@@ -17,8 +27,8 @@ button{font:inherit;border:0;border-radius:12px;padding:12px 15px;cursor:pointer
 select,input[type=search]{width:100%;border:1px solid #d7dce3;border-radius:12px;padding:13px;font:inherit;font-size:16px;background:white;color:#20242c}
 #storeResults{max-height:260px;overflow:auto;border:1px solid #e0e4eb;border-radius:12px;margin-top:8px}#storeResults button{width:100%;border-radius:0;background:white;text-align:left;border-bottom:1px solid #edf0f3}
 .hint{padding:11px;border-radius:10px;background:#eef5ff;font-size:13px;color:#33547c;margin-top:10px}.err{color:#b42318;font-size:13px;margin:8px 0}
-</style></head><body><div class="app"><header><div class="muted">MERCHANDISER ASSISTANT</div><h1>Мої звіти</h1></header><main id="root"></main></div><script>
-// Merchandiser Assistant — головний екран (12.12.2026).
+</style></head><body><div class="app"><header id="mainHead"><div class="muted">MERCHANDISER ASSISTANT</div><h1>Мої звіти</h1></header><main id="root"></main></div><script>
+// Merchandiser Assistant — головний екран (12.12.2026; 14.12.2026 — розділ «Цінники»).
 // Магазин і співробітник вибираються один раз і передаються в усі додатки.
 // Статуси тижня (середа–вівторок) — з Google Таблиць через Worker /hub/status.
 // Щоб додати новий додаток — додайте рядок у APPS (show:false — сховати).
@@ -26,16 +36,27 @@ const STORES=[{"id": "1622308", "name": "CITRUS LAVYNA"}, {"id": "722052", "name
 const APPS=[
  {id:'photo',show:true,icon:'📸',title:'Фотозвіт',desc:'Фотозвіт бренд-зони',url:'https://nassmess53-del.github.io/apple-materials-app/photo-report/'},
  {id:'promo',show:true,icon:'📋',title:'Звіт оформлення промо',desc:'Фото цінників і графіки актуальних промо',url:'https://nassmess53-del.github.io/apple-materials-app/promo-control/'},
- {id:'materials',show:true,icon:'📦',title:'Замовлення матеріалів',desc:'Каталог комплектуючих до бренд-зони',url:'https://nassmess53-del.github.io/apple-materials-app/'}
+ {id:'materials',show:true,icon:'📦',title:'Замовлення матеріалів',desc:'Каталог комплектуючих до бренд-зони',url:'https://nassmess53-del.github.io/apple-materials-app/'},
+ // [НОВЕ 14.12.2026] Цінники відкриваються всередині цієї сторінки (inner:true), файли — з Google Диска.
+ {id:'tags',show:true,icon:'🏷️',title:'Цінники',desc:'Готові цінники для вашої бренд-зони',inner:true}
 ];
+const TAG_BLOCKS=['iPhone','AirPods','iPad','Apple Watch','Mac','Інше'];
 const API_URL='https://apple-photo-reports.nass-mess53.workers.dev';
 const EMPLOYEE_DIRECTORY_URL='https://apple-promo-control-test.nass-mess53.workers.dev/stores';
 const SELECTION_KEY='promoLastSelection'; // спільний з додатками
+// [НОВЕ 13.12.2026] «Співробітник магазину» — звіт робить не відповідальний, а інша людина
+// (наприклад, працівник магазину). Ім'я вводиться вручну і зберігається як «Співробітник магазину: Ім'я».
+const STAFF_PREFIX='Співробітник магазину: ';
+const STAFF_LABEL='Співробітник магазину';
+const isStaff=v=>typeof v==='string'&&(v===STAFF_LABEL||v.startsWith(STAFF_PREFIX));
+const staffName=v=>typeof v==='string'&&v.startsWith(STAFF_PREFIX)?v.slice(STAFF_PREFIX.length):'';
+const staffValid=v=>isStaff(v); // ім'я необов'язкове
+const empValid=v=>state.employees.includes(v)||staffValid(v);
 const root=document.getElementById('root');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const label=s=>`${s.name} APID${s.id}`;
 const initData=()=>window.Telegram?.WebApp?.initData||'';
-const state={editing:false,employee:'',store:null,employees:[],empStatus:'idle',empError:'',status:null,statusFor:'',statusError:''};
+const state={screen:'',editing:false,employee:'',store:null,employees:[],empStatus:'idle',empError:'',status:null,statusFor:'',statusError:''};
 (function(){let saved=null;try{saved=JSON.parse(localStorage.getItem(SELECTION_KEY)||'null')}catch(e){}
  if(saved){state.store=STORES.find(s=>s.id===saved.storeId)||null;state.employee=typeof saved.employee==='string'?saved.employee:''}
  state.editing=!state.store||!state.employee})();
@@ -60,30 +81,72 @@ function short(d){return String(d||'').slice(0,5)}
 function tileStatus(a){
  const p=state.status&&state.status.promo;
  if(a.id==='promo'&&p&&p.status==='errors')return {cls:'warn',text:'⚠️ Помилок у цінниках: '+p.errors};
+ const tg=state.status&&state.status.tags;
+ if(a.id==='tags'&&tg&&tg.items&&tg.items.length)return {cls:'',text:'Цінників: '+tg.items.length+(tg.asOf?' · ціни станом на '+short(tg.asOf):'')};
  return {cls:'',text:a.desc||''};
 }
 function render(){
  if(state.editing){
+  document.getElementById('mainHead').hidden=false;
   if(state.empStatus==='idle')loadEmployees();
   const ready=state.empStatus==='ready';
-  root.innerHTML=`<section class="card"><h2>Оберіть магазин</h2><p class="muted" style="margin:-4px 0 12px">Знайдіть магазин за назвою або APID.</p><input type="search" id="search" placeholder="Пошук магазину або APID" value="${state.store?esc(label(state.store)):''}"><div id="storeResults" hidden></div><p class="hint" id="sel">${state.store?esc(label(state.store)):'Магазин не вибрано'}</p><label class="field-label" for="emp" style="margin-top:16px">Відповідальний</label><select id="emp" ${ready?'':'disabled'}><option value="">${state.empStatus==='loading'?'Завантаження…':'Оберіть відповідального'}</option>${state.employees.map(n=>`<option value="${esc(n)}" ${n===state.employee?'selected':''}>${esc(n)}</option>`).join('')}</select>${state.empStatus==='error'?`<p class="err">${esc(state.empError)}</p><button id="empRetry">Повторити</button>`:''}</section><button class="primary" id="save" style="width:100%" ${state.store&&state.employee&&ready?'':'disabled'}>Готово</button>`;
+  root.innerHTML=`<section class="card"><h2>Оберіть магазин</h2><p class="muted" style="margin:-4px 0 12px">Знайдіть магазин за назвою або APID.</p><input type="search" id="search" placeholder="Пошук магазину або APID" value="${state.store?esc(label(state.store)):''}"><div id="storeResults" hidden></div><p class="hint" id="sel">${state.store?esc(label(state.store)):'Магазин не вибрано'}</p><label class="field-label" for="emp" style="margin-top:16px">Відповідальний</label><select id="emp" ${ready?'':'disabled'}><option value="">${state.empStatus==='loading'?'Завантаження…':'Оберіть відповідального'}</option>${state.employees.map(n=>`<option value="${esc(n)}" ${n===state.employee?'selected':''}>${esc(n)}</option>`).join('')}<option value="__staff__" ${isStaff(state.employee)?'selected':''}>👤 Співробітник магазину</option></select>${isStaff(state.employee)?`<input type="search" id="staff" style="margin-top:8px" placeholder="Ім'я та прізвище (необов'язково)" value="${esc(staffName(state.employee))}" autocomplete="off">`:''}${state.empStatus==='error'?`<p class="err">${esc(state.empError)}</p><button id="empRetry">Повторити</button>`:''}</section><div style="display:flex;gap:9px">${state.saved?'<button id="cancel" style="flex:1">← Назад</button>':''}<button class="primary" id="save" style="flex:${state.saved?1:'1 1 100%'}" ${state.store&&empValid(state.employee)&&ready?'':'disabled'}>Готово</button></div>`;
+  const cancel=document.getElementById('cancel');if(cancel)cancel.onclick=()=>{Object.assign(state,state.saved);state.saved=null;state.editing=false;render()};
   const emp=document.getElementById('emp'),search=document.getElementById('search'),res=document.getElementById('storeResults');
-  emp.onchange=()=>{state.employee=state.employees.includes(emp.value)?emp.value:'';document.getElementById('save').disabled=!(state.store&&state.employee)};
+  emp.onchange=()=>{state.employee=emp.value==='__staff__'?STAFF_LABEL:(state.employees.includes(emp.value)?emp.value:'');render();const st=document.getElementById('staff');if(st)st.focus()};
+  const staffInput=document.getElementById('staff');if(staffInput)staffInput.oninput=()=>{{const n=staffInput.value.replace(/[\x00-\x1f]/g,'').trim().slice(0,80);state.employee=n?STAFF_PREFIX+n:STAFF_LABEL;}document.getElementById('save').disabled=!(state.store&&empValid(state.employee))};
   const show=q=>{q=q.trim().toLocaleLowerCase();const m=STORES.filter(s=>label(s).toLocaleLowerCase().includes(q)).sort((a,b)=>label(a).localeCompare(label(b),'uk'));res.hidden=false;res.innerHTML=m.map(s=>`<button type="button" data-id="${esc(s.id)}">${esc(label(s))}</button>`).join('')||'<p class="muted" style="padding:10px">Магазин не знайдено</p>';
-   res.querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>{state.store=STORES.find(s=>s.id===b.dataset.id);search.value=label(state.store);document.getElementById('sel').textContent=label(state.store);res.hidden=true;document.getElementById('save').disabled=!(state.store&&state.employee)})};
+   res.querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>{state.store=STORES.find(s=>s.id===b.dataset.id);search.value=label(state.store);document.getElementById('sel').textContent=label(state.store);res.hidden=true;document.getElementById('save').disabled=!(state.store&&empValid(state.employee))})};
   search.oninput=()=>show(search.value);search.onfocus=()=>show('');
   const retry=document.getElementById('empRetry');if(retry)retry.onclick=()=>{state.empStatus='idle';render()};
-  document.getElementById('save').onclick=()=>{if(!state.store||!state.employee)return;saveSelection();state.editing=false;state.statusFor='';render()};
+  document.getElementById('save').onclick=()=>{if(!state.store||!empValid(state.employee))return;state.saved=null;state.employee=state.employee.trim();saveSelection();state.editing=false;state.statusFor='';render()};
   return;
  }
  loadStatus();
+ document.getElementById('mainHead').hidden=state.screen==='tags';
+ if(state.screen==='tags')return renderTags();
  const s=state.status;
  const tiles=APPS.filter(a=>a.show!==false).map(a=>{const st=tileStatus(a);const fix=a.id==='promo'&&s&&s.promo.status==='errors';
   return `<div class="card"><button type="button" class="tile" data-app="${a.id}"><div class="ic t-${a.id}">${a.icon}</div><div><div class="tt">${esc(a.title)}</div>${st.text?`<div class="st ${st.cls}">${esc(st.text)}</div>`:''}</div><span class="go">›</span></button>${fix?'<button type="button" class="fixbtn" id="fixBtn">✏️ Виправити помилку</button>':''}</div>`}).join('');
- root.innerHTML=`<section class="card who"><div><b>${esc(state.store.name)}</b><div class="muted">APID ${esc(state.store.id)} · Відповідальний: ${esc(state.employee)}</div></div><button type="button" class="chg" id="change">Змінити</button></section><div class="week">ДОДАТКИ</div>${tiles}`;
- document.getElementById('change').onclick=()=>{state.editing=true;render()};
- root.querySelectorAll('[data-app]').forEach(b=>b.onclick=()=>{const a=APPS.find(x=>x.id===b.dataset.app);if(a){saveSelection();location.href=a.url+'?apid='+encodeURIComponent(state.store.id)}});
- const fixBtn=document.getElementById('fixBtn');if(fixBtn)fixBtn.onclick=()=>{saveSelection();location.href=APPS.find(a=>a.id==='promo').url+'?mode=fix&apid='+encodeURIComponent(state.store.id)};
+ root.innerHTML=`<section class="card who"><div><b>${esc(state.store.name)}</b><div class="muted">APID ${esc(state.store.id)} · ${isStaff(state.employee)?'Співробітник магазину'+(staffName(state.employee)?': '+esc(staffName(state.employee)):''):'Відповідальний: '+esc(state.employee)}</div></div><button type="button" class="chg" id="change">Змінити</button></section><div class="week">ДОДАТКИ</div>${tiles}`;
+ document.getElementById('change').onclick=()=>{state.openBlock=undefined;state.saved={store:state.store,employee:state.employee};state.editing=true;render()};
+ root.querySelectorAll('[data-app]').forEach(b=>b.onclick=()=>{const a=APPS.find(x=>x.id===b.dataset.app);if(!a)return;if(a.inner){state.screen=a.id;render();window.scrollTo(0,0);return}saveSelection();location.href=a.url+'?from=home&apid='+encodeURIComponent(state.store.id)});
+ const fixBtn=document.getElementById('fixBtn');if(fixBtn)fixBtn.onclick=()=>{saveSelection();location.href=APPS.find(a=>a.id==='promo').url+'?mode=fix&from=home&apid='+encodeURIComponent(state.store.id)};
+}
+// [НОВЕ 14.12.2026] Розділ «Цінники»: лише цінники бренд-зони магазину, блоками (як у макеті).
+function zoneLabel(t){if(!t||!t.zone)return '';const n=String(t.tables||'').trim();
+ const tb=n==='2+1'?' · 2+1':/^2/.test(n)?' · 2 столи':(/Multi AAR|Table/.test(t.zone)?' · 1 стіл':'');return t.zone+tb}
+function plural(n){const a=n%10,b=n%100;return n+' '+(a===1&&b!==11?'цінник':a>=2&&a<=4&&(b<10||b>=20)?'цінники':'цінників')}
+function priceLines(it){
+ const vals=String(it.from||'').split(' / ').filter(Boolean);if(!vals.length)return '';
+ const parts=it.name.split(/ \+ | \/ /);
+ if(vals.length>1&&parts.length===vals.length)return vals.map((v,k)=>`<div class="pp">${esc(parts[k])} — від <b>${esc(v)} грн</b></div>`).join('');
+ return `<div class="pp">від <b>${esc(vals[0])} грн</b></div>`;
+}
+function downloadTag(it,pdf){
+ const tg=window.Telegram&&window.Telegram.WebApp,url=pdf?it.pdf:it.url,name=it.name.replace(/[\\/:*?"<>|]/g,'-')+(it.type?' ('+it.type+')':'')+(pdf?'.pdf':'.docx');
+ try{if(tg&&tg.downloadFile&&tg.isVersionAtLeast&&tg.isVersionAtLeast('8.0')){tg.downloadFile({url:url,file_name:name});return}}catch(e){}
+ try{if(tg&&tg.openLink){tg.openLink(url);return}}catch(e){}
+ window.open(url,'_blank');
+}
+function renderTags(){
+ const t=state.status&&state.status.tags;
+ let body;
+ if(!state.status&&!state.statusError)body='<p class="muted">Завантаження…</p>';
+ else if(!t||!t.items||!t.items.length)body='<p class="muted">Для цього магазину цінників поки немає. Перевірте бренд-зону магазину в довіднику.</p>';
+ else{
+  const blocks=TAG_BLOCKS.filter(bl=>t.items.some(i=>i.block===bl));
+  if(state.openBlock===undefined)state.openBlock=blocks[0];
+  body=blocks.map(bl=>{const list=t.items.filter(i=>i.block===bl),open=state.openBlock===bl;
+   return `<div class="blk"><button type="button" class="bh" data-blk="${esc(bl)}"><span>${esc(bl)}</span><span class="m">${plural(list.length)} <span class="arr">${open?'⌃':'⌄'}</span></span></button>${open?list.map(i=>`<div class="it"><div class="nm">${esc(i.name)}${i.type?` <span class="dbl">${esc(i.type)}</span>`:''}</div>${priceLines(i)}${i.url?`<div class="acts">${i.pdf?`<button type="button" class="primary" data-pdf="${esc(i.key)}">🖨️ PDF</button>`:''}<button type="button" data-word="${esc(i.key)}">📄 ${i.pdf?'Word':'Відкрити у Word'}</button></div>`:'<div class="soon">⏳ цінник готується</div>'}</div>`).join(''):''}</div>`}).join('');
+ }
+ root.innerHTML=`<div class="tagsHead"><div><div class="muted">${esc(state.store.name)}${t&&t.zone?' · '+esc(zoneLabel(t)):''}</div><h1>Цінники</h1></div><button type="button" class="chg" id="tagsHome">🏠 Головна</button></div>${t&&t.asOf?`<p class="hint" style="margin:6px 0 12px">Ціни станом на ${esc(t.asOf)}. Перед розміщенням перевірте, будь ласка, правильність цін.</p>`:''}${body}<button type="button" class="back" id="tagsBack">← Назад</button>`;
+ const find=k=>t.items.find(x=>x.key===k);
+ root.querySelectorAll('[data-blk]').forEach(b=>b.onclick=()=>{state.openBlock=state.openBlock===b.dataset.blk?'':b.dataset.blk;render()});
+ root.querySelectorAll('[data-word]').forEach(b=>b.onclick=()=>{const it=find(b.dataset.word);if(it)downloadTag(it)});
+ root.querySelectorAll('[data-pdf]').forEach(b=>b.onclick=()=>{const it=find(b.dataset.pdf);if(it)downloadTag(it,true)});
+ const home=()=>{state.screen='';render();window.scrollTo(0,0)};
+ document.getElementById('tagsBack').onclick=home;document.getElementById('tagsHome').onclick=home;
 }
 // Повернулися з додатка кнопкою «Назад» браузера — оновлюємо статуси.
 window.addEventListener('pageshow',e=>{if(e.persisted){state.statusFor='';render()}});
