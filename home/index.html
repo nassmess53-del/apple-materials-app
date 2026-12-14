@@ -10,7 +10,9 @@ button{font:inherit;border:0;border-radius:12px;padding:12px 15px;cursor:pointer
 .ic{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:22px;flex:none}
 .t-photo{background:#eef5ff}.t-promo{background:#fff4e5}.t-materials{background:#eaf7ee}.t-tags{background:#f3effa}.t-plan{background:#eef3fb}.t-guide{background:#eef3fb}
 .doc{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:white;padding:14px 16px;border-radius:16px;margin:10px 0;box-shadow:0 2px 14px #14213d0b;font-weight:600;font-size:14.5px;line-height:1.35}.doc .go{flex:none}
-.viewer{width:100%;height:calc(100vh - 210px);min-height:420px;border:0;border-radius:14px;background:white;box-shadow:0 2px 14px #14213d0b}.vimg{width:100%;border-radius:14px;background:white;box-shadow:0 2px 14px #14213d0b;display:block}
+.viewer{width:100%;height:calc(100vh - 210px);min-height:420px;border:0;border-radius:14px;background:white;box-shadow:0 2px 14px #14213d0b}
+.viewer.wide{height:auto;min-height:0;aspect-ratio:5/4}
+.rot{font-size:12.5px;color:#68717f;text-align:center;margin:8px 0 0}.vimg{width:100%;border-radius:14px;background:white;box-shadow:0 2px 14px #14213d0b;display:block}
 .vname{font-size:13px;color:#68717f;margin:4px 2px 10px;line-height:1.35}
 .tagsHead{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;margin-top:4px}.tagsHead h1{margin:2px 0 0}
 .blk{background:white;border-radius:16px;margin:10px 0;overflow:hidden;box-shadow:0 2px 14px #14213d0b}
@@ -63,15 +65,23 @@ const label=s=>`${s.name} APID${s.id}`;
 const initData=()=>window.Telegram?.WebApp?.initData||'';
 const STORE_EMP_KEY='hubStoreEmployee'; // останній відповідальний для кожного магазину
 const state={dirResp:{},screen:'',editing:false,employee:'',store:null,employees:[],empStatus:'idle',empError:'',status:null,statusFor:'',statusError:''};
-(function(){let saved=null;try{saved=JSON.parse(localStorage.getItem(SELECTION_KEY)||'null')}catch(e){}
+// [НОВЕ 14.12.2026] Якщо додаток не відкривали понад 4 години — починаємо з вибору магазину
+// (останній магазин і відповідальний уже підставлені: якщо той самий — достатньо «Готово»).
+const ACTIVE_KEY='hubLastActive',IDLE_MS=4*3600*1000;
+function touchActive(){try{localStorage.setItem(ACTIVE_KEY,String(Date.now()))}catch(e){}}
+(function(){let saved=null,last=0;try{saved=JSON.parse(localStorage.getItem(SELECTION_KEY)||'null');last=Number(localStorage.getItem(ACTIVE_KEY)||0)}catch(e){}
  if(saved){state.store=STORES.find(s=>s.id===saved.storeId)||null;state.employee=typeof saved.employee==='string'?saved.employee:''}
- state.editing=!state.store||!state.employee})();
+ state.editing=!state.store||!state.employee||!last||Date.now()-last>IDLE_MS;
+ if(state.editing&&state.store&&state.employee)state.saved={store:state.store,employee:state.employee};
+ touchActive()})();
+document.addEventListener('click',touchActive,true);
 function saveSelection(){try{localStorage.setItem(SELECTION_KEY,JSON.stringify({employee:state.employee,storeId:state.store&&state.store.id}));
  if(state.store&&state.employee){const m=JSON.parse(localStorage.getItem(STORE_EMP_KEY)||'{}');m[state.store.id]=state.employee;localStorage.setItem(STORE_EMP_KEY,JSON.stringify(m))}}catch(e){}}
 // Відповідальний для магазину: той, кого вибирали для нього останнього разу, інакше — з довідника.
 function autoEmployee(id){let m={};try{m=JSON.parse(localStorage.getItem(STORE_EMP_KEY)||'{}')}catch(e){}
  const c=[m[id],state.dirResp[id]].find(v=>v&&(state.employees.includes(v)||isStaff(v)));return c||''}
-async function post(url,body,ms=30000){const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);try{const r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({initData:initData(),...body}),signal:c.signal});const j=await r.json();if(!r.ok)throw new Error(j.error||'Сервер недоступний');return j}finally{clearTimeout(t)}}
+const SESSION_MSG='Сесія Telegram застаріла. Закрийте додаток (✕) і відкрийте його знову кнопкою в боті.';
+async function post(url,body,ms=30000){const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);try{const r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({initData:initData(),...body}),signal:c.signal});const j=await r.json();if(r.status===401)throw new Error(SESSION_MSG);if(!r.ok)throw new Error(j.error||'Сервер недоступний');return j}finally{clearTimeout(t)}}
 async function loadEmployees(){
  if(state.empStatus==='loading'||state.empStatus==='ready')return;state.empStatus='loading';render();
  try{if(!initData())throw new Error('Відкрийте застосунок через кнопку Telegram-бота.');const j=await post(API_URL+'/stores',{});if(j.success!==true)throw new Error('Не вдалося завантажити список відповідальних.');
@@ -84,7 +94,7 @@ async function loadStatus(){
  if(!state.store)return;const apid=state.store.id;if(state.statusFor===apid)return;
  state.statusFor=apid;state.status=null;state.statusError='';render();
  try{const j=await post(API_URL+'/hub/status',{apid});if(j.success!==true)throw new Error(j.error||'');if(state.store&&state.store.id===apid)state.status=j}
- catch(e){if(state.store&&state.store.id===apid)state.statusError='Статус тимчасово недоступний'}
+ catch(e){if(state.store&&state.store.id===apid)state.statusError=e.message===SESSION_MSG?SESSION_MSG:'Статус тимчасово недоступний'}
  render();
 }
 function short(d){return String(d||'').slice(0,5)}
@@ -102,7 +112,7 @@ function render(){
   document.getElementById('mainHead').hidden=false;
   if(state.empStatus==='idle')loadEmployees();
   const ready=state.empStatus==='ready';
-  root.innerHTML=`<section class="card"><h2>Оберіть магазин</h2><p class="muted" style="margin:-4px 0 12px">Знайдіть магазин за назвою або APID.</p><input type="search" id="search" placeholder="Пошук магазину або APID" value="${state.store?esc(label(state.store)):''}"><div id="storeResults" hidden></div><p class="hint" id="sel">${state.store?esc(label(state.store)):'Магазин не вибрано'}</p><label class="field-label" for="emp" style="margin-top:16px">Відповідальний</label><select id="emp" ${ready?'':'disabled'}><option value="">${state.empStatus==='loading'?'Завантаження…':'Оберіть відповідального'}</option>${state.employees.map(n=>`<option value="${esc(n)}" ${n===state.employee?'selected':''}>${esc(n)}</option>`).join('')}<option value="__staff__" ${isStaff(state.employee)?'selected':''}>👤 Співробітник магазину</option></select>${isStaff(state.employee)?`<input type="search" id="staff" style="margin-top:8px" placeholder="Ім'я та прізвище (необов'язково)" value="${esc(staffName(state.employee))}" autocomplete="off">`:''}${state.empStatus==='error'?`<p class="err">${esc(state.empError)}</p><button id="empRetry">Повторити</button>`:''}</section><div style="display:flex;gap:9px">${state.saved?'<button id="cancel" style="flex:1">← Назад</button>':''}<button class="primary" id="save" style="flex:${state.saved?1:'1 1 100%'}" ${state.store&&empValid(state.employee)&&ready?'':'disabled'}>Готово</button></div>`;
+  root.innerHTML=`<section class="card"><h2>Оберіть магазин</h2><p class="muted" style="margin:-4px 0 12px">Знайдіть магазин за назвою або APID.</p><input type="search" id="search" placeholder="Пошук магазину або APID" value="${state.store?esc(label(state.store)):''}"><div id="storeResults" hidden></div><p class="hint" id="sel">${state.store?esc(label(state.store)):'Магазин не вибрано'}</p><label class="field-label" for="emp" style="margin-top:16px">Відповідальний</label><select id="emp" ${ready?'':'disabled'}><option value="">${state.empStatus==='loading'?'Завантаження…':'Оберіть відповідального'}</option>${state.employees.map(n=>`<option value="${esc(n)}" ${n===state.employee?'selected':''}>${esc(n)}</option>`).join('')}<option value="__staff__" ${isStaff(state.employee)?'selected':''}>👤 Співробітник магазину</option></select>${isStaff(state.employee)?`<input type="search" id="staff" style="margin-top:8px" placeholder="Ім'я та прізвище (необов'язково)" value="${esc(staffName(state.employee))}" autocomplete="off">`:''}${state.empStatus==='error'?`<p class="err">${esc(state.empError)}</p>${state.empError===SESSION_MSG?'<button id="tgClose">Закрити додаток</button>':'<button id="empRetry">Повторити</button>'}`:''}</section><div style="display:flex;gap:9px">${state.saved?'<button id="cancel" style="flex:1">← Назад</button>':''}<button class="primary" id="save" style="flex:${state.saved?1:'1 1 100%'}" ${state.store&&empValid(state.employee)&&ready?'':'disabled'}>Готово</button></div>`;
   const cancel=document.getElementById('cancel');if(cancel)cancel.onclick=()=>{Object.assign(state,state.saved);state.saved=null;state.editing=false;render()};
   const emp=document.getElementById('emp'),search=document.getElementById('search'),res=document.getElementById('storeResults');
   emp.onchange=()=>{state.employee=emp.value==='__staff__'?STAFF_LABEL:(state.employees.includes(emp.value)?emp.value:'');render();const st=document.getElementById('staff');if(st)st.focus()};
@@ -111,6 +121,7 @@ function render(){
    res.querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>{state.store=STORES.find(s=>s.id===b.dataset.id);const ae=autoEmployee(state.store.id);if(ae)state.employee=ae;render()})};
   search.oninput=()=>show(search.value);search.onfocus=()=>show('');
   const retry=document.getElementById('empRetry');if(retry)retry.onclick=()=>{state.empStatus='idle';render()};
+  const tgc=document.getElementById('tgClose');if(tgc)tgc.onclick=()=>{try{window.Telegram.WebApp.close()}catch(e){}};
   document.getElementById('save').onclick=()=>{if(!state.store||!empValid(state.employee))return;state.saved=null;state.employee=state.employee.trim();saveSelection();state.editing=false;state.statusFor='';render()};
   return;
  }
@@ -121,7 +132,8 @@ function render(){
  const s=state.status;
  const tiles=APPS.filter(a=>a.show!==false).map(a=>{const st=tileStatus(a);const fix=a.id==='promo'&&s&&s.promo.status==='errors';
   return `<div class="card"><button type="button" class="tile" data-app="${a.id}"><div class="ic t-${a.id}">${a.icon}</div><div><div class="tt">${esc(a.title)}</div>${st.text?`<div class="st ${st.cls}">${esc(st.text)}</div>`:''}</div><span class="go">›</span></button>${fix?'<button type="button" class="fixbtn" id="fixBtn">✏️ Виправити помилку</button>':''}</div>`}).join('');
- root.innerHTML=`<section class="card who"><div><b>${esc(state.store.name)}</b><div class="muted">APID ${esc(state.store.id)} · ${isStaff(state.employee)?'Співробітник магазину'+(staffName(state.employee)?': '+esc(staffName(state.employee)):''):'Відповідальний: '+esc(state.employee)}</div></div><button type="button" class="chg" id="change">Змінити</button></section><div class="week">ДОДАТКИ</div>${tiles}`;
+ root.innerHTML=`<section class="card who"><div><b>${esc(state.store.name)}</b><div class="muted">APID ${esc(state.store.id)} · ${isStaff(state.employee)?'Співробітник магазину'+(staffName(state.employee)?': '+esc(staffName(state.employee)):''):'Відповідальний: '+esc(state.employee)}</div></div><button type="button" class="chg" id="change">Змінити</button></section>${state.statusError===SESSION_MSG?`<section class="card"><p class="err" style="margin:0 0 10px">${esc(SESSION_MSG)}</p><button id="tgClose2">Закрити додаток</button></section>`:''}<div class="week">ДОДАТКИ</div>${tiles}`;
+ const tgc2=document.getElementById('tgClose2');if(tgc2)tgc2.onclick=()=>{try{window.Telegram.WebApp.close()}catch(e){}};
  document.getElementById('change').onclick=()=>{state.openBlock=undefined;state.saved={store:state.store,employee:state.employee};state.editing=true;render()};
  root.querySelectorAll('[data-app]').forEach(b=>b.onclick=()=>{const a=APPS.find(x=>x.id===b.dataset.app);if(!a)return;if(a.inner){state.screen=a.id;state.docOpen=undefined;render();window.scrollTo(0,0);return}saveSelection();location.href=a.url+'?from=home&apid='+encodeURIComponent(state.store.id)});
  const fixBtn=document.getElementById('fixBtn');if(fixBtn)fixBtn.onclick=()=>{saveSelection();location.href=APPS.find(a=>a.id==='promo').url+'?mode=fix&from=home&apid='+encodeURIComponent(state.store.id)};
@@ -173,7 +185,7 @@ function renderDocs(kind){
  if(!state.status&&!state.statusError)body='<p class="muted">Завантаження…</p>';
  else if(!list.length)body=`<p class="muted">${kind==='plan'?'Для бренд-зони цього магазину планограми поки немає.':'Гайдлайнів поки немає.'}</p>`;
  else if(!d)body=(kind==='plan'&&list.length>1?'<p class="hint" style="margin:6px 0 4px">Оберіть варіант вашої бренд-зони:</p>':'')+list.map((x,k)=>`<button type="button" class="doc" data-doc="${k}"><span>${esc(x.name)}</span><span class="go">›</span></button>`).join('');
- else body=`<div class="vname">${esc(d.name)}</div>${d.kind==='pdf'?`<iframe class="viewer" src="${esc(docUrl(d))}" allow="autoplay"></iframe>`:`<img class="vimg" src="${esc(docUrl(d))}" alt="${esc(d.name)}">`}<button type="button" class="back" id="docExt">⤢ Відкрити на весь екран</button>`;
+ else body=`<div class="vname">${esc(d.name)}</div>${d.kind==='pdf'?`<iframe class="viewer${kind==='plan'?' wide':''}" src="${esc(docUrl(d))}" allow="autoplay"></iframe>${kind==='plan'?'<p class="rot">Щоб роздивитися деталі — «Відкрити на весь екран» і поверніть телефон горизонтально.</p>':''}`:`<img class="vimg" src="${esc(docUrl(d))}" alt="${esc(d.name)}">`}<button type="button" class="back" id="docExt">⤢ Відкрити на весь екран</button>`;
  root.innerHTML=`<div class="tagsHead"><div><div class="muted">${esc(state.store.name)}${t&&t.zone?' · '+esc(zoneLabel(t)):''}</div><h1>${title}</h1></div><button type="button" class="chg" id="docHome">🏠 Головна</button></div>${body}<button type="button" class="back" id="docBack">← Назад</button>`;
  root.querySelectorAll('[data-doc]').forEach(b=>b.onclick=()=>{state.docOpen=Number(b.dataset.doc);render();window.scrollTo(0,0)});
  const ext=document.getElementById('docExt');if(ext)ext.onclick=()=>openExternal(d);
