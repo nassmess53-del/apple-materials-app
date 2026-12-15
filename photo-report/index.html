@@ -247,7 +247,16 @@ const PLAN_TEXT={
   closeup:{description:'Сфотографуйте будь-який пристрій зблизька, як зображено на прикладі.'},
   sections:{description:'Зробіть фото крупного плану, як зображено на прикладах.',hint:['Для зручності ми розділили бренд-зону на блоки, щоб нічого не пропустити.','Не обрізайте техніку, графіку та цінники.']}
 };
-function planogramKey(){const z=String(state.zone||'').trim(),t=String(state.tables||'').trim();return z?(ZONE_PLANOGRAMS[z+'|'+t]||ZONE_PLANOGRAMS[z]||''):''}
+// [НОВЕ 15.12.2026] Назва бренд-зони в довіднику може відрізнятися регістром, пробілами, крапками (як у Цінники.gs → bzZoneKey_)
+const zoneKey_=x=>String(x||'').toLowerCase().replace(/[\s\u00a0_\-.,]+/g,'');
+function planogramKey(){const z=String(state.zone||'').trim(),t=String(state.tables||'').trim();if(!z)return '';
+  const hit=ZONE_PLANOGRAMS[z+'|'+t]||ZONE_PLANOGRAMS[z];if(hit)return hit;
+  const zk=zoneKey_(z),tk=zoneKey_(t),keys=Object.keys(ZONE_PLANOGRAMS);
+  const k=keys.find(x=>{const [a,b='']=x.split('|');return zoneKey_(a)===zk&&zoneKey_(b)===tk})||keys.find(x=>{const [a,b='']=x.split('|');return zoneKey_(a)===zk&&!b});
+  if(k)return ZONE_PLANOGRAMS[k];
+  if(/appleshop.*(30|3table|threetable)|appleshop3/.test(zk))return 'as3-274'; // Apple Shop 3.0 під іншою назвою
+  if(/solid|graphictable/.test(zk))return 'solid-5m'; // Apple Shop (Core) Solid під іншою назвою
+  return ''}
 function planogramFor(store){const p=PLANOGRAMS[planogramKey(store)];return p&&(p.image||p.layout)?p:null}
 // [НОВЕ 15.12.2026] Етапи, яких у цій бренд-зоні немає (напр. «Сторони» для великого столу Solid): plan.skip=['sides'].
 function skipStep(i){const p=planogramFor(state.store);return !!(p&&Array.isArray(p.skip)&&p.skip.includes(PLAN_KEYS[i]))}
