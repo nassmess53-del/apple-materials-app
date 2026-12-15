@@ -1,440 +1,714 @@
-<!doctype html><html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Apple Photo Report</title><script src="https://telegram.org/js/telegram-web-app.js"></script><style>
-:root{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;color:#20242c;background:#f5f6f8}*{box-sizing:border-box}body{margin:0;padding:16px 14px 45px}.app{max-width:660px;margin:auto}h1{font-size:24px;margin:8px 0}h2{font-size:20px;margin:0 0 10px}p{line-height:1.5;color:#626977}.card{background:white;border-radius:18px;padding:18px;margin:14px 0;box-shadow:0 2px 14px #14213d0b}.muted{font-size:13px;color:#68717f}.hidden{display:none!important}input[type=search],select{width:100%;border:1px solid #d7dce3;border-radius:12px;padding:13px;font-size:16px;background:white}button{font:inherit;border:0;border-radius:12px;padding:13px 16px;cursor:pointer;background:#e9edf3;color:#1b2634}button.primary{background:#1468df;color:white}button:disabled{opacity:.45;cursor:not-allowed}.actions{display:flex;gap:9px;flex-wrap:wrap}.actions button{flex:1}.step{font-weight:600;font-size:13px;color:#1468df}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:15px 0}.slot{background:#f4f6f9;border:1px dashed #b7c1cf;border-radius:14px;min-height:150px;overflow:hidden;padding:10px;display:flex;flex-direction:column;gap:7px;align-items:center;justify-content:center}.slot img{width:100%;height:120px;object-fit:cover;border-radius:8px}.slot .actions{width:100%}.slot button{padding:9px 5px;font-size:12px}.slot small{font-weight:600}.fileRow{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 0;border-bottom:1px solid #eee;word-break:break-word}.fileRow button{padding:8px 10px}.progress{height:7px;background:#e8ebef;border-radius:8px;overflow:hidden;margin:12px 0}.progress>div{height:100%;background:#1468df;transition:width .2s}.check{display:flex;align-items:flex-start;gap:10px;line-height:1.5}.check input{margin-top:5px}.hint{padding:11px;border-radius:10px;background:#eef5ff;font-size:13px;color:#33547c}.hintList{margin:6px 0 0;padding-left:18px;line-height:1.55}.hintList li+li{margin-top:4px}.hint.collapsible:not(.open) .hint-more{display:none}.hint-toggle{margin-top:6px;padding:2px 0;background:none;color:#1468df;font-size:13px;font-weight:600}.warning{color:#a44c1b}.footer{position:sticky;bottom:0;background:#f5f6f8;padding:12px 0}.fileSelect{display:none}ul{padding-left:20px;line-height:1.6}#storeResults{max-height:250px;overflow:auto;border:1px solid #e0e4eb;border-radius:12px;margin-top:8px}#storeResults button{width:100%;border-radius:0;background:white;text-align:left;border-bottom:1px solid #edf0f3}#storeResults button:hover{background:#edf5ff}
-/* [НОВЕ] Схеми бренд-зони за планограмою (етапи 1–3) */
-.plan-map{position:relative;background:white;margin:12px -8px 4px;padding:16px 14px;border-radius:12px;box-shadow:0 3px 12px #14213d1f}
-.plan-map-inner{position:relative;line-height:0}
-.plan-map img{width:100%;height:auto;display:block;border-radius:6px}
-.plan-box{position:absolute;padding:0;border:2px solid #1468df59;border-radius:4px;background:transparent}
-.plan-box.done{border-color:#1f9d55;background:#1f9d5533}
-.plan-box.active{border:3px solid #c026d3;box-shadow:0 0 0 2px #fff}
-.plan-cam{position:absolute;width:20px;height:20px;margin:-10px 0 0 -10px;padding:0;border-radius:50%;background:#1468df;color:#fff;font-size:11px;line-height:20px;text-align:center;box-shadow:0 0 0 2px #fff}
-.plan-cam.opt,.plan-num.opt{background:#a3abb7}.plan-cam.done{background:#1f9d55}.plan-cam.active{background:#c026d3;transform:scale(1.3)}
-.plan-list{display:flex;flex-direction:column;gap:12px;margin:15px 0}
-.plan-card{background:#f4f6f9;border:1px solid #e2e7ee;border-radius:14px;padding:12px}
-.plan-card.done{background:#f3fbf6;border-color:#bfe3cc}
-.plan-head{display:flex;align-items:center;gap:8px;margin-bottom:8px}
-.plan-head strong{font-size:15px}
-.plan-num{flex:none;width:24px;height:24px;border-radius:50%;background:#1468df;color:#fff;font-size:13px;font-weight:700;line-height:24px;text-align:center}
-.plan-card.done .plan-num{background:#1f9d55}
-.plan-info{width:28px;height:28px;padding:0;border-radius:50%;background:#eef3fb;color:#1468df;font-weight:700;flex:none}
-.plan-check{margin-left:auto;color:#1f9d55;font-weight:700;font-size:18px;line-height:1;white-space:nowrap}
-.plan-tip{margin:0 0 8px;padding:8px 10px;border-radius:8px;background:#eef5ff;font-size:13px;color:#33547c}
-.plan-crop{position:relative;overflow:hidden;border-radius:8px;background:white;border:1px solid #d7dce3}
-.plan-crop.flip{transform:rotate(180deg)}
-.plan-crop-wrap{position:relative}
-#storeResults:empty{display:none}
-.store-details{display:grid;gap:12px;margin-top:14px}.field{display:grid;gap:5px;font-size:13px;font-weight:600;color:#4d5562}
-.plan-ph{position:relative;aspect-ratio:300/190;display:flex;align-items:center;justify-content:center;background:#fff;border:1px solid #d7dce3;border-radius:8px;font-size:22px;font-weight:600;color:#20242c}
-.footer{z-index:10}
-.plan-crop img{position:absolute;max-width:none;height:auto;display:block}
-.plan-photo{width:100%;max-height:260px;object-fit:cover;border-radius:8px;display:block}
-.plan-extra{padding:22px 0;text-align:center}
-.plan-card .actions{margin-top:8px}
-.plan-card .actions button{padding:10px 6px;font-size:13px}
-.z-scene{position:relative;height:calc(190px * var(--k,1));overflow:hidden;border-radius:8px;background:linear-gradient(#f3f5f8 0%,#e6eaef 45%,#cfd5dc 100%);border:1px solid #d7dce3}
-.z-fit{position:absolute;left:50%;top:0;width:300px;height:190px;margin-left:-150px;transform-origin:50% 0;transform:scale(var(--k,1));perspective:var(--zp,620px)}
-.z-world{position:absolute;left:50%;top:50%;transform-style:preserve-3d}
-.z-world div{position:absolute;transform-style:preserve-3d;backface-visibility:visible}
-.z-top{background-repeat:no-repeat;background-color:#f7f9f8;box-shadow:0 0 0 1px #b9c0ca}
-.z-edge{background:#f2f4f7;border-top:1px solid #c3c9d2;border-bottom:1px solid #c3c9d2}
-.z-leg{background:#e3e7ec;outline:1px solid #bcc3cc}
-.z-shadow{background:#14213d2e;filter:blur(5px);border-radius:8px}
-.z-banner{backface-visibility:hidden!important;background:#eceef1 no-repeat 50% 0/100% auto;outline:1px solid #c3c9d2;border-radius:6px}
-.z-pin{width:1px;height:1px}
-.z-tag{position:absolute;z-index:2;transform:translate(-50%,-50%);background:#1468df;color:#fff;font:600 10px/1 -apple-system,Arial,sans-serif;padding:3px 7px;border-radius:9px;white-space:nowrap;pointer-events:none;box-shadow:0 1px 4px #14213d40}
-.z-carpet{background:#47484b;box-shadow:0 0 0 3px #6b5a50;border-radius:2px}
-.z-panel{background:#62666c;outline:1px solid #4d5056}
-.z-leg2{background:#3d3e42;outline:1px solid #2c2d30}
-.z-apron{background:#2f3033}
-.plan-map-layout{position:relative;width:100%;background:#47484b;border-radius:6px;box-shadow:0 0 0 2px #6b5a50}
-.plm-table{position:absolute;background-size:100% 100%;outline:1px solid #b9c0ca}
-.z-label{position:absolute;z-index:3;right:9px;top:6px;font-size:11px;color:#8a93a0}
+<!doctype html><html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Звіт оформлення промо</title><script src="https://telegram.org/js/telegram-web-app.js"></script><style>
+:root{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;color:#20242c;background:#f5f6f8}*{box-sizing:border-box}body{margin:0;padding:16px 14px 40px}.app{max-width:660px;margin:auto}.muted{color:#68717f;font-size:13px}.card{background:white;border-radius:18px;padding:18px;margin:14px 0;box-shadow:0 2px 14px #14213d0b}h1{font-size:24px;margin:8px 0}h2{font-size:20px;margin:0 0 10px}p{line-height:1.5;color:#626977}button{font:inherit;border:0;border-radius:12px;padding:13px 16px;cursor:pointer;background:#e9edf3;color:#1b2634}button.primary{background:#1468df;color:white}button:disabled{opacity:.45;cursor:not-allowed}.actions{display:flex;gap:9px}.actions button{flex:1}input[type=search]{width:100%;border:1px solid #d7dce3;border-radius:12px;padding:13px;font-size:16px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:15px 0}.slot{background:#f4f6f9;border:1px dashed #b7c1cf;border-radius:14px;min-height:150px;padding:10px;display:flex;flex-direction:column;gap:7px;align-items:center;justify-content:center}.slot img{width:100%;height:120px;object-fit:cover;border-radius:8px}.slot button{padding:9px 5px;font-size:12px}.slot .actions{width:100%}.fileSelect{display:none}.footer{position:sticky;bottom:0;background:#f5f6f8;padding:12px 0}#storeResults{max-height:260px;overflow:auto;border:1px solid #e0e4eb;border-radius:12px;margin-top:8px}#storeResults button{width:100%;border-radius:0;background:white;text-align:left;border-bottom:1px solid #edf0f3}.hint{padding:11px;border-radius:10px;background:#eef5ff;font-size:13px;color:#33547c}.step{font-weight:600;font-size:13px;color:#1468df}.ai-result{white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;background:#f4f6f9;padding:12px;border-radius:12px;margin-top:12px}.ai-result strong{color:#20242c}
+.employee-select{width:100%;border:1px solid #d7dce3;border-radius:12px;padding:13px;font:inherit;color:#20242c;background:white}.field-label{display:block;margin:16px 0 8px;font-weight:600;font-size:14px}.field-label:first-of-type{margin-top:0}.directory-error{color:#b42318;font-size:13px;margin:8px 0}#directoryRetry{margin-top:8px;padding:9px 12px;font-size:14px}
+
+.promo-list{margin-top:12px}
+.promo-category{border:1px solid #dce2ea;border-radius:12px;margin:8px 0;overflow:hidden}
+.promo-category summary{cursor:pointer;padding:13px;display:flex;align-items:center;justify-content:space-between;gap:8px;font-weight:600;list-style:none}
+.promo-category summary::-webkit-details-marker{display:none}
+.promo-category summary::after{content:'⌄';color:#68788b;font-size:20px}
+.promo-category[open] summary::after{content:'⌃'}
+.promo-category summary .muted{margin-left:auto;font-size:12px;font-weight:400}
+.promo-category summary .muted.complete{color:#188038;font-weight:600}
+.promo-offer{border-top:1px solid #e6eaf0;padding:14px 13px;overflow-wrap:anywhere}
+.promo-offer.done{background:#f3faf5}
+.promo-offer.absent{background:#f6f7f9}
+.promo-offer strong{display:block;font-size:15px;line-height:1.4}
+.promo-offer .promo-price{color:#626977;font-size:15px;margin-top:5px}
+.promo-offer .promo-price b{color:#1468df}
+.promo-offer .muted{font-size:12px;margin-top:4px}
+.offer-head{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.badge{flex:none;font-size:12px;font-weight:600;white-space:nowrap;padding:4px 9px;border-radius:999px;background:#fff4e5;color:#a15c07}
+.badge.ok{background:#e3f5e8;color:#188038}
+.badge.no{background:#eceef1;color:#5b6472}
+.offer-actions{display:flex;gap:6px;margin-top:10px}
+.offer-actions button{flex:1;padding:8px 4px;font-size:12px;font-weight:600;line-height:1.25;border-radius:10px}
+.offer-actions.three button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:7px 2px;font-size:11.5px;line-height:1.2;white-space:nowrap;text-align:center}
+.offer-actions .ic{font-size:13px;line-height:1}
+.req{flex:none;font-size:11px;font-weight:600;color:#d93025;white-space:nowrap;padding-top:3px}
+.opt{flex:none;font-size:11px;color:#68717f;white-space:nowrap;padding-top:3px}
+.block-head{padding:13px;display:flex;align-items:center;justify-content:space-between;gap:8px;font-weight:600}
+.block-head .muted{font-size:12px;font-weight:400}
+.offer-actions button.cam{background:#1468df;color:white}
+.link-btn{background:none;padding:8px 0 0;color:#1468df;font-size:13px}
+.thumbs{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.thumb{position:relative;width:76px;height:76px}
+.thumb img{width:100%;height:100%;object-fit:cover;border-radius:10px;border:2px solid transparent}
+.thumb.bad img{border-color:#d93025}
+.thumb button{position:absolute;top:-7px;right:-7px;width:26px;height:26px;padding:0;border-radius:50%;font-size:16px;line-height:26px;background:#20242c;color:white}
+.promo-progress{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:14px 0 6px;font-size:14px;font-weight:600}
+.progress-bar{height:6px;border-radius:6px;background:#e6eaf0;overflow:hidden;margin-bottom:12px}
+.progress-bar span{display:block;height:100%;width:0;background:#1468df;transition:width .2s}
+.pending-toggle{display:flex;align-items:center;gap:8px;margin:12px 0 2px;font-size:14px;color:#4b5563}
+.pending-toggle input{width:18px;height:18px}
+.warn-box{margin-top:10px;padding:10px 12px;border-radius:10px;background:#fff4e5;color:#8a4b00;font-size:13px;line-height:1.45}
+.promo-offer.warn{background:#fffaf2}
+.reuse-box{margin-top:10px;padding:10px;border-radius:12px;background:#eef5ff}
+.reuse-pick{width:76px;height:76px;padding:0;border-radius:10px;overflow:hidden;background:#fff}
+.reuse-pick img{width:100%;height:100%;object-fit:cover;display:block}
+.summary-store{font-weight:700;font-size:17px;margin:2px 0 4px}
+.summary-store .muted{font-weight:400;font-size:14px}
+.summary-list{margin-top:14px;border-top:1px solid #edf0f3}
+.summary-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid #edf0f3}
+.summary-row:last-child{border-bottom:0;padding-bottom:0}
+.summary-title{font-weight:600;font-size:15px}
+.summary-row .muted{margin-top:2px}
+.small-btn{flex:none;padding:8px 14px;font-size:14px;font-weight:600;color:#1468df;background:#eef3fb}
+.lead{margin:0 0 14px;font-size:15px}
+.check-btn{width:100%;font-weight:600}
+.after-check{margin:10px 0 0;text-align:center}
 .top{display:flex;justify-content:space-between;align-items:center;gap:10px}.home-btn{flex:none;padding:8px 12px;border:0;border-radius:11px;background:#eef3fb;color:#1468df;font-weight:600;font-size:13px;cursor:pointer;font-family:inherit}
-</style></head><body><div class="app"><header class="top"><div><div class="muted">APPLE • МЕРЧАНДАЙЗИНГ</div><h1>Фото-звіт бренд-зони</h1></div><button type="button" class="home-btn" id="homeBtn">🏠 Головна</button></header><main id="root"></main></div><script>
-const STORES = [{"id": "1622308", "name": "CITRUS LAVYNA"}, {"id": "722052", "name": "COMFY GLOBAL UA"}, {"id": "562587", "name": "COMFY FORUM"}, {"id": "3527801", "name": "CITRUS RESPUBLIKA"}, {"id": "548053", "name": "COMFY KOSMOPOLIT"}, {"id": "722050", "name": "COMFY CITY CENTER"}, {"id": "4145313", "name": "FOXTROT AEROMALL"}, {"id": "4439672", "name": "FOXTROT TERMINAL"}, {"id": "4145314", "name": "FOXTROT BUCHA"}, {"id": "4520516", "name": "FOXTROT CHABANI ТРЦ GALLERY"}, {"id": "1657014", "name": "FOXTROT HOLLYWOOD"}, {"id": "4145308", "name": "FOXTROT TYTOVA"}, {"id": "2069977", "name": "FOXTROT DNIPRO KARAVAN"}, {"id": "2070027", "name": "KTC ARSEN"}, {"id": "722061", "name": "FOXTROT MAZEPY"}, {"id": "3527809", "name": "FOXTROT NIKOLSKYI"}, {"id": "2069984", "name": "FOXTROT PROMENADA PARK"}, {"id": "1657024", "name": "FOXTROT PROSPEKT"}, {"id": "2069985", "name": "FOXTROT HORODOK"}, {"id": "1657030", "name": "FOXTROT VIKTORIIA GARDENS"}, {"id": "1856990", "name": "CITRUS LYUBAVA"}, {"id": "2069996", "name": "FOXTROT LVIV FORUM"}, {"id": "2339809", "name": "CITRUS YAVORNYTSKOHO"}, {"id": "1303043", "name": "CITRUS KARAVAN"}, {"id": "3506876", "name": "ALLO RESPUBLIKA"}, {"id": "562585", "name": "COMFY EKVATOR"}, {"id": "1656948", "name": "COMFY VEGA"}, {"id": "422865", "name": "COMFY MOST CITY"}, {"id": "562588", "name": "COMFY SHEVCHENKA"}, {"id": "839621", "name": "ALLO OCEAN PLAZA"}, {"id": "1303057", "name": "CITRUS POTEMKINSKA"}, {"id": "562604", "name": "FOXTROT PIRAMIDA"}, {"id": "633392", "name": "FOXTROT KOSMOPOLIT"}, {"id": "3506874", "name": "CITRUS DEPOT"}, {"id": "1975846", "name": "CITRUS VICTORY PLAZA"}, {"id": "765113", "name": "ALLO RAYON"}, {"id": "2339807", "name": "CITRUS RIVERMALL"}, {"id": "3527807", "name": "FOXTROT RESPUBLIKA"}, {"id": "2922132", "name": "COMFY NEW WAY"}, {"id": "546452", "name": "FOXTROT DREAMTOWN 2"}, {"id": "422873", "name": "COMFY RIVYERA"}, {"id": "3369711", "name": "FOXTROT RETROVILLE"}, {"id": "765075", "name": "ALLO PIRAMIDA"}, {"id": "4145309", "name": "FOXTROT OCEAN PLAZA"}, {"id": "1657028", "name": "FOXTROT PORT CITY"}, {"id": "809740", "name": "ALLO OASIS"}, {"id": "1303308", "name": "ALLO POKROVSKA"}, {"id": "1303053", "name": "CITRUS KHRESHCHATYK"}, {"id": "546443", "name": "FOXTROT KNYAHYNI"}, {"id": "765112", "name": "ALLO MEGAMALL"}, {"id": "546444", "name": "FOXTROT NOVOSHCHIPNYI"}, {"id": "722070", "name": "FOXTROT CITY CENTER"}, {"id": "1657057", "name": "CITRUS SKY MALL"}, {"id": "2922133", "name": "COMFY HOLLYWOOD"}, {"id": "2922138", "name": "COMFY MEGAMALL"}, {"id": "3381672", "name": "COMFY LUTSK"}, {"id": "4014058", "name": "COMFY VICTORIA GARDENS"}, {"id": "3572285", "name": "COMFY SPARTAK"}, {"id": "548065", "name": "COMFY MAZEPY"}, {"id": "3186508", "name": "COMFY DREAM TOWN"}, {"id": "4014064", "name": "COMFY PROSPEKT"}, {"id": "1784315", "name": "CITRUS HORODOK"}, {"id": "1517821", "name": "CITRUS HLOBUS"}, {"id": "2922141", "name": "COMFY APOLLO"}, {"id": "731228", "name": "COMFY SOVETSKAYA"}, {"id": "3506873", "name": "CITRUS HIT MALL"}, {"id": "4066094", "name": "CITRUS RETROVILLE"}, {"id": "2711030", "name": "ALLO MOST CITY"}, {"id": "1657058", "name": "CITRUS PIRAMIDA"}, {"id": "764978", "name": "ALLO CITY MALL"}, {"id": "1303060", "name": "CITRUS CITY CENTER"}, {"id": "562599", "name": "FOXTROT PANTELEIMONIVSKA"}, {"id": "3506855", "name": "COMFY AEROMALL"}, {"id": "764946", "name": "ALLO GLOBAL"}, {"id": "2070022", "name": "CITRUS GAGARIN PLAZA"}, {"id": "3920118", "name": "COMFY TERMINAL"}, {"id": "3381659", "name": "ALLO RETROVILLE"}, {"id": "1635160", "name": "ALLO LAVYNA"}, {"id": "2922126", "name": "COMFY SICHESLAVSKA NABEREZHNA"}, {"id": "1303067", "name": "CITRUS PANTELEIMONIVSKA 21"}, {"id": "4100044", "name": "COMFY GAGARIN MALL"}, {"id": "4100091", "name": "COMFY POLTAVA ZINKIVSKA"}, {"id": "3495450", "name": "COMFY OCEAN PLAZA"}, {"id": "4099471", "name": "COMFY BUCHA2"}, {"id": "4100095", "name": "COMFY OAZYS"}, {"id": "4145010", "name": "COMFY RETROVILLE"}, {"id": "2712927", "name": "CITRUS KOVPAKA"}, {"id": "4014060", "name": "COMFY VOVCHYNETSKA"}, {"id": "2712926", "name": "CITRUS ZENKOVSKA"}, {"id": "1657022", "name": "FOXTROT CENTER KYIV"}, {"id": "2444265", "name": "CITRUS MEGAMALL"}, {"id": "1622291", "name": "ALLO HORODOK"}, {"id": "1517845", "name": "ALLO HOLLYWOOD"}, {"id": "4145011", "name": "COMFY PANTELEYMONIVSKA"}, {"id": "4100082", "name": "COMFY UMAN"}, {"id": "4100084", "name": "COMFY VASYLKIV"}, {"id": "1303069", "name": "CITRUS ATLANTY"}, {"id": "1517847", "name": "ALLO HERMES"}, {"id": "4284041", "name": "COMFY SKY PARK"}, {"id": "4100049", "name": "COMFY KOTVSKIY"}, {"id": "4100039", "name": "COMFY KOROSTEN"}, {"id": "4100085", "name": "COMFY VINNYTSIA KOTSYUBYNSKOHO 78"}, {"id": "4232953", "name": "COMFY TERNOPIL"}, {"id": "3527811", "name": "FOXTROT RAYON"}, {"id": "562608", "name": "FOXTROT KVADRAT"}, {"id": "1657027", "name": "FOXTROT PERSPEKTYVNA"}, {"id": "839649", "name": "FOXTROT KALYNY"}, {"id": "573749", "name": "COMFY TC FOZZI"}, {"id": "4145307", "name": "FOXTROT NOVOMOSKOVSK"}, {"id": "546447", "name": "FOXTROT VERNADSKOHO"}, {"id": "2712857", "name": "FOXTROT HMELNYTSYI"}, {"id": "4232961", "name": "FOXTROT VICTORY PLAZA"}, {"id": "3511312", "name": "EPICENTER KYIV KOTSYUBYNSKE"}, {"id": "3920116", "name": "COMFY MEGAMARKET"}, {"id": "4284013", "name": "KIBERBETYKY LAVYNA"}, {"id": "546453", "name": "FOXTROT LEOPOLIS"}, {"id": "722064", "name": "FOXTROT MYKOLAIV 1"}, {"id": "624133", "name": "FOXTROT MYKOLAIV"}, {"id": "4235575", "name": "KIBERNETYKY PERVOMAISK HRUSHEVSKOHO"}, {"id": "2070029", "name": "KTC CHORNOVOLA"}, {"id": "1657033", "name": "FOXTROT MANUFACTURA"}, {"id": "562603", "name": "FOXTROT TEKSTILNAYA"}, {"id": "1657012", "name": "FOXTROT FONTANNA"}, {"id": "562600", "name": "FOXTROT UZHHOROD 1"}, {"id": "4145301", "name": "FOXTROT MEGAMALL"}, {"id": "562614", "name": "FOXTROT SOBORNYI 53"}, {"id": "722068", "name": "FOXTROT GLOBAL"}, {"id": "562590", "name": "COMFY OLIMPIA"}, {"id": "2922127", "name": "COMFY LAVYNA"}, {"id": "562582", "name": "COMFY VICTORY PLAZA"}, {"id": "548057", "name": "COMFY DAFI"}, {"id": "546441", "name": "FOXTROT LAVYNA"}, {"id": "562579", "name": "COMFY FONTAN SKY"}, {"id": "548055", "name": "COMFY ARKADIA"}, {"id": "548069", "name": "COMFY HORODOK"}, {"id": "722051", "name": "COMFY RAYON"}, {"id": "548064", "name": "COMFY KOVALENKA"}, {"id": "1517820", "name": "CITRUS DREAM TOWN"}, {"id": "722062", "name": "FOXTROT HERMES"}, {"id": "3920117", "name": "COMFY KREMENCHUK"}, {"id": "3527771", "name": "COMFY RESPUBLIKA"}, {"id": "2922130", "name": "COMFY LIUBAVA"}];
-const STEPS=[
-{title:'Фото загального плану',description:'Зробіть щонайменше 2 горизонтальні фото бренд-зони з різних кутів. За потреби додайте ще.',hint:['Не обрізайте елементи бренд-зони та килим (за наявності).','Зберігайте приблизно однакову частку стелі та підлоги.','Розташовуйте бренд-зону по центру кадру.','Фотографуйте горизонтально, без нахилу горизонту, зі збільшенням 1×.'],min:2,max:4,add:1},
-{title:'Фото переднього плану',description:'Зробіть фото переднього плану з кожної сторони столу.',hint:['Не обрізайте кути та ніжки столу.','Фотографуйте горизонтально, без нахилу горизонту, зі збільшенням 1×.'],min:2,max:4,add:2},
-{title:'Крупний план',description:'Зробіть фотографії окремих частин бренд-зони, щоб було добре видно техніку, графіку та цінники.',hint:['Для кращого ракурсу умовно розділіть стіл на дві частини. Фотографуйте окремі групи пристроїв. Не обрізайте графіку та цінники на фото.'],min:4,max:9,add:2},
-{title:'Close-up',description:'Зробіть одне фото будь-якого пристрою зблизька.',hint:['На фото має бути добре видно пристрій та цінник.'],min:1,max:1,add:0},
-{title:'Аксесуари',description:'Сфотографуйте викладку аксесуарів.',hint:['Перевірте відповідність актуальним Merchandising Guidelines.'],min:1,max:6,add:1},
-{title:'DCOTA',description:'Завантажте всі необхідні скріншоти.',hint:['Необхідні розділи: Store Info, Other Devices, Wi-Fi.'],min:1,max:Infinity,add:0}
-];
-// ===== [НОВЕ] Планограми бренд-зон =====
-// Схема зони — одна картинка (панорама згори) у репозиторії поруч з index.html.
-// Координати x, y, w, h — у відсотках від картинки. cam — де стоїть фотограф (теж у відсотках, може бути за межами картинки).
-// views — етап 1 (фото з кутів), sides — етап 2 (сторони столів), sections — етап 3 (крупний план).
-// view: rot — з якого боку дивимось (0 — знизу схеми, 180 — згори), tilt — нахил, length — масштаб, focus — центр кадру (% довжини).
-// flip: true — секцію фотографують з верхнього боку схеми, тому її показано перевернутою, як у кадрі.
-const PLANOGRAMS={
-  "inline-b2b-5m":{"title":"Apple Shop Core · Inline Back to Back · 5.00 m","image":"inline-b2b-5m.png","width":2000,"height":456,
-    "tables":[[0.85,49.05],[51.2,99.4]],"topY":[3.3,96.9],"cornerR":0.07,"banner":50.15,"bannerImages":["banner-mac.png","banner-iphone.png"],
-    "sideLabels":[{"text":"iPhone","table":1,"edge":"bottom"},{"text":"Apple Watch","table":1,"edge":"top"},{"text":"iMac","table":0,"edge":"top"},{"text":"MacBook","table":0,"edge":"bottom"}],
-    "views":[
-      {"name":"Сторона iPhone","hint":"Станьте біля правого кута столу з iPhone. У кадрі — обидва столи і банер посередині.","view":{"rot":50,"tilt":78,"length":320,"focus":60,"persp":550,"down":7},"cam":[101.5,116]},
-      {"name":"Сторона MacBook","hint":"Станьте біля протилежного кута, з боку iMac. У кадрі — обидва столи і банер посередині.","view":{"rot":231.1,"tilt":78,"length":320,"focus":40.5,"persp":550,"down":7},"cam":[-1.5,-16]},
-      {"name":"Сторона MacBook","optional":true,"hint":"Додатковий ракурс: станьте біля кута столу з боку MacBook. У кадрі — обидва столи і банер.","view":{"rot":309,"tilt":79,"length":320,"focus":40.5,"persp":600,"down":7},"cam":[-1.5,116]},
-      {"name":"Сторона Apple Watch","optional":true,"hint":"Додатковий ракурс: станьте біля кута столу з боку Apple Watch. У кадрі — обидва столи і банер.","view":{"rot":129,"tilt":78,"length":320,"focus":59.5,"persp":600,"down":7},"cam":[101.5,-16]}
-    ],
-    "sides":[
-      {"name":"Сторона iPhone","hint":"Станьте по центру столу навпроти iPhone. Стіл повністю в кадрі, разом з ніжками.","view":{"rot":0,"tilt":63,"length":495,"focus":75,"persp":400,"down":8},"x":51.1,"y":52,"w":48.4,"h":48,"cam":[75.3,116]},
-      {"name":"Сторона Apple Watch","hint":"Обійдіть стіл і станьте по центру навпроти iPad і Apple Watch.","view":{"rot":180,"tilt":63,"length":495,"focus":75,"persp":400,"down":8},"x":51.1,"y":0,"w":48.4,"h":48,"cam":[75.3,-16]},
-      {"name":"Сторона MacBook","hint":"Станьте по центру другого столу навпроти iMac і MacBook.","view":{"rot":180,"tilt":63,"length":495,"focus":25,"persp":400,"down":8},"x":0.6,"y":0,"w":48.6,"h":48,"cam":[24.9,-16]},
-      {"name":"Сторона MacBook","hint":"Обійдіть стіл і станьте по центру навпроти MacBook Air.","view":{"rot":0,"tilt":63,"length":495,"focus":25,"persp":400,"down":8},"x":0.6,"y":52,"w":48.6,"h":48,"cam":[24.9,116]}
-    ],
-    "sections":[
-      {"name":"iPhone","hint":"Пристрій, графіка, 2 iPhone і всі цінники під ними.","x":54.25,"y":58.8,"w":17.25,"h":33.8,"view":{"rot":0,"tilt":48,"length":1580,"focus":63,"fy":75,"persp":500,"down":-5,"zc":1}},
-      {"name":"iPhone","hint":"4 iPhone і 4 цінники під ними.","x":71.5,"y":58.8,"w":14.25,"h":33.8,"view":{"rot":0,"tilt":48,"length":1595,"focus":78.5,"fy":75,"persp":500,"down":-5,"zc":1}},
-      {"name":"AirPods","hint":"Посібник, AirPods і цінник праворуч.","x":85.75,"y":58.8,"w":12.35,"h":33.8,"view":{"rot":0,"tilt":48,"length":1595,"focus":92,"fy":75,"persp":500,"down":-5,"zc":1}},
-      {"name":"Apple Watch","hint":"3 Apple Watch, цінники й графіка поруч.","x":82.25,"y":6.6,"w":15,"h":33.3,"flip":true,"view":{"rot":180,"tilt":50,"length":1500,"focus":91,"fy":27,"persp":500,"down":-5,"zc":1}},
-      {"name":"iPad","hint":"iPad з клавіатурою, цінник і графіка.","x":68.4,"y":6.6,"w":13.85,"h":33.3,"flip":true,"view":{"rot":180,"tilt":50,"length":1605,"focus":75,"fy":27,"persp":500,"down":-10,"zc":1}},
-      {"name":"iPad","hint":"Apple Pencil, 2 iPad з клавіатурами і цінник між ними.","x":52,"y":6.6,"w":16.4,"h":33.3,"flip":true,"view":{"rot":180,"tilt":50,"length":1500,"focus":60,"fy":27,"persp":500,"down":-5,"zc":1}},
-      {"name":"MacBook","hint":"2 MacBook і цінники біля них.","x":22,"y":6.6,"w":23.75,"h":33.3,"flip":true,"view":{"rot":180,"tilt":50,"length":1020,"focus":34,"fy":29,"persp":320,"down":-5,"zc":1.1}},
-      {"name":"iMac","hint":"iMac, клавіатура, миша, цінник і графіка.","x":1.5,"y":6.6,"w":20.5,"h":36,"flip":true,"view":{"rot":180,"tilt":50,"length":1190,"focus":11,"fy":29,"persp":320,"down":-5,"zc":1}},
-      {"name":"MacBook Air","hint":"Графіка, MacBook Air і цінник праворуч.","x":3.5,"y":58.8,"w":18.75,"h":33.8,"view":{"rot":0,"tilt":50,"length":1190,"focus":11,"fy":71,"persp":320,"down":-5,"zc":1}},
-      {"name":"MacBook","hint":"2 MacBook і 2 цінники праворуч від них.","x":22.25,"y":58.8,"w":22.75,"h":33.8,"view":{"rot":0,"tilt":50,"length":1100,"focus":34,"fy":71,"persp":310,"down":-5,"zc":1}}
-    ],
-    "closeup":[
-      {"name":"Пристрій зблизька","hint":"Будь-який пристрій разом із цінником.","plan":{"image":"closeup-iphone.png","width":1870,"height":1430,"tables":[[0,100]],"topY":[0,100],"cornerR":0,"banner":null,"legs":false,"edges":"front"},"view":{"rot":0,"tilt":40,"length":360,"focus":49,"fy":55.5,"persp":500,"down":3,"zc":1}}
-    ],
-    "accessories":[
-      {"name":"Аксесуари","placeholder":"Apple Accessories","repeat":true}
-    ]},
-  "multi-aar-2":{
-    "title":"Multi AAR · 2 столи",
-    "layout":{"w":3000,"d":4500,"carpet":true,"tables":[{"x":500,"y":2850,"w":2000,"d":1000,"h":900,"image":"multi2-t1.png","sign":{"w":430,"h":600,"front":"multi2-sign-iphone.png","back":"multi2-sign-watch.png"}},{"x":500,"y":650,"w":2000,"d":1000,"h":900,"image":"multi2-t2.png","sign":{"w":430,"h":600,"front":"multi2-sign-ipad.png","back":"multi2-sign-mac.png"}}]},
-    "views":[
-      {"name":"Сторона iPhone","hint":"","view":{"rot":39,"tilt":78,"length":190,"focus":62.5,"fy":69,"persp":450,"down":-6,"zc":0.8},"cam":[103,103]},
-      {"name":"Сторона MacBook","hint":"","view":{"rot":220,"tilt":78.5,"length":170,"focus":54.5,"fy":45.5,"persp":430,"down":-8,"zc":0.7},"cam":[-3,-3]},
-      {"name":"Сторона iPhone","optional":true,"hint":"","view":{"rot":320,"tilt":78,"length":190,"focus":36.5,"fy":69,"persp":450,"down":-5,"zc":0.8},"cam":[-3,103]},
-      {"name":"Сторона MacBook","optional":true,"hint":"","view":{"rot":138,"tilt":77,"length":170,"focus":46.5,"fy":45,"persp":450,"down":-17,"zc":0.8},"cam":[103,-3]}
-    ],
-    "sides":[
-      {"name":"Сторона iPhone","hint":"Станьте по центру першого столу навпроти iPhone.","view":{"rot":0,"tilt":70,"length":320,"focus":50,"fy":77,"persp":370,"down":8,"zc":0.7},"x":16.67,"y":74.44,"w":66.67,"h":11.11,"cam":[50,103]},
-      {"name":"Сторона Apple Watch","hint":"Станьте між столами, навпроти Apple Watch.","view":{"rot":180,"tilt":72,"length":300,"focus":50,"fy":77,"persp":370,"down":1,"hide":[1]},"x":16.67,"y":63.33,"w":66.67,"h":11.11,"cam":[38,50]},
-      {"name":"Сторона iPad","hint":"Станьте між столами, навпроти iPad.","view":{"rot":0,"tilt":70,"length":320,"focus":50,"fy":27.5,"persp":370,"down":8,"zc":0.7,"hide":[0]},"x":16.67,"y":25.56,"w":66.67,"h":11.11,"cam":[62,50]},
-      {"name":"Сторона MacBook","hint":"Обійдіть другий стіл і станьте навпроти MacBook.","view":{"rot":180,"tilt":70,"length":320,"focus":51.5,"fy":24,"persp":370,"down":7},"x":16.67,"y":14.45,"w":66.67,"h":11.11,"cam":[50,-3]}
-    ],
-    "sections":[
-      {"name":"iPhone","hint":"Ліва половина: аксесуар MagSafe, графіка, 2 iPhone і цінники.","x":16.75,"y":77.83,"w":33.25,"h":7.12,"view":{"rot":0,"tilt":41,"length":790,"focus":33,"fy":81,"persp":400,"down":0,"zc":1}},
-      {"name":"iPhone","hint":"Права половина: 2 iPhone, посібник, iPhone і цінники.","x":50.0,"y":77.83,"w":31.61,"h":7.12,"view":{"rot":0,"tilt":41,"length":790,"focus":67,"fy":81,"persp":400,"down":0,"zc":1}},
-      {"name":"Apple Watch","hint":"Графіка, 2 Apple Watch і цінник.","x":53.08,"y":66.73,"w":28.12,"h":3.97,"view":{"rot":180,"tilt":41,"length":790,"focus":67.5,"fy":69,"persp":400,"down":0,"zc":1}},
-      {"name":"Apple Watch","hint":"Цінник, 2 Apple Watch і посібник.","x":18.8,"y":66.73,"w":27.91,"h":3.97,"view":{"rot":180,"tilt":41,"length":790,"focus":32.8,"fy":69,"persp":400,"down":0,"zc":1}},
-      {"name":"iPad","hint":"Посібник, iPad Pro, цінник і iPad з клавіатурою.","x":19.5,"y":29.08,"w":36.19,"h":6.99,"view":{"rot":0,"tilt":45,"length":700,"focus":34.5,"fy":30,"persp":380,"down":0,"zc":1}},
-      {"name":"iPad","hint":"iPad Air, Apple Pencil, цінник і iPad mini.","x":55.7,"y":29.08,"w":24.68,"h":6.99,"view":{"rot":0,"tilt":45,"length":780,"focus":68.5,"fy":30,"persp":380,"down":-5,"zc":1}},
-      {"name":"MacBook","hint":"MacBook Neo, цінник і аксесуар.","x":64.54,"y":15.1,"w":16.45,"h":6.58,"view":{"rot":180,"tilt":41,"length":1230,"focus":73.5,"fy":18.5,"persp":400,"down":0,"zc":1}},
-      {"name":"MacBook","hint":"MacBook і цінник.","x":47.88,"y":15.1,"w":15.83,"h":7.26,"view":{"rot":180,"tilt":41,"length":1230,"focus":55.8,"fy":18.5,"persp":400,"down":0,"zc":1}},
-      {"name":"MacBook","hint":"Цінник, MacBook і посібник.","x":19.5,"y":15.1,"w":26.12,"h":7.26,"view":{"rot":180,"tilt":41,"length":900,"focus":31.5,"fy":19,"persp":500,"down":0,"zc":1}}
-    ],
-    "closeup":[
-      {"name":"Пристрій зблизька","hint":"Будь-який пристрій разом із цінником.","plan":{"layout":null,"image":"closeup-iphone.png","width":1870,"height":1430,"tables":[[0,100]],"topY":[0,100],"cornerR":0,"banner":null,"legs":false,"edges":"front"},"view":{"rot":0,"tilt":40,"length":360,"focus":49,"fy":55.5,"persp":600,"down":3,"zc":1}}
-    ],
-    "accessories":[
-      {"name":"Аксесуари","placeholder":"Apple Accessories","repeat":true}
-    ]},
-  "multi-aar-1":{
-    "title":"Multi AAR · 1 стіл",
-    "layout":{"w":3000,"d":2300,"carpet":true,"tables":[{"x":500,"y":650,"w":2000,"d":1000,"h":900,"image":"multi1-t1.png","sign":{"w":430,"h":600,"front":"multi2-sign-iphone.png","back":"multi2-sign-mac.png"}}]},
-    "views":[
-      {"name":"Сторона iPhone","hint":"","view":{"rot":44,"tilt":75,"length":230,"focus":52.5,"fy":50,"persp":500,"down":-7,"zc":0.6},"cam":[103,103]},
-      {"name":"Сторона MacBook","hint":"","view":{"rot":226,"tilt":75,"length":230,"focus":47,"fy":50,"persp":500,"down":-13,"zc":0.6},"cam":[-3,-3]},
-      {"name":"Сторона iPhone","hint":"","view":{"rot":315,"tilt":75,"length":230,"focus":45.5,"fy":49.5,"persp":500,"down":-10,"zc":0.6},"cam":[-3,103],"optional":true},
-      {"name":"Сторона MacBook","hint":"","view":{"rot":134,"tilt":76,"length":230,"focus":53.5,"fy":50,"persp":500,"down":-7,"zc":0.6},"cam":[103,-3],"optional":true}
-    ],
-    "sides":[
-      {"name":"Сторона iPhone","hint":"Станьте по центру столу навпроти iPhone і Apple Watch.","view":{"rot":0,"tilt":67,"length":320,"focus":49.5,"fy":54,"persp":350,"down":8,"zc":0.7},"x":16.67,"y":50.0,"w":66.67,"h":21.74,"cam":[50,103]},
-      {"name":"Сторона MacBook","hint":"Обійдіть стіл і станьте навпроти MacBook і iPad.","view":{"rot":180,"tilt":67,"length":320,"focus":50.5,"fy":48,"persp":350,"down":5,"zc":0.7},"x":16.67,"y":28.26,"w":66.67,"h":21.74,"cam":[50,-3]}
-    ],
-    "sections":[
-      {"name":"iPhone","hint":"Аксесуар MagSafe, графіка, 2 iPhone і цінники.","x":17.85,"y":57.95,"w":26.05,"h":12.09,"view":{"rot":0,"tilt":42,"length":1110,"focus":27,"fy":63,"persp":400,"down":0,"zc":1}},
-      {"name":"iPhone","hint":"Посібник, iPhone і цінник.","x":43.9,"y":57.95,"w":11.84,"h":12.09,"view":{"rot":0,"tilt":42,"length":1150,"focus":47,"fy":63,"persp":400,"down":0,"zc":1}},
-      {"name":"Apple Watch","hint":"Посібник, 3 Apple Watch і цінники.","x":58.31,"y":57.95,"w":23.88,"h":12.09,"view":{"rot":0,"tilt":42,"length":1030,"focus":71,"fy":63,"persp":400,"down":0,"zc":1}},
-      {"name":"iPad","hint":"2 iPad з клавіатурами, Apple Pencil, цінник і посібник.","x":45.88,"y":29.65,"w":35.92,"h":13.38,"view":{"rot":180,"tilt":42,"length":710,"focus":65,"fy":36,"persp":300,"down":2,"zc":1}},
-      {"name":"MacBook","hint":"Цінник, аксесуар, MacBook Neo і посібник.","x":18.25,"y":29.65,"w":25.46,"h":13.38,"view":{"rot":180,"tilt":42,"length":940,"focus":30,"fy":36,"persp":300,"down":0,"zc":1}}
-    ],
-    "closeup":[
-      {"name":"Пристрій зблизька","hint":"Будь-який пристрій разом із цінником.","plan":{"layout":null,"image":"closeup-iphone.png","width":1870,"height":1430,"tables":[[0,100]],"topY":[0,100],"cornerR":0,"banner":null,"legs":false,"edges":"front"},"view":{"rot":0,"tilt":40,"length":360,"focus":49,"fy":55.5,"persp":600,"down":3,"zc":1}}
-    ],
-    "accessories":[
-      {"name":"Аксесуари","placeholder":"Apple Accessories","repeat":true}
-    ]},
-  "white-plus":{
-    "title":"White Plus",
-    "image":"whiteplus-pano.png",
-    "width":1971,
-    "height":489,
-    "tables":[[0,49.0],[51.1,99.95]],
-    "topY":[0,100],
-    "cornerR":0,
-    "legs":false,
-    "base":"panels",
-    "topE":0.02,
-    "banner":50.05,
-    "bannerH":0.44,
-    "bannerBg":"#3d4046","bannerSquare":true,
-    "bannerImages":["whiteplus-banner-mac.png","whiteplus-banner-iphone.png"],
-    "views":[
-      {"name":"Сторона iPhone","hint":"","view":{"rot":50,"tilt":79.5,"length":310,"focus":59.5,"persp":500,"down":6,"fy":48,"zc":0.8},"cam":[101.5,116]},
-      {"name":"Сторона MacBook","hint":"","view":{"rot":231.1,"tilt":79.5,"length":310,"focus":40.5,"persp":500,"down":7,"fy":48,"zc":0.8},"cam":[-1.5,-16]},
-      {"name":"Сторона MacBook","optional":true,"hint":"","view":{"rot":309,"tilt":79.5,"length":310,"focus":39,"persp":500,"down":6,"fy":47,"zc":0.8},"cam":[-1.5,116]},
-      {"name":"Сторона Apple Watch","optional":true,"hint":"","view":{"rot":129,"tilt":79.5,"length":320,"focus":63.5,"persp":500,"down":8,"fy":48,"zc":0.8},"cam":[101.5,-16]}
-    ],
-    "sides":[
-      {"name":"Сторона iPhone","hint":"Станьте по центру столу навпроти iPhone.","view":{"rot":0,"tilt":59,"length":490,"focus":75.5,"persp":350,"down":8,"fy":53,"zc":0.7},"x":51.1,"y":52,"w":48.85,"h":48,"cam":[75.5,116]},
-      {"name":"Сторона Apple Watch","hint":"Обійдіть стіл і станьте навпроти iPad і Apple Watch.","view":{"rot":180,"tilt":59,"length":480,"focus":75.5,"persp":350,"down":-1,"fy":53},"x":51.1,"y":0,"w":48.85,"h":48,"cam":[75.5,-16]},
-      {"name":"Сторона MacBook","hint":"Станьте по центру другого столу навпроти iMac і MacBook.","view":{"rot":180,"tilt":59,"length":480,"focus":24.5,"persp":350,"down":0,"fy":53},"x":0.0,"y":0,"w":49.0,"h":48,"cam":[24.5,-16]},
-      {"name":"Сторона MacBook","hint":"Обійдіть стіл і станьте навпроти MacBook і Studio Display.","view":{"rot":0,"tilt":59,"length":480,"focus":24.5,"persp":350,"down":2,"fy":53},"x":0.0,"y":52,"w":49.0,"h":48,"cam":[24.5,116]}
-    ],
-    "sections":[
-      {"name":"iPhone","hint":"Пристрій, графіка, 2 iPhone і цінники.","x":53.83,"y":64.42,"w":18.52,"h":35.38,"view":{"rot":0,"tilt":49,"length":1020,"focus":65.5,"fy":76,"persp":400,"down":-3,"zc":1}},
-      {"name":"iPhone","hint":"Посібник, 3 iPhone, графіка і цінники.","x":72.35,"y":64.42,"w":27.14,"h":35.38,"view":{"rot":0,"tilt":49,"length":1260,"focus":90,"fy":76,"persp":400,"down":-3,"zc":1}},
-      {"name":"Apple Watch","hint":"2 Apple Watch, графіка і цінники.","x":79.71,"y":2.04,"w":16.49,"h":30.67,"view":{"rot":180,"tilt":49,"length":1270,"focus":90,"fy":17.4,"persp":400,"down":6,"zc":1}},
-      {"name":"iPad","hint":"iPad з клавіатурою і посібник.","x":66.26,"y":2.04,"w":13.19,"h":38.85,"view":{"rot":180,"tilt":49,"length":1180,"focus":68,"fy":21.5,"persp":450,"down":-1,"zc":1}},
-      {"name":"iPad","hint":"iPad, Apple Pencil, iPad з клавіатурою і цінники.","x":51.29,"y":2.04,"w":14.97,"h":38.85,"view":{"rot":180,"tilt":49,"length":1640,"focus":58,"fy":21.5,"persp":450,"down":-1,"zc":1}},
-      {"name":"Studio Display","hint":"Studio Display, клавіатура, миша і цінник.","x":34.8,"y":61.35,"w":12.94,"h":32.72,"view":{"rot":0,"tilt":49,"length":1420,"focus":41,"fy":78,"persp":450,"down":-1,"zc":1}},
-      {"name":"MacBook","hint":"MacBook і цінник.","x":22.12,"y":64.42,"w":10.4,"h":31.7,"view":{"rot":0,"tilt":49,"length":1540,"focus":27.3,"fy":80.3,"persp":450,"down":0,"zc":1}},
-      {"name":"MacBook","hint":"MacBook Neo, MacBook і цінники.","x":1.57,"y":64.42,"w":20.04,"h":31.7,"view":{"rot":0,"tilt":49,"length":1210,"focus":10.5,"fy":76.5,"persp":450,"down":0,"zc":1}},
-      {"name":"MacBook","hint":"2 MacBook, цінники й аксесуар.","x":1.32,"y":2.04,"w":22.32,"h":31.7,"view":{"rot":180,"tilt":49,"length":1130,"focus":11.5,"fy":20,"persp":450,"down":0,"zc":1}},
-      {"name":"iMac","hint":"Графіка, iMac, клавіатура, миша і цінник.","x":24.91,"y":2.04,"w":22.83,"h":38.85,"view":{"rot":180,"tilt":50,"length":1100,"focus":37,"fy":22,"persp":450,"down":0,"zc":1}}
-    ],
-    "closeup":[
-      {"name":"Пристрій зблизька","hint":"Будь-який пристрій разом із цінником.","plan":{"layout":null,"base":null,"bannerBg":null,"topE":null,"image":"closeup-iphone.png","width":1870,"height":1430,"tables":[[0,100]],"topY":[0,100],"cornerR":0,"banner":null,"legs":false,"edges":"front"},"view":{"rot":0,"tilt":40,"length":360,"focus":49,"fy":55.5,"persp":600,"down":3,"zc":1}}
-    ],
-    "accessories":[
-      {"name":"Аксесуари","placeholder":"Apple Accessories","repeat":true}
-    ]}
-};
-// Яка схема для якого типу бренд-зони. Тип зони і кількість столів беруться з таблиці
-// («Довідник магазинів», колонки «Бренд-зона» і «Столи»). Ключ: "Бренд-зона" або "Бренд-зона|Столи".
-// Зони без запису працюють як раніше, без схем.
-const ZONE_PLANOGRAMS={
-  "Apple Shop Core Inline": "inline-b2b-5m",
-  "Multi AAR|2": "multi-aar-2",
-  "Multi AAR|1": "multi-aar-1",
-  "White Plus": "white-plus",
-};
-const PLAN_KEYS=['views','sides','sections','closeup','accessories']; // етапи 1–5
-const PLAN_TEXT={
-  views:{description:'Сфотографуйте бренд-зону з кутів, як зображено на прикладах. За потреби додайте ще фото.'},
-  sides:{description:'Сфотографуйте кожну сторону столу, як зображено на прикладах.'},
-  closeup:{description:'Сфотографуйте будь-який пристрій зблизька, як зображено на прикладі.'},
-  sections:{description:'Зробіть фото крупного плану, як зображено на прикладах.',hint:['Для зручності ми розділили бренд-зону на блоки, щоб нічого не пропустити.','Не обрізайте техніку, графіку та цінники.']}
-};
-function planogramKey(){const z=String(state.zone||'').trim(),t=String(state.tables||'').trim();return z?(ZONE_PLANOGRAMS[z+'|'+t]||ZONE_PLANOGRAMS[z]||''):''}
-function planogramFor(store){const p=PLANOGRAMS[planogramKey(store)];return p&&(p.image||p.layout)?p:null}
-function planStage(i){const p=planogramFor(state.store),k=PLAN_KEYS[i];const items=p&&k&&Array.isArray(p[k])&&p[k].length?p[k]:null;return items?{plan:p,items,key:k,required:items.filter(it=>!it.optional).length}:null}
-// Під обрану зону підганяємо кількість фото на етапах 1–3 (лише коли зона змінилася).
-function applyPlanogram(){
-  const plan=planogramFor(state.store),key=plan?planogramKey(state.store):'';
-  if(state.planKey===key)return;
-  state.planKey=key;
-  PLAN_KEYS.forEach((k,i)=>{state.photos[i].forEach(release);const items=plan&&Array.isArray(plan[k])?plan[k]:[];state.photos[i]=Array(items.filter(it=>!it.optional).length||STEPS[i].min).fill(null)});
-}
-const pct=v=>Math.max(-30,Math.min(130,Number(v)||0));
-function planCrop(plan,it){
-  const w=Math.max(.1,pct(it.w)),h=Math.max(.1,pct(it.h));
-  const ratio=plan.width&&plan.height?(w*plan.width)/(h*plan.height):w/h;
-  return `<div class="plan-crop-wrap"><div class="plan-crop${it.flip?' flip':''}" style="aspect-ratio:${ratio.toFixed(4)}"><img src="${esc(plan.image)}" alt="" style="width:${(10000/w).toFixed(3)}%;left:${(-pct(it.x)*100/w).toFixed(3)}%;top:${(-pct(it.y)*100/h).toFixed(3)}%"></div><span class="z-label">Приклад</span></div>`;
-}
-// Об'ємна схема зони: два столи з ніжками і банер посередині, верх столів — панорама.
-function zoneScene(plan,v,label,pins){
-  if(plan.layout)return zoneSceneLayout(plan,v,label);
-  const L=v.length||250,D=L*plan.height/plan.width,T=L*.18,HB=L*(plan.bannerH||.4),E=Math.max(3,L*(plan.topE||.012)),img=esc(plan.image);
-  const tables=plan.tables||[[0.6,49.2],[51.1,99.5]],d=(cls,css,inner='')=>`<div class="${cls}" style="${css}">${inner}</div>`;
-  let h=d('z-shadow',`left:-2%;top:-6%;width:104%;height:112%`);
-  // Поверхня столу — лише область усередині намальованого контуру; зовнішні кути заокруглені.
-  const [ty0,ty1]=plan.topY||[0,100],fy=(ty1-ty0)/100,R=D*(plan.cornerR||0);
-  tables.forEach(([a,b])=>{
-    const x0=L*a/100,x1=L*b/100,w=x1-x0,f=(b-a)/100,outerLeft=a<50;
-    if(plan.legs!==false)[x0+L*.012,x1-L*.012].forEach(x=>[D*.1,D*.9].forEach(y=>{
-      h+=d('z-leg',`left:${x-2}px;top:${y}px;width:5px;height:${T}px;transform-origin:50% 0;transform:rotateX(90deg)`);
-      h+=d('z-leg',`left:${x}px;top:${y-2}px;width:5px;height:${T}px;transform-origin:0 0;transform:rotateZ(90deg) rotateX(90deg)`);
-    }));
-    // Суцільна тумба на зовнішньому краю столу (замість ніжок), base: "panels".
-    if(plan.base==='panels'){const pt=L*.02,ins=L*.004,xo=outerLeft?x0+ins:x1-ins-pt,y0p=D*.03,dp=D*.94,ph=T-E;
-      [xo,xo+pt].forEach(x=>h+=d('z-panel',`left:${x}px;top:${y0p}px;width:${dp}px;height:${ph}px;transform-origin:0 0;transform:rotateZ(90deg) rotateX(90deg)`));
-      [y0p,y0p+dp].forEach(y=>h+=d('z-panel',`left:${xo}px;top:${y}px;width:${pt}px;height:${ph}px;transform-origin:0 0;transform:rotateX(90deg)`));}
-    (plan.edges==='front'?[D]:[0,D]).forEach(y=>h+=d('z-edge',`left:${outerLeft?x0+R:x0}px;top:${y}px;width:${w-R}px;height:${E}px;transform-origin:0 0;transform:translateZ(${T-E}px) rotateX(90deg)`));
-    if(plan.edges!=='front')[x0,x1].forEach(x=>{const outer=(x===x0)===outerLeft;h+=d('z-edge',`left:${x}px;top:${outer?R:0}px;width:${outer?D-2*R:D}px;height:${E}px;transform-origin:0 0;transform:translateZ(${T-E}px) rotateZ(90deg) rotateX(90deg)`)});
-    // Бічна грань по заокругленню зовнішніх кутів (дуга з коротких сегментів).
-    if(R>0)(outerLeft?[[x0+R,R,180],[x0+R,D-R,90]]:[[x1-R,R,270],[x1-R,D-R,0]]).forEach(([cx,cy,a0])=>{const N=8;for(let k=0;k<N;k++){const t0=(a0+90*k/N)*Math.PI/180,t1=(a0+90*(k+1)/N)*Math.PI/180,px=cx+R*Math.cos(t0),py=cy+R*Math.sin(t0),qx=cx+R*Math.cos(t1),qy=cy+R*Math.sin(t1),len=Math.hypot(qx-px,qy-py)+.6,phi=Math.atan2(qy-py,qx-px)*180/Math.PI;
-      h+=d('z-edge arc',`left:${px}px;top:${py}px;width:${len}px;height:${E}px;transform-origin:0 0;transform:translateZ(${T-E}px) rotateZ(${phi}deg) rotateX(90deg)`)}});
-    h+=d('z-top',`left:${x0}px;top:0;width:${w}px;height:${D}px;background-image:url('${img}');background-size:${(100/f).toFixed(3)}% ${(100/fy).toFixed(3)}%;background-position:${(a/(100-(b-a))*100).toFixed(3)}% ${fy<1?(ty0/(100-(ty1-ty0))*100).toFixed(3):0}%;border-radius:${outerLeft?`${R}px 0 0 ${R}px`:`0 ${R}px ${R}px 0`};transform:translateZ(${T}px)`);
-  });
-  // Банер посередині: дві сторони, щоб напис читався з будь-якого боку.
-  // Банер посередині: дві сторони з графікою з планограми (bannerImages: [бік правого столу, бік лівого столу]).
-  if(plan.banner!=null)['',` translateX(${D}px) rotateY(180deg)`].forEach((back,k)=>{const art=(plan.bannerImages||[])[k];h+=d('z-banner',`${plan.bannerBg?`background-color:${plan.bannerBg};`:''}${plan.bannerSquare?'border-radius:0;':''}left:${L*plan.banner/100}px;top:0;width:${D}px;height:${HB}px;transform-origin:0 0;transform:translateZ(${HB}px) rotateZ(90deg) rotateX(-90deg)${back}${art?`;background-image:url('${esc(art)}')`:''}`)});
-  // Невидимі точки біля кожної сторони: над ними layoutPins() ставить підписи, що завжди читаються рівно.
-  if(pins&&plan.sideLabels)plan.sideLabels.forEach(sl=>{const t=tables[sl.table];if(!t)return;h+=`<div class="z-pin" data-text="${esc(sl.text)}" style="left:${L*(t[0]+t[1])/200}px;top:${sl.edge==='top'?-D*.22:D*1.22}px;transform:translateZ(${T*.5}px)"></div>`});
-  const tx=-((v.focus??50)-50)/100*L,ty=-((v.fy??50)-50)/100*D;
-  return `<div class="z-scene"${v.persp?` style="--zp:${v.persp}px"`:''}><div class="z-fit"><div class="z-world" style="width:${L}px;height:${D}px;margin:${-D/2+(v.down||0)}px 0 0 ${-L/2}px;transform:rotateX(${v.tilt||63}deg) rotateZ(${v.rot||0}deg) translateX(${tx}px) translateY(${ty}px) translateZ(${-T*(v.zc??.7)}px)">${h}</div></div>${label?`<span class="z-label">${esc(label)}</span>`:''}</div>`;
-}
-// [НОВЕ] 3D для зон із кількох окремих столів на килимі (розміри в мм).
-function zoneSceneLayout(plan,v,label){
-  const lay=plan.layout,L=v.length||250,k=L/lay.w,D=lay.d*k,d=(cls,css)=>`<div class="${cls}" style="${css}"></div>`;
-  let h=lay.carpet===false?'':d('z-carpet',`left:0;top:0;width:${L}px;height:${D}px`),T=0;
-  (lay.tables||[]).forEach((t,ti)=>{
-    if([].concat(v.hide??[]).includes(ti))return; // цей стіл не показуємо в цьому ракурсі
-    const x0=t.x*k,y0=t.y*k,w=t.w*k,dd=t.d*k,H=(t.h||900)*k,top=(t.top||60)*k,apr=(t.apron||90)*k,leg=(t.leg||70)*k,ins=(t.inset||40)*k,lh=H-top;T=Math.max(T,H);
-    // Ніжки: квадратні, по 4 грані
-    [[x0+ins,y0+ins],[x0+w-ins-leg,y0+ins],[x0+ins,y0+dd-ins-leg],[x0+w-ins-leg,y0+dd-ins-leg]].forEach(([lx,ly])=>{
-      [ly,ly+leg].forEach(y=>h+=d('z-leg2',`left:${lx}px;top:${y}px;width:${leg}px;height:${lh}px;transform-origin:0 0;transform:rotateX(90deg)`));
-      [lx,lx+leg].forEach(x=>h+=d('z-leg2',`left:${x}px;top:${ly}px;width:${leg}px;height:${lh}px;transform-origin:0 0;transform:rotateZ(90deg) rotateX(90deg)`));
-    });
-    // Царга (темна рама під стільницею)
-    [y0+ins,y0+dd-ins].forEach(y=>h+=d('z-apron',`left:${x0+ins}px;top:${y}px;width:${w-2*ins}px;height:${apr}px;transform-origin:0 0;transform:translateZ(${lh-apr}px) rotateX(90deg)`));
-    [x0+ins,x0+w-ins].forEach(x=>h+=d('z-apron',`left:${x}px;top:${y0+ins}px;width:${dd-2*ins}px;height:${apr}px;transform-origin:0 0;transform:translateZ(${lh-apr}px) rotateZ(90deg) rotateX(90deg)`));
-    // Біла стільниця з товщиною
-    [y0,y0+dd].forEach(y=>h+=d('z-edge',`left:${x0}px;top:${y}px;width:${w}px;height:${top}px;transform-origin:0 0;transform:translateZ(${lh}px) rotateX(90deg)`));
-    [x0,x0+w].forEach(x=>h+=d('z-edge',`left:${x}px;top:${y0}px;width:${dd}px;height:${top}px;transform-origin:0 0;transform:translateZ(${lh}px) rotateZ(90deg) rotateX(90deg)`));
-    h+=d('z-top',`left:${x0}px;top:${y0}px;width:${w}px;height:${dd}px;background-image:url('${esc(t.image)}');background-size:100% 100%;transform:translateZ(${H}px)`);
-    // Двостороння табличка посередині столу
-    if(t.sign){const sw=t.sign.w*k,sh=t.sign.h*k,cx=x0+w*(t.sign.cx??.5),cy=y0+dd*(t.sign.cy??.5);
-      [[t.sign.front,''],[t.sign.back,` translateX(${sw}px) rotateY(180deg)`]].forEach(([img,back])=>h+=d('z-banner',`left:${cx-sw/2}px;top:${cy}px;width:${sw}px;height:${sh}px;transform-origin:0 0;transform:translateZ(${H+sh}px) rotateX(-90deg)${back};background-image:url('${esc(img||'')}');background-size:100% 100%;border-radius:0`));}
-  });
-  const tx=-((v.focus??50)-50)/100*L,ty=-((v.fy??50)-50)/100*D;
-  return `<div class="z-scene"${v.persp?` style="--zp:${v.persp}px"`:''}><div class="z-fit"><div class="z-world" style="width:${L}px;height:${D}px;margin:${-D/2+(v.down||0)}px 0 0 ${-L/2}px;transform:rotateX(${v.tilt||63}deg) rotateZ(${v.rot||0}deg) translateX(${tx}px) translateY(${ty}px) translateZ(${-T*(v.zc??.7)}px)">${h}</div></div>${label?`<span class="z-label">${esc(label)}</span>`:''}</div>`;
-}
-// [НОВЕ] Мінікарта для зон із layout: килим і столи згори.
-function layoutMap(plan){const lay=plan.layout;return `<div class="plan-map-layout" style="aspect-ratio:${lay.w}/${lay.d}">${(lay.tables||[]).map(t=>`<div class="plm-table" style="left:${t.x/lay.w*100}%;top:${t.y/lay.d*100}%;width:${t.w/lay.w*100}%;height:${t.d/lay.d*100}%;background-image:url('${esc(t.image)}')"></div>`).join('')}</div>`}
-function planSlots(ps,files,s){
-  const {plan,items,required}=ps,showTip=false,name=(it,j)=>it.name||'Фото '+(j+1);
-  const map=`<div class="plan-map" id="planMap"><div class="plan-map-inner"${plan.layout?` style="width:min(100%,${Math.round(170*plan.layout.w/plan.layout.d)}px);margin:0 auto"`:''}>${plan.layout?layoutMap(plan):`<img src="${esc(plan.image)}" alt="Схема бренд-зони">`}${items.map((it,j)=>(it.w?`<button type="button" class="plan-box${files[j]?' done':''}" data-go="${j}" aria-label="${esc(name(it,j))}" style="left:${pct(it.x)}%;top:${pct(it.y)}%;width:${pct(it.w)}%;height:${pct(it.h)}%"></button>`:'')+(it.cam?`<button type="button" class="plan-cam${it.optional?' opt':''}${files[j]?' done':''}" data-go="${j}" aria-label="Звідки фотографувати: ${esc(name(it,j))}" style="left:${pct(it.cam[0])}%;top:${pct(it.cam[1])}%">${items.length>1?j+1:'📷'}</button>`:'')).join('')}</div></div>`;
-  const cards=files.map((f,j)=>{const it=items[j]||(items[items.length-1].repeat?items[items.length-1]:null);
-    const head=it?`<span class="plan-num${it.optional?' opt':''}">${j+1}</span><strong>${esc(name(it,j))}${it.optional?' <small class="muted">(за бажанням)</small>':''}</strong>${it.hint&&showTip?`<button type="button" class="plan-info" data-info="${j}" aria-label="Підказка">i</button>`:''}`:`<strong>Додаткове фото ${j-items.length+1}</strong>`;
-    const picture=f?`<img class="plan-photo" src="${preview(f)}" alt="Фото: ${esc(it?name(it,j):'додаткове')}">`:!it?'<p class="muted plan-extra">Фото не додано</p>':it.placeholder?`<div class="plan-ph"><span>${esc(it.placeholder)}</span></div>`:it.view?zoneScene(it.plan?{...plan,...it.plan}:plan,it.view,'Приклад'):planCrop(plan,it);
-    return `<div class="plan-card${f?' done':''}" id="planSec${j}"><div class="plan-head">${head}${f?'<span class="plan-check" title="Є фото">✓</span>':''}</div>${it&&it.hint&&showTip?`<p class="plan-tip hidden" id="planTip${j}">${esc(it.hint)}</p>`:''}${picture}<div class="actions"><button data-camera="${j}">📷 Камера</button><button data-gallery="${j}">🖼️ Галерея</button>${f?`<button data-clear="${j}">Видалити</button>`:''}</div></div>`}).join('');
-  const max=Math.max(s.max,required);
-  const extra=s.add&&max>required?`<div class="actions"><button id="removeExtra" ${files.length<=required?'disabled':''}>− Прибрати додаткове</button><button id="addExtra" ${files.length>=max?'disabled':''}>＋ Додати фото</button></div>`:'';
-  return (items.some(it=>it.w||it.cam)?map:'')+`<div class="plan-list">${cards}</div>`+extra;
-}
-// Підписи сторін над 3D-схемами (2D-написи над точками з 3D-сцени).
-function layoutPins(scope){(scope||document).querySelectorAll('.z-scene').forEach(sc=>{sc.querySelectorAll('.z-tag').forEach(t=>t.remove());const r=sc.getBoundingClientRect(),f=r.width/(sc.offsetWidth||1);if(!r.width)return;sc.querySelectorAll('.z-pin').forEach(p=>{const q=p.getBoundingClientRect(),x=(q.left-r.left)/f,y=(q.top-r.top)/f;if(x<8||y<8||x>sc.offsetWidth-8||y>sc.offsetHeight-8)return;const t=document.createElement('span');t.className='z-tag';t.textContent=p.dataset.text;t.style.left=x+'px';t.style.top=y+'px';sc.appendChild(t)})})}
-// Схема завжди виглядає однаково: модель 300×190 масштабується під ширину картки.
-function fitScenes(scope){(scope||document).querySelectorAll('.z-scene').forEach(sc=>{if(sc.clientWidth)sc.style.setProperty('--k',(sc.clientWidth/300).toFixed(4))})}
-window.addEventListener('resize',()=>fitScenes(root));
-// Підсвічуємо на мапі пункт, який зараз видно під мапою.
-function updateActiveSection(){
-  const map=document.getElementById('planMap');if(!map)return;
-  const line=Math.max(map.getBoundingClientRect().bottom,0)+60; // [ЗМІНЕНО] схема більше не закріпленаlet active=0;
-  root.querySelectorAll('.plan-card').forEach((c,j)=>{if(c.getBoundingClientRect().top<=line)active=j});
-  root.querySelectorAll('[data-go]').forEach(b=>b.classList.toggle('active',+b.dataset.go===active));
-}
-window.addEventListener('scroll',updateActiveSection,{passive:true});
-// ===== кінець блоку планограм =====
+</style></head><body><div class="app"><header class="top"><div><div class="muted">APPLE</div><h1>Звіт оформлення промо</h1></div><button type="button" class="home-btn" id="homeBtn">🏠 Головна</button></header><main id="root"></main></div><script>
+const STORES=[{"id": "1622308", "name": "CITRUS LAVYNA"}, {"id": "722052", "name": "COMFY GLOBAL UA"}, {"id": "562587", "name": "COMFY FORUM"}, {"id": "3527801", "name": "CITRUS RESPUBLIKA"}, {"id": "548053", "name": "COMFY KOSMOPOLIT"}, {"id": "722050", "name": "COMFY CITY CENTER"}, {"id": "4145313", "name": "FOXTROT AEROMALL"}, {"id": "4439672", "name": "FOXTROT TERMINAL"}, {"id": "4145314", "name": "FOXTROT BUCHA"}, {"id": "4520516", "name": "FOXTROT CHABANI ТРЦ GALLERY"}, {"id": "1657014", "name": "FOXTROT HOLLYWOOD"}, {"id": "4145308", "name": "FOXTROT TYTOVA"}, {"id": "2069977", "name": "FOXTROT DNIPRO KARAVAN"}, {"id": "2070027", "name": "KTC ARSEN"}, {"id": "722061", "name": "FOXTROT MAZEPY"}, {"id": "3527809", "name": "FOXTROT NIKOLSKYI"}, {"id": "2069984", "name": "FOXTROT PROMENADA PARK"}, {"id": "1657024", "name": "FOXTROT PROSPEKT"}, {"id": "2069985", "name": "FOXTROT HORODOK"}, {"id": "1657030", "name": "FOXTROT VIKTORIIA GARDENS"}, {"id": "1856990", "name": "CITRUS LYUBAVA"}, {"id": "2069996", "name": "FOXTROT LVIV FORUM"}, {"id": "2339809", "name": "CITRUS YAVORNYTSKOHO"}, {"id": "1303043", "name": "CITRUS KARAVAN"}, {"id": "3506876", "name": "ALLO RESPUBLIKA"}, {"id": "562585", "name": "COMFY EKVATOR"}, {"id": "1656948", "name": "COMFY VEGA"}, {"id": "422865", "name": "COMFY MOST CITY"}, {"id": "562588", "name": "COMFY SHEVCHENKA"}, {"id": "839621", "name": "ALLO OCEAN PLAZA"}, {"id": "1303057", "name": "CITRUS POTEMKINSKA"}, {"id": "562604", "name": "FOXTROT PIRAMIDA"}, {"id": "633392", "name": "FOXTROT KOSMOPOLIT"}, {"id": "3506874", "name": "CITRUS DEPOT"}, {"id": "1975846", "name": "CITRUS VICTORY PLAZA"}, {"id": "765113", "name": "ALLO RAYON"}, {"id": "2339807", "name": "CITRUS RIVERMALL"}, {"id": "3527807", "name": "FOXTROT RESPUBLIKA"}, {"id": "2922132", "name": "COMFY NEW WAY"}, {"id": "546452", "name": "FOXTROT DREAMTOWN 2"}, {"id": "422873", "name": "COMFY RIVYERA"}, {"id": "3369711", "name": "FOXTROT RETROVILLE"}, {"id": "765075", "name": "ALLO PIRAMIDA"}, {"id": "4145309", "name": "FOXTROT OCEAN PLAZA"}, {"id": "1657028", "name": "FOXTROT PORT CITY"}, {"id": "809740", "name": "ALLO OASIS"}, {"id": "1303308", "name": "ALLO POKROVSKA"}, {"id": "1303053", "name": "CITRUS KHRESHCHATYK"}, {"id": "546443", "name": "FOXTROT KNYAHYNI"}, {"id": "765112", "name": "ALLO MEGAMALL"}, {"id": "546444", "name": "FOXTROT NOVOSHCHIPNYI"}, {"id": "722070", "name": "FOXTROT CITY CENTER"}, {"id": "1657057", "name": "CITRUS SKY MALL"}, {"id": "2922133", "name": "COMFY HOLLYWOOD"}, {"id": "2922138", "name": "COMFY MEGAMALL"}, {"id": "3381672", "name": "COMFY LUTSK"}, {"id": "4014058", "name": "COMFY VICTORIA GARDENS"}, {"id": "3572285", "name": "COMFY SPARTAK"}, {"id": "548065", "name": "COMFY MAZEPY"}, {"id": "3186508", "name": "COMFY DREAM TOWN"}, {"id": "4014064", "name": "COMFY PROSPEKT"}, {"id": "1784315", "name": "CITRUS HORODOK"}, {"id": "1517821", "name": "CITRUS HLOBUS"}, {"id": "2922141", "name": "COMFY APOLLO"}, {"id": "731228", "name": "COMFY SOVETSKAYA"}, {"id": "3506873", "name": "CITRUS HIT MALL"}, {"id": "4066094", "name": "CITRUS RETROVILLE"}, {"id": "2711030", "name": "ALLO MOST CITY"}, {"id": "1657058", "name": "CITRUS PIRAMIDA"}, {"id": "764978", "name": "ALLO CITY MALL"}, {"id": "1303060", "name": "CITRUS CITY CENTER"}, {"id": "562599", "name": "FOXTROT PANTELEIMONIVSKA"}, {"id": "3506855", "name": "COMFY AEROMALL"}, {"id": "764946", "name": "ALLO GLOBAL"}, {"id": "2070022", "name": "CITRUS GAGARIN PLAZA"}, {"id": "3920118", "name": "COMFY TERMINAL"}, {"id": "3381659", "name": "ALLO RETROVILLE"}, {"id": "1635160", "name": "ALLO LAVYNA"}, {"id": "2922126", "name": "COMFY SICHESLAVSKA NABEREZHNA"}, {"id": "1303067", "name": "CITRUS PANTELEIMONIVSKA 21"}, {"id": "4100044", "name": "COMFY GAGARIN MALL"}, {"id": "4100091", "name": "COMFY POLTAVA ZINKIVSKA"}, {"id": "3495450", "name": "COMFY OCEAN PLAZA"}, {"id": "4099471", "name": "COMFY BUCHA2"}, {"id": "4100095", "name": "COMFY OAZYS"}, {"id": "4145010", "name": "COMFY RETROVILLE"}, {"id": "2712927", "name": "CITRUS KOVPAKA"}, {"id": "4014060", "name": "COMFY VOVCHYNETSKA"}, {"id": "2712926", "name": "CITRUS ZENKOVSKA"}, {"id": "1657022", "name": "FOXTROT CENTER KYIV"}, {"id": "2444265", "name": "CITRUS MEGAMALL"}, {"id": "1622291", "name": "ALLO HORODOK"}, {"id": "1517845", "name": "ALLO HOLLYWOOD"}, {"id": "4145011", "name": "COMFY PANTELEYMONIVSKA"}, {"id": "4100082", "name": "COMFY UMAN"}, {"id": "4100084", "name": "COMFY VASYLKIV"}, {"id": "1303069", "name": "CITRUS ATLANTY"}, {"id": "1517847", "name": "ALLO HERMES"}, {"id": "4284041", "name": "COMFY SKY PARK"}, {"id": "4100049", "name": "COMFY KOTVSKIY"}, {"id": "4100039", "name": "COMFY KOROSTEN"}, {"id": "4100085", "name": "COMFY VINNYTSIA KOTSYUBYNSKOHO 78"}, {"id": "4232953", "name": "COMFY TERNOPIL"}, {"id": "3527811", "name": "FOXTROT RAYON"}, {"id": "562608", "name": "FOXTROT KVADRAT"}, {"id": "1657027", "name": "FOXTROT PERSPEKTYVNA"}, {"id": "839649", "name": "FOXTROT KALYNY"}, {"id": "573749", "name": "COMFY TC FOZZI"}, {"id": "4145307", "name": "FOXTROT NOVOMOSKOVSK"}, {"id": "546447", "name": "FOXTROT VERNADSKOHO"}, {"id": "2712857", "name": "FOXTROT HMELNYTSYI"}, {"id": "4232961", "name": "FOXTROT VICTORY PLAZA"}, {"id": "3511312", "name": "EPICENTER KYIV KOTSYUBYNSKE"}, {"id": "3920116", "name": "COMFY MEGAMARKET"}, {"id": "4284013", "name": "KIBERBETYKY LAVYNA"}, {"id": "546453", "name": "FOXTROT LEOPOLIS"}, {"id": "722064", "name": "FOXTROT MYKOLAIV 1"}, {"id": "624133", "name": "FOXTROT MYKOLAIV"}, {"id": "4235575", "name": "KIBERNETYKY PERVOMAISK HRUSHEVSKOHO"}, {"id": "2070029", "name": "KTC CHORNOVOLA"}, {"id": "1657033", "name": "FOXTROT MANUFACTURA"}, {"id": "562603", "name": "FOXTROT TEKSTILNAYA"}, {"id": "1657012", "name": "FOXTROT FONTANNA"}, {"id": "562600", "name": "FOXTROT UZHHOROD 1"}, {"id": "4145301", "name": "FOXTROT MEGAMALL"}, {"id": "562614", "name": "FOXTROT SOBORNYI 53"}, {"id": "722068", "name": "FOXTROT GLOBAL"}, {"id": "562590", "name": "COMFY OLIMPIA"}, {"id": "2922127", "name": "COMFY LAVYNA"}, {"id": "562582", "name": "COMFY VICTORY PLAZA"}, {"id": "548057", "name": "COMFY DAFI"}, {"id": "546441", "name": "FOXTROT LAVYNA"}, {"id": "562579", "name": "COMFY FONTAN SKY"}, {"id": "548055", "name": "COMFY ARKADIA"}, {"id": "548069", "name": "COMFY HORODOK"}, {"id": "722051", "name": "COMFY RAYON"}, {"id": "548064", "name": "COMFY KOVALENKA"}, {"id": "1517820", "name": "CITRUS DREAM TOWN"}, {"id": "722062", "name": "FOXTROT HERMES"}, {"id": "3920117", "name": "COMFY KREMENCHUK"}, {"id": "3527771", "name": "COMFY RESPUBLIKA"}, {"id": "2922130", "name": "COMFY LIUBAVA"}];
+// А5 необов'язкова; цінники прив'язані до конкретних промопозицій.
+const MAX_A5_PHOTOS=20;
+const MAX_PHOTOS_PER_OFFER=5;
+const MAX_PRICE_PHOTOS=100;
+const A5_STEP={title:'Графіка промо А5',description:'За наявності сфотографуйте всю графіку формату А5, що відповідає актуальним промоакціям.'};
 const API_URL='https://apple-photo-reports.nass-mess53.workers.dev';
+// Read-only: the same employee directory as Apple Promo Control Test.
+// All reports, photos and analysis continue through the production API_URL.
+const EMPLOYEE_DIRECTORY_URL='https://apple-promo-control-test.nass-mess53.workers.dev/stores';
+const employeeDirectory={names:[],status:'idle',error:''};
 const root=document.getElementById('root');
-const state={screen:'store',store:null,checked:false,step:0,counts:[4,2,4,1,1],photos:[[],[],[],[],[],[]],previews:new Map(),planKey:'',employee:'',zone:'',tables:''};
-// [НОВЕ] Довідник магазинів із Google Таблиці: відповідальний, бренд-зона, столи.
-const directory={status:'idle',stores:new Map(),employees:[],error:''};
-const tablesLabel=t=>t?(t==='1'?'1 table':t+' tables'):'';
-// Кількість столів показуємо лише для Multi AAR (для White Plus і Apple Shop вона не потрібна).
-const zoneLabel=(z,t)=>z?(z+(t&&/multi/i.test(z)?' · '+tablesLabel(t):'')):'Не вказано';
-function zoneOptions(){
-  const m=new Map();
-  directory.stores.forEach(s=>{if(s.zone)m.set(s.zone+'|'+(s.tables||''),zoneLabel(s.zone,s.tables))});
-  // Зони зі схемами завжди доступні для ручного вибору (напр. «Multi AAR · 2 столи»), навіть якщо в довіднику не вказано столи.
-  Object.keys(ZONE_PLANOGRAMS).forEach(k=>{const [z,t='']=k.split('|');if(t?!m.has(z+'|'+t):![...m.keys()].some(x=>x.split('|')[0]===z))m.set(z+'|'+t,zoneLabel(z,t))});
-  if(state.zone&&!m.has(state.zone+'|'+state.tables))m.set(state.zone+'|'+state.tables,zoneLabel(state.zone,state.tables));
-  return [...m].sort((a,b)=>a[1].localeCompare(b[1],'uk'));
-}
-// Підставляємо дані магазину з таблиці (їх можна змінити вручну).
-function applyStoreDefaults(){
-  const info=state.store?directory.stores.get(String(state.store.id)):null;
-  state.employee=info&&directory.employees.includes(info.responsible)?info.responsible:'';
-  state.zone=info?info.zone||'':'';state.tables=info?info.tables||'':'';
-}
-async function loadDirectory(){
-  if(directory.status==='loading')return;
-  directory.status='loading';directory.error='';
-  try{
-    const initData=window.Telegram?.WebApp?.initData||'';
-    if(!initData)throw new Error('Відкрийте фотозвіт через кнопку в Telegram.');
-    const data=await apiPost('/stores',{initData},20000);
-    directory.stores=new Map((data.stores||[]).map(s=>[String(s.apid),{zone:String(s.zone||'').trim(),tables:String(s.tables||'').trim(),responsible:String(s.responsible||'').trim()}]));
-    directory.employees=[...new Set((data.employees||[]).map(n=>String(n).trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'uk'));
-    directory.status='ready';
-    if(state.store&&!state.zone){const keep=state.employee;applyStoreDefaults();if(keep)state.employee=keep}
-  }catch(error){directory.status='error';directory.error=error.message||'Не вдалося завантажити довідник магазинів.'}
-  finally{if(state.screen==='store')render()}
-}
-for(let i=0;i<5;i++)state.photos[i]=Array(STEPS[i].min).fill(null);
+// Результати прив'язані до об'єктів File: заміна фото автоматично скасовує стару перевірку.
+const currentPromo={status:'idle',date:'',offers:[],warnings:[],error:'',query:''};
+const promoPrecheckCache=new WeakMap();
+const recordedGeminiCalls=new Set();
+let promoChecking=false;
+// photos[0] — слоти графіки А5. offerMarks — стан кожної промопозиції: {absent, photos[]}.
+const state={screen:'store',employee:'',store:null,photos:[[]],offerMarks:{},previews:new Map(),reportId:null,reportDate:null,uploadIds:new Map(),uploaded:new Set(),uploading:false,error:'',progress:'',folderUrl:'',analysisPayload:null,analysisSaved:false,analysisError:'',analysisStatus:'',tokenUsageSaved:false,tokenUsageError:'',tokenUsage:{inputTokens:0,outputTokens:0,thinkingTokens:0,totalTokens:0,apiRequests:0,retries:0,incomplete:false}};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const label=s=>`${s.name} APID${s.id}`;
-function release(file){if(file&&state.previews.has(file)){URL.revokeObjectURL(state.previews.get(file));state.previews.delete(file)}}
-function preview(file){if(!state.previews.has(file))state.previews.set(file,URL.createObjectURL(file));return state.previews.get(file)}
-// [НОВЕ 13.12.2026] «Співробітник магазину» — фотозвіт робить не відповідальний, а інша людина.
-const STAFF_PREFIX='Співробітник магазину: ';
-const STAFF_LABEL='Співробітник магазину';
-const isStaff=v=>typeof v==='string'&&(v===STAFF_LABEL||v.startsWith(STAFF_PREFIX));
-const staffName=v=>typeof v==='string'&&v.startsWith(STAFF_PREFIX)?v.slice(STAFF_PREFIX.length):'';
-const staffValid=v=>isStaff(v); // ім'я необов'язкове
-const empOk=v=>isStaff(v)||!!v;
+const priceFormat=new Intl.NumberFormat('uk-UA',{maximumFractionDigits:2});
+function preview(f){if(!state.previews.has(f))state.previews.set(f,URL.createObjectURL(f));return state.previews.get(f)}
+function release(f){if(f&&state.previews.has(f)){URL.revokeObjectURL(state.previews.get(f));state.previews.delete(f)}}
+
+// Один і той самий файл з галереї (наприклад, груповий цінник iPad) для кількох позицій
+// зберігається як ОДИН об'єкт: завантажується та перевіряється Gemini лише раз.
+const fileRegistry=new Map();
+function canonicalFile(kind,f){const key=kind+'|'+f.name+'|'+f.size+'|'+f.lastModified;const known=fileRegistry.get(key);if(known)return known;fileRegistry.set(key,f);return f}
+function fileInUse(f){return state.photos[0].includes(f)||Object.values(state.offerMarks).some(m=>m.photos.includes(f))}
+function dropFile(f){if(!f||fileInUse(f))return;release(f);for(const [k,v] of fileRegistry)if(v===f)fileRegistry.delete(k)}
+const photoKeys=new WeakMap();
+function photoKey(f){if(!photoKeys.has(f))photoKeys.set(f,newId());return photoKeys.get(f)}
+
+// ---------- Промопозиції ----------
+// Колір не впливає на промо: однакові моделі різних кольорів з ОДНАКОВОЮ ціною
+// та періодом показуються однією карткою БЕЗ кольорів. Якщо ціна за кольором різна —
+// окремі картки за ціною, і лише тоді в назві з'являються кольори.
+// [ЗМІНЕНО] Додано Burgundy, Glacier; для iPhone колір після пам'яті визначається автоматично.
+const PROMO_COLORS=['Natural Titanium','Desert Titanium','Black Titanium','White Titanium','Blue Titanium','Space Black','Space Gray','Space Grey','Jet Black','Rose Gold','Light Gold','Sky Blue','Mist Blue','Deep Blue','Anchor Blue','Midnight Blue','Cosmic Orange','Cloud White','Neon Yellow','Dark Grey','Dark Gray','Natural Silver','Midnight','Starlight','Silver','Gold','Black','White','Blue','Green','Pink','Yellow','Orange','Purple','Red','Graphite','Lavender','Sage','Teal','Ultramarine','Burgundy','Glacier','Slate','Natural','Desert','Beige','Navy','Космічний чорний','Космічний сірий','Темна ніч','Зіркове сяйво','Сріблястий','Срібний','Чорний','Білий','Синій','Блакитний','Рожевий','Золотий','Зелений','Фіолетовий','Помаранчевий','Жовтий'].sort((a,b)=>b.length-a.length);
+const colorRegex=c=>new RegExp('(^|[^\\p{L}])('+c.replace(/[.*+?^${}()|[\]\\]/g,'\\$&').replace(/ /g,'\\s*')+')(?=$|[^\\p{L}])','giu');
+function splitColor(model){
+ let rest=String(model||'');const colors=[];
+ for(const c of PROMO_COLORS){rest=rest.replace(colorRegex(c),(m,pre,word)=>{colors.push(word.replace(/\s+/g,' '));return pre+' '})}
+ rest=rest.replace(/\(\s*\)/g,' ').replace(/\s+[-–—,/]\s*(?=$|[-–—,/])/g,' ').replace(/\s*[-–—,/]\s*$/,'').replace(/\s+/g,' ').trim();
+ // [НОВЕ] iPhone: усе, що стоїть ПІСЛЯ пам'яті (256 / 512GB / 1TB), — це колір,
+ // навіть якщо такого кольору немає в списку вище (Burgundy, Glacier, нові кольори).
+ // Так «iPhone 18 Pro 256 Burgundy» і «iPhone 18 Pro 256» стають однією моделлю.
+ // Чохли не чіпаємо.
+ if(/iphone/i.test(rest)&&!/case|чохол|cover|folio|wallet/i.test(rest)){
+  const m=rest.match(/^(.*?\biphone\b.*?\b(?:64|128|256|512|1|2)\s*(?:gb|tb|гб|тб)?)(?![\p{L}\d])\s*[-–—:,(]?\s*([^\d]+?)\)?\s*$/iu);
+  if(m&&!/^(?:pro|max|plus|mini|air|e)\b/i.test(m[2].trim())){
+   for(const c of m[2].split(/\s*[,/&+]\s*|\s+(?:та|і|and)\s+/i).map(x=>x.trim()).filter(Boolean)){
+    if(!colors.some(x=>x.toLowerCase()===c.toLowerCase()))colors.push(c);
+   }
+   rest=m[1].trim();
+  }
+ }
+ // [НОВЕ 15.12.2026] Чохли/ремінці: усе після останнього тире — колір, навіть якщо його немає в списку
+ // («… Silicone Case with MagSafe – Terra Cotta», «… – Light Moss», «… - Sienna»).
+ if(PROMO_ACC_RE.test(rest)){
+  const m=rest.match(/^(.*\S)\s+[-–—]\s+([^-–—]+?)\s*$/);
+  if(m&&!/\b(case|magsafe|band|loop|folio|cover|wallet)\b|чохол/i.test(m[2])){
+   if(!colors.some(x=>x.toLowerCase()===m[2].trim().toLowerCase()))colors.push(m[2].trim());
+   rest=m[1].trim();
+  }
+ }
+ return {rest,colors};
+}
+// Аксесуари, у яких колір не важливий для промо (чохли, ремінці, обкладинки).
+const PROMO_ACC_RE=/\bcase\b|чохол|\bcover\b|folio|wallet|\bband\b|\bloop\b|ремін/i;
+let promoItemsCache={src:null,list:[]};
+function promoItems(){
+ if(promoItemsCache.src===currentPromo.offers)return promoItemsCache.list;
+ const map=new Map();
+ for(const o of currentPromo.offers){
+  const {rest,colors}=splitColor(o.model);
+  const base=promoDisplayModel(rest).replace(/\s*[-–—·]\s*$/,'').trim();
+  const detail=promoDisplayModel(rest,{cores:true}).replace(/\s*[-–—·]\s*$/,'').trim();
+  const key=base.toLowerCase()+'|'+o.promoPrice+'|'+(o.period||'');
+  if(!map.has(key))map.set(key,{key,base,detail,model:o.model,promoPrice:o.promoPrice,period:o.period,partNumber:o.partNumber||'',offers:[],colors:[]});
+  const g=map.get(key);g.offers.push(o);
+  for(const c of colors)if(!g.colors.some(x=>x.toLowerCase()===c.toLowerCase()))g.colors.push(c);
+ }
+ const list=[...map.values()];
+ const perBase=new Map();list.forEach(g=>perBase.set(g.base.toLowerCase(),(perBase.get(g.base.toLowerCase())||0)+1));
+ // Якщо одна назва має кілька різних цін — уточнюємо: спершу CPU/GPU (MacBook),
+ // а якщо й вони однакові — кольори.
+ list.forEach(g=>{
+  const same=list.filter(x=>x.base.toLowerCase()===g.base.toLowerCase());
+  if(same.length<2){g.name=g.base;return}
+  const byCores=new Set(same.map(x=>x.detail.toLowerCase())).size>1;
+  const label=byCores?g.detail:g.base;
+  const clash=same.filter(x=>(byCores?x.detail:x.base).toLowerCase()===label.toLowerCase()).length>1;
+  g.name=label+(clash&&g.colors.length?' — '+g.colors.join(', '):'');
+ });
+ // [НОВЕ 11.12.2026] Одна картка на модель iPhone: усі обсяги пам'яті й ціни всередині.
+ // Співробітник робить ОДНЕ фото цінника з таблицею цін замість 4–6 фото.
+ const out=[],fams=new Map(),accs=new Map();
+ for(const g of list){
+  const f=iphoneFamily(g.base);
+  // [НОВЕ 15.12.2026] Один чохол = одна картка, хоч би скільки в нього кольорів і цін.
+  // Різні ціни — рядками всередині («Black — 2 174 грн», «Vanilla, Light Moss — 2 319 грн»).
+  // Достатньо ОДНОГО фото цінника будь-якого кольору: ціна має збігатися з однією з указаних.
+  if(!f&&PROMO_ACC_RE.test(g.base)){
+   const k=g.base.toLowerCase();
+   if(!accs.has(k)){const a={key:'acc|'+k,name:g.base,base:g.base,model:g.model,promoPrice:g.promoPrice,period:g.period,partNumber:'',offers:[],rows:[],groups:[]};accs.set(k,a);out.push(a)}
+   const a=accs.get(k);a.groups.push(g);a.offers.push(...g.offers);
+   continue;
+  }
+  if(!f){out.push(g);continue}
+  let fam=fams.get(f.key);
+  if(!fam){fam={key:'fam|'+f.key,name:f.name,base:f.name,model:g.model,promoPrice:g.promoPrice,period:g.period,partNumber:'',offers:[],rows:[]};fams.set(f.key,fam);out.push(fam)}
+  fam.rows.push({gb:f.gb,label:f.label,colors:g.colors,promoPrice:g.promoPrice,period:g.period,model:g.model,partNumber:g.partNumber});
+  fam.offers.push(...g.offers);
+ }
+ fams.forEach(fam=>{
+  fam.rows.sort((a,b)=>a.gb-b.gb||a.promoPrice-b.promoPrice);
+  // Кольори показуємо лише там, де в одного обсягу пам'яті різні ціни.
+  fam.rows.forEach(r=>{const same=fam.rows.filter(x=>x.gb===r.gb).length;r.text=r.label+(same>1&&r.colors.length?' '+r.colors.join(', '):'')});
+  const periods=new Set(fam.rows.map(r=>r.period||''));
+  fam.mixedPeriod=periods.size>1;fam.period=fam.mixedPeriod?'':fam.rows[0].period;
+  fam.promoPrice=Math.min(...fam.rows.map(r=>r.promoPrice));
+  fam.partNumber=fam.rows.map(r=>r.partNumber).filter(Boolean).join(' ');
+ });
+ accs.forEach((a,k)=>{
+  if(a.groups.length===1){const g=a.groups[0];g.name=g.base;out[out.indexOf(a)]=g;return} // одна ціна — звичайна картка без кольорів
+  a.rows=a.groups.map(g=>({gb:0,label:'',colors:g.colors,promoPrice:g.promoPrice,period:g.period,model:g.model,partNumber:g.partNumber,
+   text:g.colors.length?g.colors.join(', '):'інші кольори'})).sort((x,y)=>x.promoPrice-y.promoPrice);
+  a.hint='Достатньо одного фото цінника будь-якого з цих кольорів — ціна має збігатися з однією з указаних.';
+  const periods=new Set(a.rows.map(r=>r.period||''));
+  a.mixedPeriod=periods.size>1;a.period=a.mixedPeriod?'':a.rows[0].period;
+  a.promoPrice=Math.min(...a.rows.map(r=>r.promoPrice));
+  a.partNumber=a.rows.map(r=>r.partNumber).filter(Boolean).join(' ');
+  delete a.groups;
+ });
+ promoItemsCache={src:currentPromo.offers,list:out};
+ return out;
+}
+// [НОВЕ 11.12.2026] «iPhone 18 Pro 512» → {name:'iPhone 18 Pro', gb:512}. Чохли й аксесуари не чіпаємо.
+function iphoneFamily(text){
+ const t=String(text||'').replace(/\s+/g,' ').trim();
+ if(!/iphone/i.test(t)||/case|чохол|cover|folio|wallet|magsafe|band|cable|adapter/i.test(t))return null;
+ const m=t.match(/^(.*?\biPhone\s*(?:\d+\s*e|\d+|air)(?:\s+(?:pro\s+max|pro|plus|max|mini))?)\s+(\d+)\s*(gb|tb|гб|тб)?(?![\p{L}\d])(.*)$/iu);
+ if(!m||m[4].trim())return null;
+ const n=Number(m[2]),tb=/^(tb|тб)$/i.test(m[3]||'')||n<=8;
+ const gb=tb?n*1024:n;
+ const name=m[1].replace(/iphone/i,'iPhone').replace(/\bpro\b/gi,'Pro').replace(/\bmax\b/gi,'Max').replace(/\bplus\b/gi,'Plus').replace(/\bair\b/gi,'Air').replace(/\bmini\b/gi,'mini').replace(/(\d)\s*e\b/i,'$1e').replace(/\s+/g,' ').trim();
+ return {key:name.toLowerCase(),name,gb,label:tb?(gb/1024)+' ТБ':gb+' ГБ'};
+}
+function offerKey(o){return o.key}
+function offerMark(o){const k=offerKey(o);return state.offerMarks[k]||(state.offerMarks[k]={absent:false,photos:[]})}
+function offerResolved(o){const m=state.offerMarks[offerKey(o)];return !!m&&(m.absent||m.photos.length>0)}
+function promoProgress(){const items=promoItems();return {total:items.length,done:items.filter(offerResolved).length}}
+function promoAllResolved(){return currentPromo.status==='ready'&&promoItems().every(offerResolved)}
+function absentOffers(){
+ return promoItems().filter(g=>state.offerMarks[g.key]?.absent).flatMap(g=>(g.rows||[g]).map(r=>({model:r.model,promoPrice:r.promoPrice,partNumber:r.partNumber||''})));
+}
+// ---------- Чи є товар картки на її фото (після перевірки Gemini, без нових запитів) ----------
+// Порівнюємо лише тип товару та лінійку: без пам'яті й кольору, щоб не було хибних тривог.
+function promoFamilyKey(text){
+ const t=String(text||'').toLowerCase().replace(/[‐‑‒–—−]/g,'-');
+ const isCase=/\bcase\b|чохол|\bcover\b|folio/.test(t);
+ let m;
+ if(/\bwatch\b/.test(t)&&!/\bband\b(?!.*\d{2}\s*mm)/.test(t)){m=t.match(/\b(series|se|ultra)\s*(\d+)?/);return 'watch:'+(m?m[1]+(m[2]||''):'')}
+ if(/iphone/.test(t)){m=t.match(/iphone\s*(\d+|air)\s*(pro\s*max|pro|plus|e)?\b/);return (isCase?'case:':'')+'iphone:'+(m?m[1]+':'+(m[2]||'base').replace(/\s+/g,''):':')}
+ if(/macbook/.test(t)){const v=/macbook\s*pro/.test(t)?'pro':/macbook\s*air/.test(t)?'air':'';const s=t.match(/\b(13|14|15|16)(?:[.,]\d)?\s*(?:-?\s*inch|″|"|дюйм)/)||t.match(/macbook\s*(?:air|pro)\s*\(?\s*(13|14|15|16)\b/);return 'macbook:'+v+':'+(s?s[1]:'')}
+ if(/ipad/.test(t)&&!/keyboard|pencil|клавіат/.test(t)){const v=/ipad\s*pro/.test(t)?'pro':/ipad\s*air/.test(t)?'air':/ipad\s*mini/.test(t)?'mini':'base';return (isCase?'case:':'')+'ipad:'+v}
+ if(/pencil|олівець/.test(t))return 'pencil';
+ if(/airpods/.test(t))return 'airpods:'+(/\bmax\b/.test(t)?'max':/\bpro\b/.test(t)?'pro':'base');
+ if(/keyboard|клавіат/.test(t))return 'keyboard';
+ if(/\bmouse\b|мишк/.test(t))return 'mouse';
+ if(/trackpad|трекпад/.test(t))return 'trackpad';
+ if(/imac/.test(t))return 'imac';
+ if(/mac\s*mini/.test(t))return 'macmini';
+ return '';
+}
+// Порожня частина ключа (невідомий розмір/серія) не вважається розбіжністю.
+function promoKeysCompatible(a,b){
+ if(a===b)return true;
+ const x=a.split(':'),y=b.split(':');
+ return x.length===y.length&&x.every((v,i)=>v===y[i]||v===''||y[i]==='');
+}
+// null — усе гаразд або перевірити неможливо; інакше — назви, які Gemini побачив на фото.
+function cardPhotoMismatch(o){
+ const m=state.offerMarks[offerKey(o)];if(!m||m.absent||!m.photos.length)return null;
+ const card=promoFamilyKey(o.model);if(!card)return null;
+ const seen=[];
+ for(const f of m.photos){
+  const c=promoPrecheckCache.get(f);
+  if(!c||c.status!=='ok')return null; // ще не перевірено або фото треба замінити — окреме повідомлення
+  for(const it of c.items||[])if(it&&it.model)seen.push(String(it.model));
+ }
+ const keyed=seen.filter(s=>promoFamilyKey(s));
+ if(!keyed.length)return null;
+ if(keyed.some(s=>promoKeysCompatible(card,promoFamilyKey(s))))return null;
+ return [...new Set(keyed)].slice(0,3);
+}
+
+// Картки, на фото яких не знайдено їхній товар. Поки такі є — надсилати звіт не можна.
+function photoMismatches(){return promoItems().map(o=>({o,seen:cardPhotoMismatch(o)})).filter(x=>x.seen)}
+
+// Унікальні фото цінників із назвами позицій, до яких вони належать.
+function pricePhotoEntries(){
+ const map=new Map();
+ for(const o of promoItems()){
+  const m=state.offerMarks[offerKey(o)];if(!m||m.absent)continue;
+  const name=o.name;
+  for(const f of m.photos){if(!map.has(f))map.set(f,{file:f,step:2,models:[]});const e=map.get(f);if(!e.models.includes(name))e.models.push(name)}
+ }
+ return [...map.values()].map((e,i)=>({file:e.file,step:2,number:i+1,label:e.models[0]+(e.models.length>1?` (+${e.models.length-1})`:'')}));
+}
+
 function render(){
 scheduleDraftSave();
 if(state.screen==='store'){
-if(directory.status==='idle')loadDirectory();
-const ready=directory.status==='ready',needEmployee=ready&&directory.employees.length>0;
-const canGo=!!state.store&&(!needEmployee||empOk(state.employee));
-const empOptions=ready?`<option value="">Оберіть відповідального</option>${directory.employees.map(n=>`<option value="${esc(n)}" ${n===state.employee?'selected':''}>${esc(n)}</option>`).join('')}<option value="__staff__" ${isStaff(state.employee)?'selected':''}>👤 Співробітник магазину</option>`:`<option value="">${directory.status==='error'?'Список недоступний':'Завантаження…'}</option>`;
-const zoneSel=state.zone+'|'+state.tables;
-const zoneOpts=`<option value="|" ${state.zone?'':'selected'}>Не вказано</option>${zoneOptions().map(([k,l])=>`<option value="${esc(k)}" ${k===zoneSel?'selected':''}>${esc(l)}</option>`).join('')}`;
-const details=state.store?`<div class="store-details"><p class="hint">${esc(label(state.store))}</p><label class="field">Відповідальний<select id="employeeSel" ${ready?'':'disabled'}>${empOptions}</select>${isStaff(state.employee)?`<input type="search" id="staffName" style="margin-top:8px" placeholder="Ім'я та прізвище (необов'язково)" value="${esc(staffName(state.employee))}" autocomplete="off">`:''}</label><label class="field">Бренд-зона<select id="zoneSel">${zoneOpts}</select></label>${directory.status==='error'?`<p class="warning">${esc(directory.error)} <button type="button" id="dirRetry">Повторити</button></p>`:''}</div>`:'';
-root.innerHTML=`<section class="card"><h2>1. Оберіть магазин</h2><p>Знайдіть магазин за назвою або APID.</p><input type="search" id="storeSearch" placeholder="Пошук магазину або APID" autocomplete="off" value="${state.store?esc(label(state.store)):''}"><div id="storeResults"></div>${details}</section><div class="footer actions"><button id="storeBack">← Назад</button><button class="primary" id="goRules" ${canGo?'':'disabled'}>Продовжити →</button></div>`;
+root.innerHTML=`<section class="card"><h2>Оберіть відповідального та магазин</h2><label class="field-label" for="employeeSelect">Відповідальний</label><select class="employee-select" id="employeeSelect" ${employeeDirectory.status==='ready'?'':'disabled'}><option value="">${employeeDirectory.status==='loading'?'Завантаження відповідальних…':'Оберіть відповідального'}</option>${employeeDirectory.names.map(name=>`<option value="${esc(name)}" ${state.employee===name?'selected':''}>${esc(name)}</option>`).join('')}${employeeDirectory.status==='ready'?`<option value="__staff__" ${isStaff(state.employee)?'selected':''}>👤 Співробітник магазину</option>`:''}</select>${isStaff(state.employee)?`<input type="search" id="staffName" style="margin-top:8px" placeholder="Ім'я та прізвище (необов'язково)" value="${esc(staffName(state.employee))}" autocomplete="off">`:''}${employeeDirectory.status==='error'?`<p class="directory-error" role="alert">${esc(employeeDirectory.error)}</p><button type="button" id="directoryRetry">Повторити завантаження</button>`:''}<label class="field-label" for="search">Магазин</label><input type="search" id="search" placeholder="Пошук магазину або APID" value="${state.store?esc(label(state.store)):''}" ${state.employee?'':'disabled'}><div id="storeResults" ${state.employee&&!state.store?'':'hidden'}></div><p class="hint" id="selected">${state.store?esc(label(state.store)):'Магазин не вибрано'}</p>${state.store&&state.autoStore&&state.store.id===state.autoStore?'<p class="muted" style="margin:6px 0 0">Вибрано автоматично. Щоб змінити — натисніть на поле «Магазин» і оберіть інший.</p>':''}</section>${fixNoticeHtml()}${FIX_MODE?`<p class="hint" style="margin-top:-4px">✏️ <b>Режим виправлення.</b> Оберіть магазин і відповідального — покажемо тільки позиції з помилками останнього звіту.</p>`:''}<div class="footer">${!FIX_MODE&&fixAvailable()?`<button id="fixStart" style="width:100%;margin-bottom:9px" ${promoSelectionReady()?'':'disabled'}>✏️ Виправлення</button>`:''}<div class="actions"><button id="storeBack">← Назад</button>${FIX_MODE?`<button class="primary" id="fixStart" ${promoSelectionReady()?'':'disabled'}>✏️ До виправлення →</button><button id="next" hidden></button>`:`<button class="primary" id="next" ${promoSelectionReady()?'':'disabled'}>Продовжити →</button>`}</div></div>`;
+const employee=document.getElementById('employeeSelect'),search=document.getElementById('search');
+employee.onchange=()=>{state.employee=employee.value==='__staff__'?STAFF_LABEL:(employeeDirectory.names.includes(employee.value)?employee.value:'');state.store=state.store||FIX_STORE||null;render();const st=document.getElementById('staffName');if(st)st.focus()};
+const staffInput=document.getElementById('staffName');if(staffInput)staffInput.oninput=()=>{{const n=staffInput.value.replace(/[\x00-\x1f]/g,'').trim().slice(0,80);state.employee=n?STAFF_PREFIX+n:STAFF_LABEL;}setStoreButtons(promoSelectionReady())};
+search.oninput=()=>{if(!state.employee)return;state.store=null;document.getElementById('selected').textContent='Магазин не вибрано';setStoreButtons(false);showStores(search.value)};
+search.onfocus=()=>{if(state.employee)showStores(state.store?'':search.value)};
+if(state.employee&&!state.store)showStores('');
+const retry=document.getElementById('directoryRetry');if(retry)retry.onclick=loadPromoEmployees;
+document.getElementById('next').onclick=()=>{if(!promoSelectionReady())return;rememberSelection();state.screen='currentPromo';render();loadCurrentPromo()};
 document.getElementById('storeBack').onclick=goHome; // [НОВЕ] «Назад» з першого екрана — на головну
-const input=document.getElementById('storeSearch');input.addEventListener('input',()=>showStores(input.value));if(!state.store)showStores('');
-document.getElementById('employeeSel')?.addEventListener('change',e=>{state.employee=e.target.value==='__staff__'?STAFF_LABEL:e.target.value;render();const st=document.getElementById('staffName');if(st)st.focus()});
-const staffInput=document.getElementById('staffName');if(staffInput)staffInput.oninput=()=>{{const n=staffInput.value.replace(/[\x00-\x1f]/g,'').trim().slice(0,80);state.employee=n?STAFF_PREFIX+n:STAFF_LABEL;}document.getElementById('goRules').disabled=!(state.store&&(!needEmployee||empOk(state.employee)))};
-document.getElementById('zoneSel')?.addEventListener('change',e=>{const [z,t='']=e.target.value.split('|');state.zone=z;state.tables=t});
-document.getElementById('dirRetry')?.addEventListener('click',()=>{directory.status='idle';render()});
-document.getElementById('goRules').onclick=()=>{state.screen='rules';render()};return;
-}
-if(state.screen==='rules'){
-root.innerHTML=`<section class="card"><div class="step">ПІДГОТОВКА</div><h2>Перед початком фотозвіту</h2><p>Переконайтеся, що бренд-зона підготовлена до фотозвіту:</p><ul><li>Бренд-зона чиста, техніка, графіка та цінники розміщені відповідно до актуальної планограми.</li><li>На всіх демопристроях працює або завантажується демоконтент.</li><li>Аксесуари розміщені відповідно до актуальних Merchandising Guidelines.</li><li>Усі пристрої заряджені та підключені до сигналізації.</li><li>На бренд-зоні відсутні сторонні предмети.</li></ul><label class="check"><input type="checkbox" id="ready" ${state.checked?'checked':''}>Підтверджую, що бренд-зона підготовлена до фотозвіту.</label></section><div class="footer actions"><button id="back">← Назад</button><button class="primary" id="start" ${state.checked?'':'disabled'}>Розпочати →</button></div>`;
-document.getElementById('ready').onchange=e=>{state.checked=e.target.checked;document.getElementById('start').disabled=!state.checked};document.getElementById('back').onclick=()=>{if(SKIP_START){goHome();return}state.screen='store';render()};document.getElementById('start').onclick=()=>{applyPlanogram();state.screen='steps';render()};return;
-}
-if(state.screen==='steps'){
-const i=state.step,s=STEPS[i],files=state.photos[i],isDCOTA=i===5;
-const plan=planStage(i),ptext=plan?PLAN_TEXT[plan.key]||{}:{};
-const description=ptext.description||s.description,hints=ptext.hint||s.hint;
-let slots='';if(plan){slots=planSlots(plan,files,s)+`<input class="fileSelect" id="cameraInput" type="file" accept="image/*" capture="environment"><input class="fileSelect" id="galleryInput" type="file" accept="image/*">`}
-else if(isDCOTA){slots=`<input class="fileSelect" type="file" id="dcotaFiles" accept="image/*" multiple><p><button class="primary" id="addDcota">＋ Завантажити скріншоти</button></p><div>${files.length?files.map((f,j)=>`<div class="fileRow"><span>🖼️ ${esc(f.name)}</span><button data-del="${j}">Видалити</button></div>`).join(''):'<p class="muted">Скріншотів ще немає</p>'}</div>`}
-else{slots=`<div class="grid">${files.map((f,j)=>`<div class="slot"><small>Фото ${j+1}</small>${f?`<img src="${preview(f)}" alt="Попередній перегляд фото ${j+1}">`:'<span class="muted">Фото не додано</span>'}<div class="actions"><button data-camera="${j}">📷 Камера</button><button data-gallery="${j}">🖼️ Галерея</button></div>${f?`<button data-clear="${j}">Видалити</button>`:''}</div>`).join('')}</div><input class="fileSelect" id="cameraInput" type="file" accept="image/*" capture="environment"><input class="fileSelect" id="galleryInput" type="file" accept="image/*">${s.add?`<div class="actions"><button id="removeExtra" ${files.length<=s.min?'disabled':''}>− Прибрати додаткове</button><button id="addExtra" ${files.length>=s.max?'disabled':''}>＋ Додати ${Math.min(s.add,s.max-files.length)} фото</button></div>`:''}`}
-const filled=files.filter(Boolean).length,required=isDCOTA?1:s.min;
-const planDone=plan?files.slice(0,plan.required).filter(Boolean).length:0,planExtra=plan?files.slice(plan.required).filter(Boolean).length:0,canNext=plan?plan.items.slice(0,plan.required).every((_,j)=>files[j]):filled>=required;
-root.innerHTML=`<section class="card"><div class="step">ЕТАП ${i+1} ІЗ 6</div><div class="progress"><div style="width:${(i+1)/6*100}%"></div></div><h2>${esc(s.title)}</h2><p>${esc(description)}</p>${hints?.length?`<div class="hint${i!==5&&hints.length>1?' collapsible':''}" id="hintBox"><strong>${i===5?"Необхідні розділи":"💡 Підказка"}</strong><ul class="hintList">${hints.map((t,k)=>`<li${k>0&&i!==5?' class="hint-more"':''}>${esc(t)}</li>`).join("")}</ul>${i!==5&&hints.length>1?'<button type="button" class="hint-toggle" id="hintToggle" aria-expanded="false">Детальніше ▾</button>':''}</div>`:""}<div class="muted">${plan?`Зроблено: ${planDone} із ${plan.required}${planExtra?` · додаткових: ${planExtra}`:''}`:isDCOTA?`Завантажено скріншотів: ${filled}`:`Додано фото: ${filled} із ${files.length} (мінімум ${s.min})`}</div>${slots}</section><div class="footer actions"><button id="prev">← Назад</button><button class="primary" id="next" ${canNext?'':'disabled'}>${i===5?'Переглянути звіт →':'Наступний етап →'}</button></div>`;
-document.getElementById('hintToggle')?.addEventListener('click',e=>{const box=document.getElementById('hintBox'),open=box.classList.toggle('open');e.currentTarget.textContent=open?'Згорнути ▴':'Детальніше ▾';e.currentTarget.setAttribute('aria-expanded',open)});
-document.getElementById('prev').onclick=()=>{if(i===0){state.screen='rules'}else state.step--;render()};document.getElementById('next').onclick=()=>{if(i===5){state.screen='review'}else state.step++;render()};
-if(isDCOTA){document.getElementById('addDcota').onclick=()=>document.getElementById('dcotaFiles').click();document.getElementById('dcotaFiles').onchange=e=>{state.photos[5].push(...[...e.target.files].filter(f=>f.type.startsWith('image/')));render()};root.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{let j=+b.dataset.del;release(state.photos[5][j]);state.photos[5].splice(j,1);render()})}
-else{let chosen=-1;const camera=document.getElementById('cameraInput'),gallery=document.getElementById('galleryInput');root.querySelectorAll('[data-camera]').forEach(b=>b.onclick=()=>{chosen=+b.dataset.camera;camera.click()});root.querySelectorAll('[data-gallery]').forEach(b=>b.onclick=()=>{chosen=+b.dataset.gallery;gallery.click()});const save=e=>{const f=e.target.files[0];if(f&&chosen>=0&&f.type.startsWith('image/')){release(state.photos[i][chosen]);state.photos[i][chosen]=f;render()}};camera.onchange=save;gallery.onchange=save;root.querySelectorAll('[data-clear]').forEach(b=>b.onclick=()=>{const j=+b.dataset.clear;release(state.photos[i][j]);state.photos[i][j]=null;render()});
-if(plan){root.querySelectorAll('[data-info]').forEach(b=>b.onclick=()=>document.getElementById('planTip'+b.dataset.info).classList.toggle('hidden'));root.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{const j=+b.dataset.go;if(!document.getElementById('planSec'+j)){while(state.photos[i].length<=j)state.photos[i].push(null);render()}const card=document.getElementById('planSec'+j),map=document.getElementById('planMap');window.scrollTo({top:card.getBoundingClientRect().top+window.scrollY-12,behavior:'smooth'})});
-const max=Math.max(s.max,plan.required),add=document.getElementById('addExtra'),remove=document.getElementById('removeExtra');if(add)add.onclick=()=>{if(state.photos[i].length<max){state.photos[i].push(null);render()}};if(remove)remove.onclick=()=>{if(state.photos[i].length>plan.required){release(state.photos[i].pop());render()}};fitScenes(root);updateActiveSection()}
-else if(s.add){document.getElementById('addExtra').onclick=()=>{state.photos[i].push(...Array(Math.min(s.add,s.max-state.photos[i].length)).fill(null));render()};document.getElementById('removeExtra').onclick=()=>{if(state.photos[i].length>s.min){release(state.photos[i].pop());render()}}}}
-return;
-}
-if(state.screen==='review'){
-const totals=state.photos.map(a=>a.filter(Boolean).length);
-root.innerHTML=`<section class="card"><h2>Перевірка фото-звіту</h2><p><strong>${esc(label(state.store))}</strong><br><span class="muted">${state.employee?'Відповідальний: '+esc(state.employee)+' · ':''}Бренд-зона: ${esc(zoneLabel(state.zone,state.tables))}</span></p>${STEPS.map((s,i)=>`<div class="fileRow"><span>${i+1}. ${esc(s.title)}</span><span>${totals[i]} файлів <button data-edit="${i}">Змінити</button></span></div>`).join('')}<p class="hint">Після натискання кнопки файли будуть надіслані до Google Drive. Не закривайте Telegram до завершення завантаження.</p><p id="sendStatus" role="status"></p></section><div class="footer actions"><button id="backReview">← Назад</button><button class="primary" id="sendReport">Надіслати звіт</button></div>`;
-root.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>{state.step=+b.dataset.edit;state.screen='steps';render()});
-document.getElementById('backReview').onclick=()=>{state.step=5;state.screen='steps';render()};
-document.getElementById('sendReport').onclick=sendReport;
-return;
-}
+const fixBtn=document.getElementById('fixStart');if(fixBtn)fixBtn.onclick=()=>{if(!promoSelectionReady())return;rememberSelection();openFix()};
+if(!FIX_MODE&&state.store)checkFixAvailability(state.store.id);
+if(employeeDirectory.status==='idle')loadPromoEmployees();return}
+if(state.screen==='currentPromo'){renderCurrentPromo();return}
+if(state.screen==='fix'){renderFix();return}
+if(state.screen==='steps'){renderA5Step();return}
+if(state.screen==='upload'){
+root.innerHTML=`<section class="card"><h2>Надсилання фотозвіту</h2><p>${esc(state.progress)}</p>${state.error?`<p style="color:#b42318">${esc(state.error)}</p><button class="primary" id="retry">Повторити надсилання</button>`:'<p class="hint">Будь ласка, не закривайте застосунок до завершення.</p>'}</section>${state.error?'<div class="footer"><button id="uploadBack" style="width:100%">← Назад</button></div>':''}`;
+if(state.error)document.getElementById('uploadBack').onclick=()=>{state.screen='review';render()};
+if(state.error)document.getElementById('retry').onclick=sendReport;return}
 if(state.screen==='done'){
-root.innerHTML=`<section class="card"><h2>Звіт надіслано ✅</h2><p>Файли фотозвіту успішно передано для збереження.</p><p><strong>${esc(label(state.store))}</strong></p></section><div class="footer"><button class="primary" id="doneHome" style="width:100%">🏠 На головну</button></div>`;
-document.getElementById('doneHome').onclick=goHome;
-return;
-}
+root.innerHTML=`<section class="card"><h2>Звіт надіслано ✓</h2><p>Фотографії збережено. Дякуємо за надісланий звіт!</p><p class="hint">${esc(state.analysisStatus||'Результати перевірки готуються.')}</p>${state.analysisError?`<p style="color:#b42318">${esc(state.analysisError)}</p><button class="primary" id="retryAnalysis">Повторити збереження результатів</button>`:''}${state.tokenUsageError?`<p style="color:#b42318">${esc(state.tokenUsageError)}</p><button class="primary" id="retryTokens">Повторити завершення обробки</button>`:''}${state.folderUrl?`<a target="_blank" rel="noopener" href="${esc(state.folderUrl)}">Відкрити Google Drive</a>`:''}</section><div class="footer"><button class="primary" id="doneHome" style="width:100%">🏠 На головну</button></div>`;
+ document.getElementById('doneHome').onclick=goHome;
+ if(state.analysisError)document.getElementById('retryAnalysis').onclick=retryPromoAnalysisSave;
+ if(state.tokenUsageError)document.getElementById('retryTokens').onclick=retryPromoTokenUsageSave;return}
+if(state.screen==='review'){renderReview();return}
 }
 
-function fileToBase64(file){
-return new Promise((resolve,reject)=>{
-const reader=new FileReader();
-reader.onerror=()=>reject(new Error('Не вдалося прочитати файл'));
-reader.onload=()=>resolve(String(reader.result).split(',')[1]);
-reader.readAsDataURL(file);
-});
+// ---------- Етап 2: графіка А5 (необов'язково, кілька фото) ----------
+function renderA5Step(){
+ const files=state.photos[0],locked=!!state.reportId;
+ const badge=files.length?`<span class="badge ok">✓ ${files.length} фото</span>`:'<span class="opt">необов’язково</span>';
+ const actions=locked||files.length>=MAX_A5_PHOTOS?'':`<div class="offer-actions"><button type="button" class="${files.length?'':'cam'}" data-act="cam">📷 ${files.length?'Ще фото':'Зробити фото'}</button><button type="button" data-act="gal">⬆️ Завантажити фото</button></div>`;
+ root.innerHTML=`<section class="card"><div class="step">ЕТАП 2 ІЗ 2</div><h2>${A5_STEP.title}</h2><p>${A5_STEP.description}</p><div class="promo-category"><div class="block-head">Графіка А5 <span class="muted">${files.length} / ${MAX_A5_PHOTOS} фото</span></div><div class="promo-offer ${files.length?'done':''}"><div class="offer-head"><strong>Промографіка А5</strong>${badge}</div><div class="muted">Сфотографуйте кожну графіку окремо. Якщо графіки в магазині немає — просто натисніть «Переглянути».</div>${thumbsHtml(files,'')}${actions}</div></div></section><input class="fileSelect" id="camera" type="file" accept="image/*" capture="environment"><input class="fileSelect" id="gallery" type="file" accept="image/*" multiple><div class="footer actions"><button id="back">← Назад</button><button class="primary" id="next">Переглянути →</button></div>`;
+ const camera=document.getElementById('camera'),gallery=document.getElementById('gallery');
+ root.querySelector('.promo-category').onclick=e=>{
+  const b=e.target.closest('button[data-act]');if(!b||state.reportId)return;
+  if(b.dataset.act==='cam')camera.click();
+  else if(b.dataset.act==='gal')gallery.click();
+  else if(b.dataset.act==='del'){const f=files[+b.dataset.p];if(!f)return;files.splice(+b.dataset.p,1);dropFile(f);render()}
+ };
+ const save=e=>{const picked=[...(e.target.files||[])];e.target.value='';if(state.reportId)return;
+  for(const raw of picked){if(!raw.type.startsWith('image/'))continue;if(files.length>=MAX_A5_PHOTOS){alert(`Можна додати до ${MAX_A5_PHOTOS} фото А5.`);break}const f=canonicalFile('a5',raw);if(!files.includes(f))files.push(f)}
+  render()};
+ camera.onchange=save;gallery.onchange=save;
+ document.getElementById('back').onclick=()=>{state.screen='currentPromo';render();if(currentPromo.date!==promoKyivDate())loadCurrentPromo()};
+ document.getElementById('next').onclick=()=>{state.screen='review';render()};
 }
+
+// ---------- Перевірка та надсилання ----------
+// [ЗМІНЕНО] Компактний підсумок звіту: кожен пункт окремим рядком, кнопка «Змінити» праворуч.
+function renderReview(){
+ const locked=!!state.reportId;
+ const priceCount=pricePhotoEntries().length,absentCount=absentOffers().length,a5Count=new Set(state.photos[0].filter(Boolean)).size;
+ const promoSub=priceCount+' фото'+(absentCount?' · відсутні: '+absentCount:'');
+ const a5Sub=a5Count?a5Count+' фото':'не додано';
+ const ready=allPromoPhotosReady();
+ root.innerHTML=`<section class="card"><h2>Перевірка фотозвіту</h2><div class="summary-store">${esc(state.store.name)} <span class="muted">APID ${esc(state.store.id)}</span></div><div class="muted">Відповідальний: <b>${esc(state.employee)}</b></div><div class="summary-list"><div class="summary-row"><div><div class="summary-title">Промопозиції</div><div class="muted">${esc(promoSub)}</div></div><button type="button" class="small-btn" data-edit="promo" ${locked?'disabled':''}>Змінити</button></div><div class="summary-row"><div><div class="summary-title">Графіка А5</div><div class="muted">${esc(a5Sub)}</div></div><button type="button" class="small-btn" data-edit="a5" ${locked?'disabled':''}>Змінити</button></div></div></section><section class="card"><h2>Перевірка фото</h2><p class="lead">Перевіримо, чи добре читаються ціни й назви на фото. Якщо фото не вдасться розібрати, замініть його.</p><button type="button" class="check-btn" id="aiTest" ${state.uploading||promoChecking?'disabled':''}>🔎 Перевірити фото</button>${ready?'':'<p class="muted after-check">Після перевірки звіт можна буде надіслати.</p>'}<div id="aiResult" class="ai-result" role="status" aria-live="polite" hidden></div></section><div class="footer actions"><button id="back" ${locked?'disabled':''}>← Назад</button><button class="primary" id="send" ${state.uploading||promoChecking||!ready?'disabled':''}>Надіслати звіт</button></div>`;
+ root.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>{if(state.reportId)return;state.screen=b.dataset.edit==='promo'?'currentPromo':'steps';render()});
+ document.getElementById('back').onclick=()=>{if(state.reportId)return;state.screen='steps';render()};
+ document.getElementById('send').onclick=sendReport;
+ document.getElementById('aiTest').onclick=testAllPromoPhotos;
+}
+
+// Дата тестової перевірки — дата звіту, якщо вже зафіксована,
+// або поточна календарна дата в Україні.
+// Формуємо дату для Worker тільки ASCII-цифрами і крапками, незалежно від локалі iPhone.
+function promoKyivDate(){
+ const parts=new Intl.DateTimeFormat('en-GB',{
+  timeZone:'Europe/Kyiv',day:'2-digit',month:'2-digit',year:'numeric'
+ }).formatToParts(new Date());
+ const values=Object.fromEntries(parts.filter(p=>['day','month','year'].includes(p.type)).map(p=>[p.type,p.value]));
+ return `${values.day}.${values.month}.${values.year}`;
+}
+// Тільки візуальне групування. Жодна позиція не відкидається.
+const PROMO_CATEGORIES=['iPhone','iPad','MacBook','Apple Watch','Mac','AirPods','Apple TV','Аксесуари','Інші позиції'];
+function promoDisplayCategory(model){
+ const n=String(model||'').toLowerCase();
+ // Комплект Apple Watch із ремінцем є годинником, а не окремим аксесуаром.
+ if(/^(?:apple\s+)?watch\s*(?:series|ultra|se)\b/i.test(n.trim()))return 'Apple Watch';
+ // Повна назва пристрою може містити опис комплектних аксесуарів.
+ const deviceName=n.trim().replace(/^(?:apple\s+)?(?:\d+(?:[.,]\d+)?\s*(?:-\s*)?(?:inch(?:es)?|["″]|дюйм\p{L}*)\s+)?(?:apple\s+)?/u,'');
+ if(/^macbook\s+(?:air|pro)\b/i.test(deviceName)&&!/^macbook\s+(?:air|pro)\b[^:;,]*\b(?:case|cover|folio|sleeve|skin)\b/i.test(deviceName))return 'MacBook';
+ if(/^(?:apple\s+)?tv(?:\s+4k|\s+hd|$)/i.test(n.trim())&&!/\b(?:remote|case|cover|mount)\b/i.test(n.trim().split(/[:,;]/)[0]))return 'Apple TV';
+ if(/\b(case|cover|folio|keyboard|mouse|trackpad|pencil|charger|adapter|cable|strap|band|wallet|magsafe|smart connector|sleeve)\b|чохол|клавіатур|мишк|олівець|заряд|кабел|ремінець/i.test(n))return 'Аксесуари';
+ if(/iphone/i.test(n))return 'iPhone';
+ if(/ipad/i.test(n))return 'iPad';
+ if(/macbook/i.test(n))return 'MacBook';
+ if(/apple\s*watch|watch\s*(series|ultra|se)/i.test(n))return 'Apple Watch';
+ if(/imac|\bmac\b|studio\s*display|pro\s*display/i.test(n))return 'Mac';
+ if(/airpods/i.test(n))return 'AirPods';
+ if(/\bapple\s*tv\b/i.test(n))return 'Apple TV';
+ return 'Інші позиції';
+}
+// Скорочення лише для показу в інформаційному списку. Повні дані не змінюються.
+// Apple Watch: скорочення тільки для інформаційного списку, без характеристик ремінця.
+function promoDisplayWatch(model){
+ const original=String(model||'');
+ const n=original.replace(/[‐‑‒–—−]/g,'-').replace(/\s+/g,' ').trim();
+ const family=n.match(/^(?:Apple\s*)?Watch\s*(Series|SE|Ultra)\s*(\d{1,2})?/i);
+ if(!family)return original;
+ const label='Apple Watch '+({series:'Series',se:'SE',ultra:'Ultra'}[family[1].toLowerCase()])+(family[2]?' '+family[2]:'');
+ const tail=n.slice(family[0].length);
+ // У прайсі слова можуть бути склеєні: 12Black Aluminium42mmBlack Sport BandS/M.
+ const size=tail.match(/(\d{2})\s*(?:mm|мм)/i);
+ const material=tail.match(/aluminium|aluminum|titanium|stainless\s*steel|ceramic|алюміній|алюмінієв\p{L}*|титан(?:ов\p{L}*)?|нержавіюча\s*сталь|кераміка/iu);
+ let caseText='';
+ if(material){
+  // Колір корпусу шукаємо перед матеріалом; колір ремінця після матеріалу/розміру не використовуємо.
+  caseText=tail.slice(0,material.index);
+ }else if(size){
+  caseText=tail.slice(0,size.index);
+ }else{
+  const explicit=tail.match(/^(.*?)(?:\bcase\b|корпус)/iu);
+  if(explicit)caseText=explicit[1];
+ }
+ const colors=['Jet Black','Space Black','Space Grey','Space Gray','Light Gold','Rose Gold','Natural Titanium','Natural','Slate','Starlight','Midnight','Silver','Gold','Black','White','Blue','Red','Pink','Green','Graphite','Desert','Dark Grey','Dark Gray','Natural Silver','Космічний чорний','Космічний сірий','Чорний','Сріблястий','Срібний','Золотий','Рожевий','Синій','Білий','Природний','Темна ніч','Зіркове сяйво'];
+ // Підтримуємо відсутність пробілу після номера серії або перед матеріалом.
+ caseText=caseText.replace(/\d{2}\s*(?:mm|мм)/gi,' ');
+ const color=colors.sort((a,b)=>b.length-a.length).find(c=>new RegExp('(?:^|[^\\p{L}])'+c.replace(/ /g,'\\s*')+'(?=$|[^\\p{L}])','iu').test(caseText));
+ const mat=material?material[0].replace(/^aluminum$/i,'Aluminium').replace(/^aluminium$/i,'Aluminium').replace(/^titanium$/i,'Titanium').replace(/^stainless\s*steel$/i,'Stainless Steel').replace(/^ceramic$/i,'Ceramic'):'';
+ // Тип підключення — тільки явно зазначений у назві; не визначаємо за моделлю.
+ const network=/GPS\s*(?:\+|&|and|\/|\s)\s*Cellular|\bCellular\b/i.test(tail)?'GPS + Cellular':/GPS/i.test(tail)?'GPS':'';
+ return [label,color&&color.toLowerCase()==='natural titanium'&&mat.toLowerCase()==='titanium'?'Natural':color,mat,size?size[1]+' mm':'',network].filter(Boolean).join(' ');
+}
+// MacBook: «MacBook Air 15″ · M5 · 16 GB RAM · 512 GB SSD». CPU/GPU — лише з opts.cores
+// (коли без них дві картки з різними цінами мали б однакову назву).
+function promoDisplayModel(model,opts){
+ const original=String(model||'');
+ if(promoDisplayCategory(original)==='Apple Watch')return promoDisplayWatch(original);
+ if(promoDisplayCategory(original)!=='MacBook')return original;
+ const n=original.replace(/[‐‑‒–—−]/g,'-').replace(/\s+/g,' ').trim();
+ const family=n.match(/\bMacBook\s+(Air|Pro)\b/i);
+ if(!family)return original;
+ const size=n.match(/\b(1[3-6](?:[.,]\d+)?)\s*(?:-\s*)?(?:inch(?:es)?\b|["″]|дюйм[а-яіїєґ]*)/i)||n.slice(family.index+family[0].length).match(/^\s*\(?\s*(1[3-6](?:[.,]\d+)?)(?=\s|[,):]|$)/i);
+ const chip=n.match(/\bM\d{1,2}(?:\s+(?:Pro|Max|Ultra))?\b/i);
+ const parts=['MacBook '+(family[1].toLowerCase()==='air'?'Air':'Pro')+(size?' '+size[1].replace(',','.')+'″':'')];
+ if(chip)parts.push(chip[0].toUpperCase().replace(/ PRO$/,' Pro').replace(/ MAX$/,' Max').replace(/ ULTRA$/,' Ultra'));
+ const core=(name,uk)=>{
+  const m=n.match(new RegExp('\\b(\\d{1,2})\\s*(?:-?\\s*cores?|C|ядер|ядра|ядро)?\\s*(?:'+name+'\\b|'+uk+')','i'))||n.match(new RegExp('(?:\\b'+name+'\\b|'+uk+')\\s*[:=]?\\s*(\\d{1,2})\\s*(?:-?\\s*cores?|C|ядер|ядра|ядро)?','i'));
+  return m?m[1]:'';
+ };
+ const cpu=core('CPU','ЦП'),gpu=core('GPU','ГП');
+ if(opts&&opts.cores){if(cpu)parts.push(cpu+'-core CPU');if(gpu)parts.push(gpu+'-core GPU')}
+ // Ємність шукаємо в усій назві: «16-core Neural Engine» стоїть ПЕРЕД RAM/SSD
+ // і раніше обрізав назву. Порти й адаптери не містять GB/TB.
+ const spec=n;
+ const capacities=[...spec.matchAll(/\b(\d+(?:[.,]\d+)?)\s*(GB|TB|ГБ|ТБ)(?![\p{L}\p{N}])/giu)].map(m=>({value:m[1].replace(',','.'),unit:/^(?:TB|ТБ)$/i.test(m[2])?'TB':'GB',index:m.index,end:m.index+m[0].length}));
+ const marked=(after,before)=>capacities.find(c=>after.test(spec.slice(c.end))||before.test(spec.slice(0,c.index)));
+ let ram=marked(/^\s*(?:RAM\b|unified memory\b|оперативн|об[’']?єднан)/i,/(?:\bRAM|unified memory|оперативна пам[’']?ять|об[’']?єднана пам[’']?ять)\s*[:=]?\s*$/i);
+ let ssd=marked(/^\s*(?:SSD\b|storage\b|накопичувач)/i,/(?:\bSSD|storage|накопичувач)\s*[:=]?\s*$/i);
+ if(!ram)ram=capacities.find(c=>c!==ssd&&c.unit==='GB'&&Number(c.value)>=4&&Number(c.value)<=192);
+ if(!ssd)ssd=capacities.find(c=>c!==ram&&(c.unit==='TB'||Number(c.value)>=128));
+ if(ram)parts.push(ram.value+' '+ram.unit+' RAM');if(ssd)parts.push(ssd.value+' '+ssd.unit+' SSD');
+ const colors=['Space Black','Space Gray','Space Grey','Sky Blue','Rose Gold','Midnight','Starlight','Silver','Gold','Space Grey','Midnight Black','Сріблястий','Срібний','Космічний чорний','Космічний сірий','Сірий космос','Небесно-блакитний','Темна ніч','Зіркове сяйво','Золотий'];
+ const color=colors.sort((a,b)=>b.length-a.length).find(c=>new RegExp('(?:^|[^\\p{L}])'+c+'(?=$|[^\\p{L}])','iu').test(n));
+ if(color)parts.push(color);
+ return parts.join(' · ');
+}
+
+// ---------- Етап 1: картки промопозицій ----------
+const openCategories=new Set();
+let promoOnlyPending=false;
+let chosenOffer=null;
+// Мініатюри з кнопкою × (спільні для карток промо та блоку А5).
+function thumbsHtml(photos,attrs){
+ if(!photos.length)return '';
+ const locked=!!state.reportId;
+ return `<div class="thumbs">${photos.map((f,j)=>{const c=promoPrecheckCache.get(f);const bad=c&&c.status!=='ok';return `<div class="thumb ${bad?'bad':''}" ${bad?`title="${esc(c.reason||'')}"`:''}><img src="${preview(f)}" alt="Фото ${j+1}">${locked?'':`<button type="button" data-act="del" ${attrs} data-p="${j}" aria-label="Видалити фото">×</button>`}</div>`}).join('')}</div>`;
+}
+function offerCardHtml(o,i){
+ const m=state.offerMarks[offerKey(o)],photos=m?.photos||[],absent=!!m?.absent,locked=!!state.reportId;
+ const mismatch=cardPhotoMismatch(o);
+ const cls=absent?'absent':mismatch?'warn':photos.length?'done':'';
+ const badge=absent?'<span class="badge no">🚫 Відсутній</span>':mismatch?'<span class="badge">⚠️ Перевірте фото</span>':photos.length?`<span class="badge ok">✓ ${photos.length} фото</span>`:'<span class="req">* обов’язково</span>';
+ const warn=mismatch?`<div class="warn-box">⚠️ <b>На фото не знайдено цей товар</b><br>(розпізнано: ${esc(mismatch.join('; '))})<br>Перевірте фото або зробіть нове. Якщо товару немає в магазині — видаліть фото й натисніть «Товар відсутній».</div>`:'';
+ let actions='';
+ if(!locked){
+  if(absent)actions=`<div class="offer-actions"><button type="button" data-act="undo" data-i="${i}">↩ Скасувати «Товар відсутній»</button></div>`;
+  else if(photos.length)actions=photos.length>=MAX_PHOTOS_PER_OFFER?'':`<div class="offer-actions"><button type="button" data-act="cam" data-i="${i}">📷 Ще фото</button><button type="button" data-act="gal" data-i="${i}">⬆️ Завантажити фото</button></div>`;
+  else actions=`<div class="offer-actions three"><button type="button" class="cam" data-act="cam" data-i="${i}"><span class="ic">📷</span><span>Зробити<br>фото</span></button><button type="button" data-act="gal" data-i="${i}"><span class="ic">⬆️</span><span>Завантажити<br>фото</span></button><button type="button" data-act="absent" data-i="${i}"><span class="ic">🚫</span><span>Товар<br>відсутній</span></button></div>`;
+ }
+ return `<div class="promo-offer ${cls}"><div class="offer-head"><strong>${esc(o.name)}</strong>${badge}</div>${o.rows?`${o.rows.map(r=>`<div class="promo-price">${esc(r.text)} — <b>${esc(priceFormat.format(r.promoPrice))} грн</b></div>${o.mixedPeriod?`<div class="muted">Період: ${esc(r.period||'—')}</div>`:''}`).join('')}${o.mixedPeriod?'':`<div class="muted">Період: ${esc(o.period||'—')}</div>`}<div class="muted">${esc(o.hint||'Сфотографуйте цінник так, щоб було видно всю таблицю цін.')}</div>`:`<div class="promo-price">Промоціна: <b>${esc(priceFormat.format(o.promoPrice))} грн</b></div><div class="muted">Період: ${esc(o.period||'—')}</div>`}${thumbsHtml(photos,`data-i="${i}"`)}${warn}${actions}</div>`;
+}
+function renderPromoGroups(){
+ const list=document.getElementById('currentPromoList');if(!list)return;
+ const query=currentPromo.query.trim().toLowerCase();
+ const allItems=promoItems();
+ const rows=allItems.map((o,i)=>({o,i})).filter(({o})=>(!query||[o.model,o.name,o.partNumber,promoDisplayCategory(o.model),...(o.rows||[]).map(r=>r.model)].some(v=>String(v||'').toLowerCase().includes(query)))&&(!promoOnlyPending||!offerResolved(o)));
+ list.innerHTML=PROMO_CATEGORIES.map(category=>{
+  const items=rows.filter(r=>promoDisplayCategory(r.o.model)===category);
+  if(!items.length)return '';
+  const all=allItems.filter(o=>promoDisplayCategory(o.model)===category);
+  const done=all.filter(offerResolved).length,complete=done===all.length;
+  const open=query||promoOnlyPending||openCategories.has(category);
+  return `<details class="promo-category" data-cat="${esc(category)}" ${open?'open':''}><summary>${esc(category)} <span class="muted ${complete?'complete':''}">${complete?'✓ ':''}${done} / ${all.length}</span></summary>${items.map(r=>offerCardHtml(r.o,r.i)).join('')}</details>`;
+ }).join('')||`<p class="muted">${promoOnlyPending&&!query?'Усі позиції закрито ✓':'Позицій не знайдено.'}</p>`;
+}
+function updatePromoProgress(){
+ const {total,done}=promoProgress();
+ const text=document.getElementById('promoProgressText'),count=document.getElementById('promoProgressCount'),bar=document.getElementById('promoBar'),next=document.getElementById('next');
+ if(text)text.textContent=done===total?'Усі позиції закрито ✓':`Залишилось закрити: ${total-done}`;
+ if(count)count.textContent=`${done} / ${total}`;
+ if(bar)bar.style.width=(total?Math.round(done/total*100):100)+'%';
+ if(next){const ok=promoAllResolved();next.disabled=!ok;next.textContent=ok||currentPromo.status!=='ready'?'Далі →':`Залишилось: ${total-done}`}
+}
+function refreshPromo(){renderPromoGroups();updatePromoProgress();scheduleDraftSave()}
+function onPromoListClick(e){
+ const b=e.target.closest('button[data-act]');if(!b||state.reportId)return;
+ const i=+b.dataset.i,o=promoItems()[i];if(!o)return;
+ const m=offerMark(o),act=b.dataset.act;
+ if(act==='cam'||act==='gal'){
+  if(m.photos.length>=MAX_PHOTOS_PER_OFFER){alert(`Для однієї позиції можна додати до ${MAX_PHOTOS_PER_OFFER} фото.`);return}
+  chosenOffer=i;document.getElementById(act==='cam'?'offerCamera':'offerGallery').click();return;
+ }
+ if(act==='absent')m.absent=true;
+ else if(act==='undo')m.absent=false;
+ else if(act==='del'){const f=m.photos[+b.dataset.p];if(!f)return;m.photos.splice(+b.dataset.p,1);dropFile(f)}
+ refreshPromo();
+}
+function onOfferFiles(e){
+ const picked=[...(e.target.files||[])];e.target.value='';
+ const i=chosenOffer;chosenOffer=null;
+ if(state.reportId||i===null)return;
+ const o=promoItems()[i];if(!o)return;
+ const m=offerMark(o);let skipped=0;
+ for(const raw of picked){
+  if(!raw.type.startsWith('image/'))continue;
+  if(m.photos.length>=MAX_PHOTOS_PER_OFFER){skipped++;continue}
+  const f=canonicalFile('price',raw);
+  if(m.photos.includes(f))continue;
+  if(!fileInUse(f)&&pricePhotoEntries().length>=MAX_PRICE_PHOTOS){alert(`У звіті може бути не більше ${MAX_PRICE_PHOTOS} фото цінників.`);break}
+  m.photos.push(f);
+ }
+ if(m.photos.length)m.absent=false;
+ if(skipped)alert(`Для однієї позиції можна додати до ${MAX_PHOTOS_PER_OFFER} фото. Зайві фото не додано.`);
+ refreshPromo();
+}
+function renderCurrentPromo(){
+ const ready=currentPromo.status==='ready';
+ const loading=currentPromo.status==='loading';
+ let content;
+ if(ready){
+  content=currentPromo.warnings.map(w=>`<p class="hint" role="status">${esc(w)}</p>`).join('')+(currentPromo.offers.length?`<div class="promo-progress"><span id="promoProgressText"></span><span class="muted" id="promoProgressCount"></span></div><div class="progress-bar"><span id="promoBar"></span></div><div class="promo-list" id="currentPromoList"></div>`:`<p class="muted">${currentPromo.warnings.length?'У доступних даних актуальних промопозицій не знайдено.':'На сьогодні актуальних промопозицій немає. Можна перейти до наступного етапу.'}</p>`);
+ }else if(loading){
+  content='<p class="muted" role="status">Завантажуємо актуальні промо…</p>';
+ }else{
+  content=`<p class="directory-error" role="alert">${esc(currentPromo.error||'Перелік ще не завантажено.')}</p><button id="promoRetry">Повторити завантаження</button>`;
+ }
+ root.innerHTML=`<section class="card"><div class="step">ЕТАП 1 ІЗ 2</div><h2>Промопозиції</h2><p class="muted">Станом на ${esc(currentPromo.date||promoKyivDate())}</p><p>Для кожної позиції зробіть фото цінника або позначте «Товар відсутній». Перейти далі можна, коли закрито всі позиції.</p>${content}</section><input class="fileSelect" id="offerCamera" type="file" accept="image/*" capture="environment"><input class="fileSelect" id="offerGallery" type="file" accept="image/*" multiple><div class="footer actions"><button id="back" ${state.reportId?'disabled':''}>← Назад</button><button class="primary" id="next" disabled>Далі →</button></div>`;
+ document.getElementById('back').onclick=()=>{if(state.reportId)return;backToStart()};
+ document.getElementById('next').onclick=()=>{if(!promoAllResolved())return;state.screen='steps';render()};
+ const retry=document.getElementById('promoRetry');if(retry)retry.onclick=loadCurrentPromo;
+ const search=document.getElementById('currentPromoSearch');if(search)search.oninput=()=>{currentPromo.query=search.value;renderPromoGroups()};
+ const pending=document.getElementById('onlyPending');if(pending)pending.onchange=()=>{promoOnlyPending=pending.checked;renderPromoGroups()};
+ const list=document.getElementById('currentPromoList');
+ if(list){
+  list.onclick=onPromoListClick;
+  // toggle не спливає, тому слухаємо у фазі перехоплення.
+  list.addEventListener('toggle',e=>{const d=e.target;if(!d.dataset||!d.dataset.cat||currentPromo.query.trim()||promoOnlyPending)return;if(d.open)openCategories.add(d.dataset.cat);else openCategories.delete(d.dataset.cat)},true);
+ }
+ document.getElementById('offerCamera').onchange=onOfferFiles;
+ document.getElementById('offerGallery').onchange=onOfferFiles;
+ refreshPromo();
+}
+async function loadCurrentPromo(){
+ if(currentPromo.status==='loading')return;
+ currentPromo.status='loading';currentPromo.error='';currentPromo.date='';currentPromo.offers=[];currentPromo.warnings=[];currentPromo.query='';
+ if(state.screen==='currentPromo')render();
+ try{
+  const initData=getInitData();if(!initData)throw new Error('Відкрийте додаток через кнопку Telegram-бота.');
+  const result=await apiPostPromo('/promo/current-offers',{initData},70000);
+  if(!Array.isArray(result.offers)||result.reportDate!==promoKyivDate())throw new Error('Дата переліку змінилася. Повторіть завантаження.');
+  if(result.offers.some(o=>!o||typeof o.model!=='string'||!Number.isFinite(o.promoPrice)))throw new Error('Некоректні дані промопозицій.');
+  currentPromo.date=result.reportDate;currentPromo.offers=result.offers;currentPromo.warnings=Array.isArray(result.warnings)?result.warnings.filter(w=>typeof w==='string'):[];currentPromo.status='ready';
+ }catch(error){currentPromo.status='error';currentPromo.error=error.message||'Не вдалося завантажити промо.'}
+ finally{if(state.screen==='currentPromo')render()}
+}
+function aiReportDate(){
+ return state.reportDate || promoKyivDate();
+}
+function parseAiDate(value,reportYear){
+ if(value==null||String(value).trim()==='')return {date:null,missing:true};
+ const text=String(value).trim();
+ const m=text.match(/^(\d{1,2})[.\/-](\d{1,2})(?:[.\/-](\d{4}))?\.?$/);
+ if(!m)return {date:null,missing:false};
+ const day=Number(m[1]),month=Number(m[2]),year=m[3]?Number(m[3]):reportYear;
+ const d=new Date(Date.UTC(year,month-1,day));
+ if(d.getUTCFullYear()!==year||d.getUTCMonth()!==month-1||d.getUTCDate()!==day)return {date:null,missing:false};
+ return {date:d,missing:false,yearExplicit:!!m[3]};
+}
+function checkAiA5(item,dateText){
+ const m=dateText.match(/^(\d{2})\.(\d{2})\.(\d{4})$/);
+ if(!m)return 'Потрібна ручна перевірка: дата звіту невідома';
+ const report=new Date(Date.UTC(+m[3],+m[2]-1,+m[1]));
+ const start=parseAiDate(item.startDate,+m[3]);
+ const end=parseAiDate(item.endDate,+m[3]);
+ if(!start.date&&!end.date)return 'Потрібна ручна перевірка: дату акції не розпізнано';
+ if((!start.missing&&!start.date)||(!end.missing&&!end.date))return 'Потрібна ручна перевірка: некоректна дата';
+ if(String(item.confidence||'').toLowerCase()!=='high')return 'Потрібна ручна перевірка: дані на фото розпізнано неоднозначно';
+ // Без явно вказаного року перехід грудень/січень неоднозначний.
+ if(start.date&&end.date&&start.date>end.date)return 'Потрібна ручна перевірка: неоднозначний період';
+ if(start.date&&report<start.date)return 'Неактуальна — акція ще не почалася. Приберіть або замініть А5';
+ if(end.date&&report>end.date)return 'Неактуальна — термін акції минув. Приберіть або замініть А5';
+ return 'Актуальна';
+}
+// У тесті та у звіті фото передаються Gemini парами в межах однієї категорії.
+async function analyzePromoGroup(group,initData){
+ const images=[];
+ for(const photo of group){
+  const prepared=await preparePhoto(photo.file,photo.step);
+  if(prepared.size>8*1024*1024)throw new Error('Фото перевищує ліміт аналізу');
+  images.push({mimeType:prepared.type||'image/jpeg',base64Data:await fileToBase64Promo(prepared)});
+ }
+ // Worker приймає до 12 МБ JSON. Великі пари безпечно перевіряємо по одному.
+ const totalBase64=images.reduce((n,x)=>n+x.base64Data.length,0);
+ if(images.length===2 && totalBase64>10800000){
+  const left=await analyzePromoGroup([group[0]],initData);
+  const right=await analyzePromoGroup([group[1]],initData);
+  return [{photo:group[0],items:left[0].items,usage:left[0].usage},{photo:group[1],items:right[0].items,usage:right[0].usage}];
+ }
+ const callId=newId();
+ let answer;
+ try{
+  answer=await apiPostPromo('/promo/ai-test',{
+   initData,photoCategory:group[0].step===1?'a5_graphic':'price_tag',images
+  },59000);
+  recordGeminiUsage(callId,answer);
+ }catch(error){
+  recordGeminiUsage(callId,error.usageInfo||null,true);
+  throw error;
+ }
+ if(!Array.isArray(answer.results)||answer.results.length!==group.length)throw new Error('Не вдалося повністю перевірити фотографії');
+ return group.map((photo,i)=>({photo,items:answer.results[i].items, warnings:answer.results[i].warnings||[],usage:i===0?answer.usage:null}));
+}
+// Накопичуємо підтверджені токени кожного звернення до Gemini,
+// навіть якщо фотографію згодом замінено.
+function recordGeminiUsage(callId, response, failed=false){
+ if(recordedGeminiCalls.has(callId))return;
+ recordedGeminiCalls.add(callId);
+ const usage=response?.usageAllAttempts||response?.usage||{};
+ const count=Number.isSafeInteger(response?.attempts)?response.attempts:1;
+ const reported=Number.isSafeInteger(response?.usageReports)?response.usageReports:(response?.usage?1:0);
+ const totals=state.tokenUsage;
+ for(const field of ['inputTokens','outputTokens','thinkingTokens','totalTokens']){
+  const value=usage[field];
+  if(Number.isSafeInteger(value)&&value>=0)totals[field]+=value;
+ }
+ totals.apiRequests+=count;
+ totals.retries+=Math.max(0,count-1);
+ if(reported<count||failed&&reported===0||!response)totals.incomplete=true;
+}
+
+function promoGroups(photos){
+ const result=[];
+ for(const step of [1,2]){
+  const group=photos.filter(p=>p.step===step);
+  for(let i=0;i<group.length;i+=2)result.push(group.slice(i,i+2));
+ }
+ return result;
+}
+// Усі фото звіту: спочатку А5 (step 1), потім унікальні фото цінників (step 2).
+function currentPromoPhotos(){
+ const a5=[...new Set(state.photos[0].filter(Boolean))].map((file,i)=>({file,step:1,number:i+1,label:'Графіка А5'}));
+ return [...a5,...pricePhotoEntries()];
+}
+function photoTitle(p){return p.step===1?`А5, фото №${p.number}`:`Цінник «${p.label}»`}
+function promoPhotoReadability(photo,items){
+ if(!Array.isArray(items)||!items.length)return 'Не вдалося розпізнати дані на фото';
+ if(photo.step===2){
+  for(const item of items){
+   if(!String(item.model||'').trim())return 'Не вдалося прочитати модель товару';
+   if(!Number.isFinite(Number(item.priceUah))||Number(item.priceUah)<=0)return 'Не вдалося прочитати ціну';
+   if(String(item.confidence||'').toLowerCase()==='low')return 'Деякі дані нечіткі: '+String(item.note||'перезніміть цінник');
+  }
+ }else{
+  // А5 необов'язкова. Якщо додана, дата має бути розбірливою для перевірки.
+  if(items.some(x=>!x.startDate&&!x.endDate))return 'Не вдалося прочитати період дії А5';
+ }
+ return '';
+}
+function allPromoPhotosReady(){
+ const photos=currentPromoPhotos();
+ return promoAllResolved()&&(photos.length>0||absentOffers().length>0)&&photos.every(p=>promoPrecheckCache.get(p.file)?.status==='ok')&&!photoMismatches().length;
+}
+async function testAllPromoPhotos(){
+ if(promoChecking||state.uploading)return;
+ const initData=getInitData();
+ if(!initData){alert('Відкрийте застосунок через Telegram-бота.');return}
+ const photos=currentPromoPhotos();
+ const pending=photos.filter(p=>promoPrecheckCache.get(p.file)?.status!=='ok');
+ const result=document.getElementById('aiResult');
+ promoChecking=true;
+ if(result)result.hidden=false;
+ const lines=[];const tokens={input:0,output:0,total:0};
+ try{
+  const groups=promoGroups(pending);
+  for(let i=0;i<groups.length;i++){
+   const group=groups[i];
+   if(result)result.textContent=`Триває перевірка фотографій… ${i+1} із ${groups.length}`;
+   // Як раніше: одна спроба на групу, без автоповтору.
+   // Наступне натискання «Перевірити» відправляє лише фото, що не пройшли.
+   const rows=[];let lastError=null,limitReached=false;
+   try{rows.push(...await analyzePromoGroup(group,initData))}
+   catch(e){lastError=e;if(e.status===429)limitReached=true}
+   for(const row of rows){
+    const reason=promoPhotoReadability(row.photo,row.items);
+    promoPrecheckCache.set(row.photo.file,{status:reason?'replace':'ok',reason,items:row.items});
+    if(row.usage){tokens.input+=row.usage.inputTokens||0;tokens.output+=row.usage.outputTokens||0;tokens.total+=row.usage.totalTokens||0}
+   }
+   const why=lastError&&lastError.message?` (${lastError.message})`:'';
+   for(const p of group)if(!rows.some(r=>r.photo.file===p.file))promoPrecheckCache.set(p.file,{status:'error',reason:'Не вдалося перевірити фотографію'+why});
+   if(limitReached)break;
+  }
+ }finally{
+  promoChecking=false;
+  for(const p of currentPromoPhotos()){
+   const r=promoPrecheckCache.get(p.file);
+   const title=photoTitle(p);
+   lines.push(r?.status==='ok'?`✓ ${title}: читається`:
+    r?.status==='replace'?`✕ ${title}: ${r.reason}. Замініть фото (${p.step===1?'етап «Графіка А5»':'етап «Промопозиції», картка позначена червоною рамкою'}).`:
+    `! ${title}: ${r?.reason||'Ще не перевірено'}. Натисніть «Перевірити фотографії» ще раз.`);
+  }
+  if(!lines.length)lines.push('Фотографій немає: усі позиції позначено як відсутні.');
+  // На фото картки не знайдено її товар — блокує надсилання.
+  const mismatches=photoMismatches();
+  const warnHtml=mismatches.map(x=>`<div class="warn-box">⚠️ Картка «<b>${esc(x.o.name)}</b>»<br><b>На фото не знайдено цей товар</b><br>(розпізнано: ${esc(x.seen.join('; '))})<br>Перевірте фото або зробіть нове.</div>`).join('');
+  const finalLine=allPromoPhotosReady()?'Можна надсилати звіт.':mismatches.length?'<b>Звіт не можна надіслати.</b> Виправте помилки, вказані вище.':'Перевірте фотографії з позначками та повторіть перевірку.';
+  render();
+  const output=document.getElementById('aiResult');
+  if(output){output.hidden=false;output.innerHTML=lines.map(esc).join('<br><br>')+warnHtml+'<br><br>'+finalLine}
+ }
+}
+
 // Параметри якості. 0.90 — якість JPEG, а не зменшення розміру на 90%.
 const PHOTO_MAX_WIDTH=3024;
 const PHOTO_MAX_HEIGHT=2268;
@@ -479,7 +753,7 @@ async function preparePhoto(file,step){
       ctx.imageSmoothingQuality='high';
       ctx.drawImage(bitmap,0,0,width,height);
       const blob=await new Promise((resolve,reject)=>canvas.toBlob(
-        result=>result?resolve(result):reject(new Error('Не вдалося підготувати JPEG')),
+        result=>result?resolve(result):reject(new Error('Не вдалося підготувати фотографію')),
         'image/jpeg',PHOTO_JPEG_QUALITY
       ));
       canvas.width=0;canvas.height=0;
@@ -498,245 +772,468 @@ async function preparePhoto(file,step){
   return task;
 }
 
-async function apiPost(path,payload,timeoutMs=55000){
-  const controller=new AbortController();
-  const timer=setTimeout(()=>controller.abort(),timeoutMs);
-  try{
-    const response=await fetch(API_URL+path,{
-      method:'POST',headers:{'Content-Type':'application/json'},
-      body:JSON.stringify(payload),signal:controller.signal
-    });
-    let data;
-    try{data=await response.json()}
-    catch{throw Object.assign(new Error('Сервер повернув некоректну відповідь'),{retryable:response.status>=500})}
-    if(!response.ok||!data.success){
-      throw Object.assign(new Error(data.error||`Помилка сервера (${response.status})`),{
-        retryable:data.retryable===true||response.status===429||response.status>=500,
-        status:response.status
-      });
-    }
-    return data;
-  }catch(error){
-    if(error.name==='AbortError')throw Object.assign(new Error('Час очікування відповіді минув'),{retryable:true});
-    if(error instanceof TypeError)throw Object.assign(new Error('Помилка мережі'),{retryable:true});
-    throw error;
-  }finally{clearTimeout(timer)}
-}
 
-// Унікальний ID залишається тим самим під час усіх повторів конкретного файлу.
-const uploadedFiles=new Map();
-const uploadIdentifiers=new Map();
-let reportDateForUpload=null;
-// Один ID для всього фотозвіту, незмінний під час повторних спроб.
-let reportIdForUpload=null;
-let uploadInProgress=false;
-// Обмежуємо навантаження на Apps Script. Після тестів параметр можна змінити.
+function getInitData(){return window.Telegram?.WebApp?.initData||''}
+function reportDate(){const d=new Date();return `${String(d.getDate()).padStart(2,'0')}.${String(d.getMonth()+1).padStart(2,'0')}.${d.getFullYear()}`}
+function newId(){return crypto.randomUUID().replace(/-/g,'')}
+function base64(file){return new Promise((resolve,reject)=>{const r=new FileReader();r.onerror=()=>reject(Error('Не вдалося прочитати фото'));r.onload=()=>resolve(String(r.result).split(',')[1]);r.readAsDataURL(file)})}
+async function requestPromo(path,data){
+ const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),60000);
+ try{
+  const r=await fetch(API_URL+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({initData:getInitData(),...data}),signal:controller.signal});
+  const j=await r.json();if(!r.ok||j.success!==true)throw Error(j.error||'Сервер не підтвердив операцію');return j;
+ }finally{clearTimeout(timer)}
+}
 const PARALLEL_UPLOADS=2;
 const MAX_ATTEMPTS=3;
 const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+const uploadedFiles=new Map();
+const uploadIdentifiers=new Map();
 function uploadIdFor(key,file){
-  const saved=uploadIdentifiers.get(key);
-  if(saved&&saved.file===file)return saved.id;
-  const id=crypto.randomUUID().replace(/-/g,'');
-  uploadIdentifiers.set(key,{file,id});
-  uploadedFiles.delete(key);
-  return id;
+ const saved=uploadIdentifiers.get(key);
+ if(saved&&saved.file===file)return saved.id;
+ const id=newId();uploadIdentifiers.set(key,{file,id});uploadedFiles.delete(key);return id;
+}
+// Назва файлу на Google Drive містить модель — так простіше перевіряти вручну.
+function driveFileName(item,ext){
+ if(item.step===1)return 'Promo_A5_'+item.number+'.'+ext;
+ const model=String(item.label||'').replace(/\s*\(\+\d+\)$/,'').replace(/[^\p{L}\p{N} _.()-]/gu,' ').replace(/\s+/g,' ').trim().slice(0,70);
+ return 'Price_Tag_'+String(item.number).padStart(2,'0')+(model?'_'+model:'')+'.'+ext;
 }
 async function sendReport(){
-  const button=document.getElementById('sendReport');
-  const status=document.getElementById('sendStatus');
-  const back=document.getElementById('backReview');
-  if(!button||uploadInProgress)return;
-  const initData=window.Telegram?.WebApp?.initData||'';
-  if(!initData){status.textContent='Відкрийте фотозвіт через кнопку в Telegram.';return}
-  const files=state.photos.flatMap((group,i)=>
-    group.map((file,j)=>file?{file,step:i+1,number:j+1,key:`${i+1}:${j+1}`}:null).filter(Boolean)
-  );
-  if(!files.length){status.textContent='Спочатку додайте фотографії.';return}
-  uploadInProgress=true;
-  button.disabled=true;back.disabled=true;
-  root.querySelectorAll('[data-edit]').forEach(b=>b.disabled=true);
-  try{
-    status.textContent='Перевірка Telegram…';
-    await apiPost('/auth',{initData},15000);
-    if(!reportDateForUpload){
-      reportDateForUpload=new Intl.DateTimeFormat('uk-UA',{
-        timeZone:'Europe/Kyiv',day:'2-digit',month:'2-digit',year:'numeric'
-      }).format(new Date());
-    }
-    if(!reportIdForUpload){
-      reportIdForUpload=crypto.randomUUID().replace(/-/g,'');
-    }
-    // Ідентифікатори створюються до початку відправлення, а не при кожній спробі.
-    files.forEach(item=>{item.uploadId=uploadIdFor(item.key,item.file)});
-    const pending=files.filter(item=>uploadedFiles.get(item.key)!==item.file);
-    let completed=files.length-pending.length;
-    let nextIndex=0;
-    const errors=[];
-    const updateStatus=(message='')=>{
-      status.textContent=`Збережено ${completed} із ${files.length} фото. До ${PARALLEL_UPLOADS} одночасних завантажень. ${message}`;
-    };
-    updateStatus('Не закривайте Telegram.');
-    async function uploadWorker(){
-      while(nextIndex<pending.length){
-        const item=pending[nextIndex++];
-        const {file,step,number,key,uploadId}=item;
-        const ext=(file.name.split('.').pop()||'jpg').replace(/[^a-zA-Z0-9]/g,'').slice(0,8)||'jpg';
-        const fileName=`Етап_${step}_Фото_${number}.${ext}`;
-        let lastError;
-        try{
-          const prepared=await preparePhoto(file,step);
-          if(prepared.size>8*1024*1024||4*Math.ceil(prepared.size/3)>11000000){
-            throw new Error('Файл перевищує ліміт передавання (близько 7,8 МБ)');
-          }
-          const base64Data=await fileToBase64(prepared);
-          const uploadFileName=prepared===file?fileName:`Етап_${step}_Фото_${number}.jpg`;
-          for(let attempt=1;attempt<=MAX_ATTEMPTS;attempt++){
-            try{
-              await apiPost('/upload',{
-                initData,storeName:label(state.store),reportDate:reportDateForUpload,
-                fileName:uploadFileName,mimeType:prepared.type||'image/jpeg',uploadId,base64Data
-              });
-              uploadedFiles.set(key,file);
-              completed++;
-              updateStatus('Не закривайте Telegram.');
-              lastError=null;
-              break;
-            }catch(error){
-              lastError=error;
-              if(!error.retryable||attempt===MAX_ATTEMPTS)break;
-              updateStatus(`Повторна спроба для фото ${number} (етап ${step})…`);
-              await wait(1500*Math.pow(2,attempt-1)+Math.random()*800);
-            }
-          }
-        }catch(error){lastError=error}
-        if(lastError)errors.push(`Етап ${step}, фото ${number}: ${lastError.message}`);
-      }
-    }
-    await Promise.all(Array.from({length:Math.min(PARALLEL_UPLOADS,pending.length)},()=>uploadWorker()));
-    if(errors.length){
-      status.textContent=`Збережено ${completed} із ${files.length}. Не підтверджено ${errors.length} фото. ${errors[0]} Повторна спроба використовуватиме ті самі ідентифікатори. Не закривайте сторінку.`;
-      button.textContent='Повторити непідтверджені';
-    }else{
-      // Усі фото підтверджені Google Drive. Реєструємо один завершений звіт.
-      // При повторі використовуємо той самий reportId, щоб не збільшувати лічильник двічі.
-      status.textContent='Усі фотографії збережено. Реєструємо фотозвіт у Google Таблиці…';
+ if(state.uploading)return;
+ if(!allPromoPhotosReady()){alert('Спочатку перевірте читабельність усіх фотографій.');return;}
+ const initData=getInitData();
+ if(!initData){alert('Відкрийте додаток через кнопку Telegram-бота.');return}
+ const photos=currentPromoPhotos();
+ const a5Total=photos.filter(p=>p.step===1).length,priceTotal=photos.filter(p=>p.step===2).length;
+ if(!promoSelectionReady()||!promoAllResolved()||a5Total>MAX_A5_PHOTOS||priceTotal>MAX_PRICE_PHOTOS)return;
+ const files=photos.map(p=>({...p,key:p.step+':'+photoKey(p.file)}));
+ state.uploading=true;state.error='';state.screen='upload';
+ if(!state.reportId){state.reportId=newId();state.reportDate=promoKyivDate()}
+ try{
+  state.progress='Готуємо фотозвіт до надсилання…';render();
+  await apiPostPromo('/auth',{initData},15000);
+  files.forEach(item=>{item.uploadId=uploadIdFor(item.key,item.file)});
+  const pending=files.filter(item=>uploadedFiles.get(item.key)!==item.file);
+  let completed=files.length-pending.length,nextIndex=0;
+  const errors=[];
+  const progress=(message='')=>{state.progress=`Завантажено ${completed} із ${files.length} фотографій. ${message}`;render()};
+  progress('');
+  async function uploadWorker(){
+   while(nextIndex<pending.length){
+    const item=pending[nextIndex++];
+    const {file,step,key,uploadId}=item;
+    let lastError;
+    try{
+     const prepared=await preparePhoto(file,step);
+     if(prepared.size>8*1024*1024||4*Math.ceil(prepared.size/3)>11000000){throw new Error('Файл перевищує ліміт передавання (близько 7,8 МБ)')}
+     const base64Data=await fileToBase64Promo(prepared);
+     const ext=prepared.type==='image/png'?'png':prepared.type==='image/webp'?'webp':'jpg';
+     const fileName=driveFileName(item,ext);
+     for(let attempt=1;attempt<=MAX_ATTEMPTS;attempt++){
       try{
-        await apiPost('/complete',{
-          initData,
-          action:'completeReport',
-          reportId:reportIdForUpload,
-          apid:String(state.store.id),
-          storeName:label(state.store),
-          reportDate:reportDateForUpload,
-          employee:state.employee||undefined,
-          brandZone:state.zone||undefined,
-          tables:state.tables||undefined
-        });
-        state.screen='done';
-        render();
+       await apiPostPromo('/promo/upload',{initData,storeName:label(state.store),reportDate:state.reportDate,fileName,mimeType:prepared.type||'image/jpeg',uploadId,base64Data});
+       uploadedFiles.set(key,file);completed++;progress('');lastError=null;break;
       }catch(error){
-        status.textContent=`Усі ${files.length} фото збережено на Google Drive, але реєстрацію в таблиці не підтверджено: ${error.message}. Натисніть кнопку повторно. Фотографії не завантажуватимуться вдруге.`;
-        button.textContent='Повторити реєстрацію звіту';
+       lastError=error;
+       if(!error.retryable||attempt===MAX_ATTEMPTS)break;
+       progress(`Повторюємо надсилання: ${photoTitle(item)}…`);
+       await wait(1500*Math.pow(2,attempt-1)+Math.random()*800);
       }
-    }
-  }catch(error){
-    status.textContent=`Не вдалося виконати запит: ${error.message}`;
-  }finally{
-    uploadInProgress=false;
-    if(state.screen==='review'){
-      button.disabled=false;back.disabled=false;
-      root.querySelectorAll('[data-edit]').forEach(b=>b.disabled=false);
-    }
+     }
+    }catch(error){lastError=error}
+    if(lastError)errors.push(`${photoTitle(item)}: ${lastError.message}`);
+   }
   }
+  await Promise.all(Array.from({length:Math.min(PARALLEL_UPLOADS,pending.length)},()=>uploadWorker()));
+  if(errors.length){
+   console.error('Помилки фотографій:',errors);state.error=`Не вдалося підтвердити ${errors.length} фотографій. Натисніть «Повторити надсилання».`;
+   progress('');
+  }else{
+   state.progress='Усі фотографії завантажено. Зберігаємо фотозвіт…';render();
+   try{
+    const result=await apiPostPromo('/promo/complete',{initData,reportId:state.reportId,apid:String(state.store.id),storeName:label(state.store),reportDate:state.reportDate,employee:state.employee});
+     state.folderUrl=result.folderUrl||'';
+     state.progress='Перевіряємо фотографії…';render();
+     try{
+       state.analysisPayload=await collectPromoAnalysis(files,initData);
+       state.progress='Зберігаємо результати перевірки…';render();
+       await savePromoAnalysisPayload(initData);
+       state.analysisSaved=true;
+       state.analysisStatus='Перевірку завершено. Результати збережено.';
+     }catch(analysisError){
+       console.error('Помилка збереження результатів:',analysisError);state.analysisError='Фотозвіт збережено, але результати перевірки поки не підтверджено. Спробуйте повторити збереження.';
+       state.analysisStatus='Результати ще зберігаються. Повторно надсилати фотографії не потрібно.';
+     }
+     try{
+      state.progress='Завершуємо обробку звіту…';render();
+      await savePromoTokenUsagePayload(initData);
+     }catch(tokenError){
+      console.error('Помилка статистики:',tokenError);state.tokenUsageError='Звіт збережено, але завершення обробки не підтверджено. Спробуйте ще раз.';
+     }
+     state.screen='done';
+   }catch(error){console.error('Помилка реєстрації:',error);state.error='Фотографії завантажено, але завершення надсилання не підтверджено. Спробуйте ще раз — фотографії повторно не завантажуватимуться.'}
+  }
+ }catch(error){console.error('Помилка надсилання:',error);state.error='Не вдалося завершити надсилання. Перевірте з’єднання та спробуйте ще раз.'}
+ finally{state.uploading=false;render()}
+}
+// Аналіз запускається тільки ПІСЛЯ підтвердження збереження фотозвіту.
+async function collectPromoAnalysis(files,initData){
+ // НЕ викликаємо Gemini: використовуємо лише результати попередньої перевірки.
+ const payload={reportId:state.reportId,apid:String(state.store.id),reportDate:state.reportDate,
+  a5Items:[],priceItems:[],photoErrors:[],absentItems:absentOffers(),checkedA5Photos:0,checkedPricePhotos:0,
+  totalA5Photos:files.filter(x=>x.step===1).length,totalPricePhotos:files.filter(x=>x.step===2).length};
+ for(const photo of files){
+  const cached=promoPrecheckCache.get(photo.file);
+  if(!cached||cached.status!=='ok')throw new Error(`${photoTitle(photo)} не пройшло перевірку`);
+  const items=cached.items;
+  if(photo.step===1){
+   payload.checkedA5Photos++;
+   payload.a5Items.push(...items.map(x=>({model:x.model??null,startDate:x.startDate??null,endDate:x.endDate??null,confidence:x.confidence??'low',note:x.note??''})));
+  }else{
+   payload.checkedPricePhotos++;
+   payload.priceItems.push(...items.map(x=>({model:x.model??null,sizeMm:x.sizeMm??null,storageGb:x.storageGb??null,color:x.color??null,priceUah:x.priceUah??null,priceType:x.priceType??'unknown',confidence:x.confidence??'low',note:x.note??''})));
+  }
+ }
+ return payload;
 }
 
-function showStores(query){const q=query.trim().toLocaleLowerCase();const matches=STORES.filter(s=>label(s).toLocaleLowerCase().includes(q)).sort((a,b)=>label(a).localeCompare(label(b),'uk'));const el=document.getElementById('storeResults');el.innerHTML=matches.map(s=>`<button type="button" data-id="${s.id}">${esc(label(s))}</button>`).join('')||'<p class="muted" style="padding:10px">Магазин не знайдено</p>';el.querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>{state.store=STORES.find(s=>s.id===b.dataset.id);applyStoreDefaults();render()});}
+async function savePromoAnalysisPayload(initData){
+ if(!state.analysisPayload)throw new Error('Результати аналізу відсутні');
+ return apiPostPromo('/promo/analysis-save',{initData,...state.analysisPayload},70000);
+}
+
+async function savePromoTokenUsagePayload(initData){
+ if(state.tokenUsageSaved)return;
+ const u=state.tokenUsage;
+ const result=await apiPostPromo('/promo/token-usage',{
+  initData,reportId:state.reportId,apid:String(state.store.id),
+  storeName:label(state.store),model:'gemini-3-flash-preview',
+  photoCount:currentPromoPhotos().length,
+  inputTokens:u.inputTokens,outputTokens:u.outputTokens,
+  thinkingTokens:u.thinkingTokens,totalTokens:u.totalTokens,
+  apiRequests:u.apiRequests,retries:u.retries,
+  status:u.incomplete?'Неповний':'Повний'
+ },59000);
+ state.tokenUsageSaved=true;
+ state.tokenUsageError='';
+ return result;
+}
+
+async function retryPromoTokenUsageSave(){
+ if(state.uploading||!state.reportId)return;
+ state.uploading=true;state.tokenUsageError='';state.screen='upload';
+ state.progress='Завершуємо збереження звіту…';render();
+ try{await savePromoTokenUsagePayload(getInitData())}
+ catch(error){console.error('Помилка статистики:',error);state.tokenUsageError='Не вдалося завершити обробку. Спробуйте ще раз.'}
+ finally{state.uploading=false;state.screen='done';render()}
+}
+
+async function retryPromoAnalysisSave(){
+ if(state.uploading||!state.analysisPayload)return;
+ state.uploading=true;state.analysisError='';state.screen='upload';
+ state.progress='Повторюємо збереження результатів…';render();
+ try{
+  await savePromoAnalysisPayload(getInitData());
+  state.analysisSaved=true;
+  state.analysisStatus='Результати перевірки збережено.';
+ }catch(error){console.error('Помилка результатів:',error);state.analysisError='Не вдалося підтвердити збереження результатів. Спробуйте ще раз.'}
+ finally{state.uploading=false;state.screen='done';render()}
+}
+
+function fileToBase64Promo(file){
+ return new Promise((resolve,reject)=>{const reader=new FileReader();reader.onerror=()=>reject(new Error('Не вдалося прочитати файл'));reader.onload=()=>resolve(String(reader.result).split(',')[1]);reader.readAsDataURL(file)})
+}
+async function apiPostPromo(path,payload,timeoutMs=70000){
+ const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),timeoutMs);
+ try{
+  const response=await fetch(API_URL+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload),signal:controller.signal});
+  let data;try{data=await response.json()}catch{throw Object.assign(new Error('Не вдалося отримати підтвердження. Спробуйте ще раз'),{retryable:response.status>=500})}
+  if(!response.ok||!data.success)throw Object.assign(new Error(data.error||`Тимчасова помилка під час обробки запиту`),{retryable:data.retryable===true||response.status===429||response.status>=500,status:response.status,usageInfo:data});
+  return data;
+ }catch(error){
+  if(error.name==='AbortError')throw Object.assign(new Error('Час очікування відповіді минув'),{retryable:true});
+  if(error instanceof TypeError)throw Object.assign(new Error('Помилка мережі'),{retryable:true});
+  throw error;
+ }finally{clearTimeout(timer)}
+}
+
+// [НОВЕ 13.12.2026] «Співробітник магазину» — звіт робить не відповідальний, а інша людина
+// (наприклад, працівник магазину). Ім'я вводиться вручну і зберігається як «Співробітник магазину: Ім'я».
+const STAFF_PREFIX='Співробітник магазину: ';
+const STAFF_LABEL='Співробітник магазину';
+const isStaff=v=>typeof v==='string'&&(v===STAFF_LABEL||v.startsWith(STAFF_PREFIX));
+const staffName=v=>typeof v==='string'&&v.startsWith(STAFF_PREFIX)?v.slice(STAFF_PREFIX.length):'';
+const staffValid=v=>isStaff(v); // ім'я необов'язкове
+function promoSelectionReady(){return employeeDirectory.status==='ready'&&(employeeDirectory.names.includes(state.employee)||staffValid(state.employee))&&!!state.store}
+function normalizePromoEmployees(names){
+ if(!Array.isArray(names))throw new Error('Некоректний формат довідника відповідальних.');
+ const unique=new Map();
+ for(const raw of names){if(typeof raw!=='string')continue;const name=raw.trim();if(name&&!unique.has(name.toLocaleLowerCase('uk')))unique.set(name.toLocaleLowerCase('uk'),name)}
+ const list=[...unique.values()].sort((a,b)=>a.localeCompare(b,'uk'));
+ if(!list.length)throw new Error('Список відповідальних порожній.');
+ return list;
+}
+async function loadPromoEmployees(){
+ if(employeeDirectory.status==='loading')return;
+ employeeDirectory.status='loading';employeeDirectory.error='';if(state.screen==='store')render();
+ const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),30000);
+ try{
+  const initData=getInitData();if(!initData)throw new Error('Відкрийте застосунок через Telegram-бота.');
+  const response=await fetch(EMPLOYEE_DIRECTORY_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({initData}),signal:controller.signal});
+  const result=await response.json();if(!response.ok||result.ok!==true)throw new Error('Не вдалося завантажити список відповідальних.');
+  employeeDirectory.names=normalizePromoEmployees(result.employees);
+  employeeDirectory.status='ready';
+  if(!employeeDirectory.names.includes(state.employee)&&!isStaff(state.employee)){state.employee='';state.store=state.store||FIX_STORE||null}
+ }catch(error){employeeDirectory.status='error';employeeDirectory.error=error.name==='AbortError'?'Час очікування списку відповідальних вичерпано.':(error.message||'Не вдалося завантажити список відповідальних.');}
+ finally{clearTimeout(timer);if(state.screen==='store')render()}
+}
+function showStores(query){
+ const el=document.getElementById('storeResults');if(!state.employee){el.hidden=true;return}
+ const q=query.trim().toLocaleLowerCase();const matches=STORES.filter(s=>label(s).toLocaleLowerCase().includes(q)).sort((a,b)=>label(a).localeCompare(label(b),'uk'));
+ el.hidden=false;el.innerHTML=matches.map(s=>`<button type="button" data-id="${esc(s.id)}">${esc(label(s))}</button>`).join('')||'<p class="muted">Магазин не знайдено</p>';
+ el.querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>{state.store=STORES.find(s=>s.id===b.dataset.id);if(!state.store)return;document.getElementById('search').value=label(state.store);document.getElementById('selected').textContent=label(state.store);setStoreButtons(promoSelectionReady());el.innerHTML='';el.hidden=true;if(!FIX_MODE)checkFixAvailability(state.store.id)})
+}
 
 // =====================================================================
-// [НОВЕ 12.12.2026] Автозбереження незавершеного фотозвіту (чернетка на телефоні).
-// Фото кожного етапу, магазин, відповідальний і бренд-зона зберігаються в пам'яті
-// телефону (IndexedDB). Закрили додаток і відкрили того самого дня — все на місці.
-// О 00:00 (Київ) чернетка мовчки видаляється: фотозвіт робиться заново.
-// Після успішного надсилання чернетка видаляється.
+// [НОВЕ 11.12.2026] Етап 2 «Надіслати виправлення».
+// Тільки позиції з помилками останнього звіту магазину → нові фото цінників →
+// перевірка Gemini (як у звичайному звіті) → сервер звіряє ціни і дописує
+// виправлення в той самий звіт. Звідси ж відкривається кнопка з повідомлення бота
+// (?mode=fix&apid=…).
 // =====================================================================
-const DRAFT_KIND='photo';
-const DRAFT_SCREENS=['store','rules','steps','review'];
+const URL_PARAMS=new URLSearchParams(location.search);
+const FIX_MODE=URL_PARAMS.get('mode')==='fix';
+const FROM_HOME=URL_PARAMS.get('from')==='home';
+const FIX_STORE=FIX_MODE?(STORES.find(s=>s.id===URL_PARAMS.get('apid'))||null):null;
+// [НОВЕ] Магазин і співробітник вибираються автоматично (можна змінити):
+// з повідомлення бота — магазин з повідомлення; з меню — останній вибір на цьому телефоні.
+const LAST_SELECTION_KEY='promoLastSelection';
+function rememberSelection(){try{localStorage.setItem(LAST_SELECTION_KEY,JSON.stringify({employee:state.employee,storeId:state.store&&state.store.id}))}catch(e){}}
+(function preselect(){
+ let saved=null;try{saved=JSON.parse(localStorage.getItem(LAST_SELECTION_KEY)||'null')}catch(e){saved=null}
+ const savedStore=saved&&STORES.find(s=>s.id===saved.storeId);
+ const homeStore=FROM_HOME?STORES.find(s=>s.id===URL_PARAMS.get('apid')):null;
+ state.store=FIX_STORE||homeStore||savedStore||null;
+ state.autoStore=state.store?state.store.id:'';
+ if(saved&&typeof saved.employee==='string')state.employee=saved.employee;
+})();
+const fix={status:'idle',items:[],reportId:'',reportDate:'',message:'',error:'',photos:{},results:null,checking:false,sending:false,progress:'',checkHtml:''};
+// [НОВЕ] Звичайний режим (з меню): кнопка «✏️ Виправлення» з'являється ЛИШЕ тоді,
+// коли в останньому звіті вибраного магазину є помилки. Інакше — тільки «Продовжити».
+// Режим з повідомлення бота (?mode=fix): навпаки, лише «Перейти до виправлення».
+const fixAvailability=new Map(); // apid → {status:'loading'|'ready'|'error', count, reportDate}
+function fixAvailable(){const a=state.store&&fixAvailability.get(state.store.id);return !!(a&&a.status==='ready'&&a.count>0)}
+function fixNoticeHtml(){
+ if(FIX_MODE||!state.store)return '';
+ const a=fixAvailability.get(state.store.id);
+ if(a&&a.status==='loading')return '<p class="muted" style="margin:-4px 0 10px">Перевіряємо, чи є помилки для виправлення…</p>';
+ if(a&&a.status==='ready'&&a.count>0)return `<p class="warn-box" style="margin:-4px 0 12px">⚠️ У звіті від ${esc(a.reportDate||'')} є помилки в цінниках: ${a.count}. Щоб виправити лише їх, натисніть «✏️ Виправлення». Новий повний звіт — «Продовжити».</p>`;
+ return '';
+}
+async function checkFixAvailability(apid){
+ if(!apid||fixAvailability.has(apid))return;
+ const initData=getInitData();if(!initData)return;
+ fixAvailability.set(apid,{status:'loading'});if(state.screen==='store')render();
+ try{const r=await apiPostPromo('/promo/fix-items',{initData,apid:String(apid)},30000);fixAvailability.set(apid,{status:'ready',count:Array.isArray(r.items)?r.items.length:0,reportDate:r.reportDate||''})}
+ catch(e){fixAvailability.set(apid,{status:'error',count:0})}
+ if(state.screen==='store'&&state.store&&state.store.id===apid)render();
+}
+function setStoreButtons(enabled){for(const id of ['next','fixStart']){const b=document.getElementById(id);if(b)b.disabled=!enabled}}
+function fixMoney(v){return Number.isFinite(Number(v))&&Number(v)>0?priceFormat.format(Number(v))+' грн':'—'}
+function fixAllPhotos(){const out=[],seen=new Set();fix.items.forEach((it,i)=>(fix.photos[i]||[]).forEach(f=>{if(!seen.has(f)){seen.add(f);out.push({file:f,step:2,label:it.model,i})}}));return out}
+function fixReady(){const p=fixAllPhotos();return p.length>0&&p.every(x=>promoPrecheckCache.get(x.file)?.status==='ok')}
+async function openFix(){
+ fix.status='loading';fix.items=[];fix.photos={};fix.results=null;fix.error='';fix.message='';fix.checkHtml='';state.screen='fix';render();
+ try{
+  const initData=getInitData();if(!initData)throw new Error('Відкрийте застосунок через кнопку Telegram-бота.');
+  const r=await apiPostPromo('/promo/fix-items',{initData,apid:String(state.store.id)},70000);
+  fix.items=Array.isArray(r.items)?r.items:[];fix.reportId=r.reportId||'';fix.reportDate=r.reportDate||'';fix.message=r.message||'';fix.status='ready';
+ }catch(e){fix.status='error';fix.error=e.message||'Не вдалося завантажити позиції'}
+ render();
+}
+function fixCardHtml(it,i){
+ const photos=fix.photos[i]||[],locked=fix.sending||fix.checking;
+ const badge=photos.length?`<span class="badge ok">✓ ${photos.length} фото</span>`:'<span class="req">* нове фото</span>';
+ const promo=it.promo?fixMoney(it.promo):(it.promoText?esc(it.promoText)+' грн':'—');
+ const actions=locked||photos.length>=MAX_PHOTOS_PER_OFFER?'':(photos.length?`<div class="offer-actions"><button type="button" data-act="cam" data-i="${i}">📷 Ще фото</button><button type="button" data-act="gal" data-i="${i}">⬆️ Завантажити фото</button></div>`:`<div class="offer-actions"><button type="button" class="cam" data-act="cam" data-i="${i}">📷 Зробити фото</button><button type="button" data-act="gal" data-i="${i}">⬆️ Завантажити фото</button></div>`);
+ const thumbs=photos.length?`<div class="thumbs">${photos.map((f,j)=>{const c=promoPrecheckCache.get(f);const bad=c&&c.status!=='ok';return `<div class="thumb ${bad?'bad':''}" ${bad?`title="${esc(c.reason||'')}"`:''}><img src="${preview(f)}" alt="Фото ${j+1}">${locked?'':`<button type="button" data-act="del" data-i="${i}" data-p="${j}" aria-label="Видалити фото">×</button>`}</div>`}).join('')}</div>`:'';
+ return `<div class="promo-offer ${photos.length?'done':''}"><div class="offer-head"><strong>${esc(it.model)}</strong>${badge}</div><div class="promo-price">На фото було: <b style="color:#b42318">${esc(fixMoney(it.photo))}</b></div><div class="promo-price">Промоціна: <b>${promo}</b></div>${thumbs}${actions}</div>`;
+}
+function renderFix(){
+ const head=`<header style="margin-bottom:4px"><div class="muted">ВИПРАВЛЕННЯ</div></header>`;
+ const store=`<div class="summary-store">${esc(state.store.name)} <span class="muted">APID ${esc(state.store.id)}</span></div><div class="muted">Відповідальний: <b>${esc(state.employee)}</b>${fix.reportDate?` · звіт від ${esc(fix.reportDate)}`:''}</div>`;
+ if(fix.status==='loading'){root.innerHTML=`<section class="card">${store}<p class="hint" style="margin-top:12px">Завантажуємо позиції з помилками…</p></section>`;return}
+ if(fix.status==='error'){root.innerHTML=`<section class="card">${store}<p style="color:#b42318">${esc(fix.error)}</p><button class="primary" id="fixRetry">Спробувати ще раз</button></section><div class="footer"><button id="fixBack" style="width:100%">← Назад</button></div>`;document.getElementById('fixRetry').onclick=openFix;document.getElementById('fixBack').onclick=backToStart;return}
+ if(fix.status==='sending'){root.innerHTML=`<section class="card"><h2>Надсилання виправлення</h2>${store}<p>${esc(fix.progress)}</p>${fix.error?`<p style="color:#b42318">${esc(fix.error)}</p><button class="primary" id="fixSendRetry">Повторити надсилання</button>`:'<p class="hint">Будь ласка, не закривайте застосунок до завершення.</p>'}</section>${fix.error?'<div class="footer"><button id="fixSendBack" style="width:100%">← Назад</button></div>':''}`;if(fix.error){document.getElementById('fixSendRetry').onclick=sendFix;document.getElementById('fixSendBack').onclick=()=>{fix.status='ready';fix.error='';render()}}return}
+ if(fix.status==='done'){
+  const label={fixed:'✅ Виправлено',still_wrong:'❌ Ціна досі не відповідає промо',unclear:'⚠️ Потрібна ручна перевірка',not_found:'⚠️ На фото не знайдено цей товар'};
+  const rows=(fix.results||[]).map(r=>`<div class="summary-row"><div><div class="summary-title">${esc(r.model)}</div><div class="muted">${label[r.status]||esc(r.status)}${r.detected?` · на фото: ${esc(fixMoney(r.detected))}`:''}${r.status==='still_wrong'?` · має бути: ${r.expected?esc(fixMoney(r.expected)):esc(r.promoText?r.promoText+' грн':'—')}`:''}</div></div></div>`).join('');
+  const allOk=(fix.results||[]).length&&(fix.results||[]).every(r=>r.status==='fixed');
+  root.innerHTML=`<section class="card"><h2>${allOk?'Виправлено ✓':'Виправлення надіслано'}</h2>${store}<div class="summary-list">${rows||'<p class="muted">Немає позицій.</p>'}</div>${allOk?'<p class="hint" style="margin-top:12px">Звіт оновлено. Дякуємо!</p>':'<p class="hint" style="margin-top:12px">Позиції, які ще не виправлено, можна перезняти.</p>'}</section><div class="footer actions">${allOk?'':'<button id="fixAgain">← Перезняти</button>'}<button class="primary" id="fixClose">🏠 На головну</button></div>`;
+  const again=document.getElementById('fixAgain');if(again)again.onclick=openFix;
+  document.getElementById('fixClose').onclick=goHome;
+  return}
+ if(!fix.items.length){root.innerHTML=`<section class="card">${store}<p class="hint" style="margin-top:12px">${esc(fix.message||'Помилок для виправлення немає ✅')}</p></section><div class="footer"><button id="fixBack" style="width:100%">← Назад</button></div>`;document.getElementById('fixBack').onclick=backToStart;return}
+ const ready=fixReady(),busy=fix.checking||fix.sending;
+ root.innerHTML=`<section class="card">${head}<h2>Що виправити</h2>${store}<p class="lead" style="margin-top:10px">Сфотографуйте лише виправлені цінники. Повторно проходити весь звіт не потрібно.</p><div class="promo-category"><div class="block-head">Позиції з помилками <span class="muted">${fix.items.length}</span></div>${fix.items.map(fixCardHtml).join('')}</div></section><section class="card"><h2>Перевірка фото</h2><p class="lead">Перевіримо, чи добре читаються ціни й назви на фото. Якщо фото не вдасться розібрати, замініть його.</p><button type="button" class="check-btn" id="fixCheck" ${busy||!fixAllPhotos().length?'disabled':''}>🔎 Перевірити фото</button>${ready?'':'<p class="muted after-check">Після перевірки виправлення можна буде надіслати.</p>'}<div id="fixResult" class="ai-result" role="status" aria-live="polite" ${fix.checkHtml?'':'hidden'}>${fix.checkHtml}</div></section><input class="fileSelect" id="fixCamera" type="file" accept="image/*" capture="environment"><input class="fileSelect" id="fixGallery" type="file" accept="image/*" multiple><div class="footer actions"><button id="fixBack" ${busy?'disabled':''}>← Назад</button><button class="primary" id="fixSend" ${busy||!ready?'disabled':''}>Надіслати виправлення</button></div>`;
+ let target=null;
+ const camera=document.getElementById('fixCamera'),gallery=document.getElementById('fixGallery');
+ root.querySelector('.promo-category').onclick=e=>{
+  const b=e.target.closest('button[data-act]');if(!b||fix.checking||fix.sending)return;const i=+b.dataset.i;
+  if(b.dataset.act==='cam'){target=i;camera.click()}
+  else if(b.dataset.act==='gal'){target=i;gallery.click()}
+  else if(b.dataset.act==='del'){const list=fix.photos[i]||[];const f=list[+b.dataset.p];if(!f)return;list.splice(+b.dataset.p,1);if(!fixAllPhotos().some(x=>x.file===f))release(f);fix.checkHtml='';render()}
+ };
+ const save=e=>{const picked=[...(e.target.files||[])];e.target.value='';if(target===null)return;const list=fix.photos[target]=fix.photos[target]||[];
+  for(const raw of picked){if(!raw.type.startsWith('image/')&&raw.type)continue;if(list.length>=MAX_PHOTOS_PER_OFFER){alert(`Можна додати до ${MAX_PHOTOS_PER_OFFER} фото.`);break}const f=canonicalFile('fix',raw);if(!list.includes(f))list.push(f)}
+  fix.checkHtml='';render()};
+ camera.onchange=save;gallery.onchange=save;
+ document.getElementById('fixBack').onclick=()=>{if(busy)return;backToStart()};
+ document.getElementById('fixCheck').onclick=checkFixPhotos;
+ document.getElementById('fixSend').onclick=sendFix;
+}
+async function checkFixPhotos(){
+ if(fix.checking||fix.sending)return;
+ const initData=getInitData();if(!initData){alert('Відкрийте застосунок через Telegram-бота.');return}
+ const photos=fixAllPhotos(),pending=photos.filter(p=>promoPrecheckCache.get(p.file)?.status!=='ok');
+ fix.checking=true;fix.checkHtml='Триває перевірка фотографій…';render();
+ try{
+  for(let i=0;i<pending.length;i+=2){
+   const group=pending.slice(i,i+2);
+   fix.checkHtml=`Триває перевірка фотографій… ${Math.floor(i/2)+1} із ${Math.ceil(pending.length/2)}`;render();
+   let rows=[],why='';
+   try{rows=await analyzePromoGroup(group,initData)}catch(e){why=e.message?` (${e.message})`:''}
+   for(const row of rows){const reason=promoPhotoReadability(row.photo,row.items);promoPrecheckCache.set(row.photo.file,{status:reason?'replace':'ok',reason,items:row.items})}
+   for(const p of group)if(!rows.some(r=>r.photo.file===p.file))promoPrecheckCache.set(p.file,{status:'error',reason:'Не вдалося перевірити фотографію'+why});
+  }
+ }finally{
+  fix.checking=false;
+  const lines=fixAllPhotos().map((p,n)=>{const r=promoPrecheckCache.get(p.file);const seen=(r?.items||[]).map(x=>`${x.model||'?'}${x.color?' '+x.color:''} — ${fixMoney(x.priceUah)}`).join('; ');
+   return r?.status==='ok'?`✓ ${esc(p.label)}: розпізнано ${esc(seen)}`:r?.status==='replace'?`✕ ${esc(p.label)}: ${esc(r.reason)}. Замініть фото.`:`! ${esc(p.label)}: ${esc(r?.reason||'Ще не перевірено')}. Натисніть «Перевірити фото» ще раз.`});
+  fix.checkHtml=lines.join('<br><br>')+'<br><br>'+(fixReady()?'Можна надсилати виправлення.':'Перевірте фото з позначками та повторіть перевірку.');
+  render();
+ }
+}
+async function sendFix(){
+ if(fix.sending||!fixReady())return;
+ const initData=getInitData();if(!initData){alert('Відкрийте застосунок через кнопку Telegram-бота.');return}
+ fix.sending=true;fix.status='sending';fix.error='';
+ const photos=fixAllPhotos();
+ try{
+  // 1. Фото виправлення зберігаються в ту саму папку звіту.
+  for(let n=0;n<photos.length;n++){
+   const p=photos[n];
+   if(uploadedFiles.get('fix:'+photoKey(p.file))===p.file)continue;
+   fix.progress=`Завантажуємо фото ${n+1} із ${photos.length}…`;render();
+   const prepared=await preparePhoto(p.file,2);
+   const base64Data=await fileToBase64Promo(prepared);
+   const model=String(p.label||'').replace(/[^\p{L}\p{N} _.()-]/gu,' ').replace(/\s+/g,' ').trim().slice(0,60);
+   const fileName='Fix_'+String(n+1).padStart(2,'0')+(model?'_'+model:'')+'.jpg';
+   let last=null;
+   for(let attempt=1;attempt<=MAX_ATTEMPTS;attempt++){
+    try{await apiPostPromo('/promo/upload',{initData,storeName:label(state.store),reportDate:fix.reportDate||promoKyivDate(),fileName,mimeType:prepared.type||'image/jpeg',uploadId:uploadIdFor('fix:'+photoKey(p.file),p.file),base64Data});uploadedFiles.set('fix:'+photoKey(p.file),p.file);last=null;break}
+    catch(e){last=e;if(!e.retryable||attempt===MAX_ATTEMPTS)break;await wait(1500*attempt)}
+   }
+   if(last)throw last;
+  }
+  // 2. Звірка і запис у звіт.
+  fix.progress='Перевіряємо ціни та оновлюємо звіт…';render();
+  const priceItems=[];
+  for(const p of photos)priceItems.push(...(promoPrecheckCache.get(p.file)?.items||[]).map(x=>({model:x.model??null,sizeMm:x.sizeMm??null,storageGb:x.storageGb??null,color:x.color??null,priceUah:x.priceUah??null,priceType:x.priceType??'unknown',confidence:x.confidence??'low',note:x.note??''})));
+  const r=await apiPostPromo('/promo/fix-save',{initData,apid:String(state.store.id),reportId:fix.reportId,priceItems,employee:state.employee},70000);
+  fix.results=Array.isArray(r.results)?r.results:[];if(r.message&&!fix.results.length)fix.message=r.message;
+  fix.status='done';
+ }catch(e){console.error('Виправлення:',e);fix.error=e.message||'Не вдалося надіслати виправлення. Спробуйте ще раз.'}
+ finally{fix.sending=false;render()}
+}
+
+
+// =====================================================================
+// [НОВЕ 12.12.2026] Автозбереження незавершеного звіту (чернетка на телефоні).
+// Фото, позиції, «Товар відсутній» і результати перевірки зберігаються в пам'яті
+// телефону (IndexedDB). Якщо закрити додаток і відкрити знову того самого дня —
+// все відновиться. О 00:00 (Київ) чернетка мовчки видаляється: звіт треба робити
+// заново, бо промо могли змінитися. Після успішного надсилання чернетка видаляється.
+// =====================================================================
+const DRAFT_KIND='promo';
+const DRAFT_SCREENS=['store','currentPromo','steps','review'];
 const draftFileIds=new WeakMap();
 let draftTimer=null,draftChain=Promise.resolve(),draftDay='',draftRestoring=true;
-function draftKyivDate(){const p=new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Kyiv',day:'2-digit',month:'2-digit',year:'numeric'}).formatToParts(new Date());const v=Object.fromEntries(p.map(x=>[x.type,x.value]));return `${v.day}.${v.month}.${v.year}`}
 function draftDb(){return new Promise((resolve,reject)=>{try{const r=indexedDB.open('merchDrafts',1);r.onupgradeneeded=()=>{const db=r.result;if(!db.objectStoreNames.contains('drafts'))db.createObjectStore('drafts');if(!db.objectStoreNames.contains('files'))db.createObjectStore('files')};r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)}catch(e){reject(e)}})}
 function draftTx(stores,mode,fn){return draftDb().then(db=>new Promise((resolve,reject)=>{const tx=db.transaction(stores,mode);let out;tx.oncomplete=()=>{db.close();resolve(out)};tx.onerror=tx.onabort=()=>{db.close();reject(tx.error)};out=fn(tx)}))}
-function draftGet(store,key){return draftTx([store],'readonly',tx=>tx.objectStore(store).get(key)).then(req=>req&&req.result)}
-async function clearDraft(){try{await draftTx(['drafts','files'],'readwrite',tx=>{tx.objectStore('drafts').delete(DRAFT_KIND);const c=tx.objectStore('files').openCursor();c.onsuccess=()=>{const cur=c.result;if(!cur)return;if(String(cur.key).startsWith(DRAFT_KIND+':'))cur.delete();cur.continue()}})}catch(e){}draftDay=''}
+function draftGet(store,key){return draftTx([store],'readonly',tx=>{const req=tx.objectStore(store).get(key);return req}).then(req=>req&&req.result)}
+async function clearDraft(){try{await draftTx(['drafts','files'],'readwrite',tx=>{tx.objectStore('drafts').delete(DRAFT_KIND);const fs=tx.objectStore('files');const c=fs.openCursor();c.onsuccess=()=>{const cur=c.result;if(!cur)return;if(String(cur.key).startsWith(DRAFT_KIND+':'))cur.delete();cur.continue()}})}catch(e){}draftDay=''}
 function scheduleDraftSave(){
- if(draftRestoring)return;
+ if(draftRestoring||FIX_MODE)return;
  if(state.screen==='done'){if(draftDay){draftDay='';draftChain=draftChain.then(clearDraft)}return}
- if(!DRAFT_SCREENS.includes(state.screen)||reportIdForUpload)return;
+ if(!DRAFT_SCREENS.includes(state.screen)||state.uploading||state.reportId)return;
  clearTimeout(draftTimer);draftTimer=setTimeout(()=>{draftChain=draftChain.then(saveDraft).catch(e=>console.warn('Чернетка:',e))},900);
 }
 async function saveDraft(){
- if(reportIdForUpload)return;
- const hasPhotos=state.photos.some(g=>g.some(Boolean));
- if(!state.store&&!hasPhotos){if(draftDay)await clearDraft();return}
- const today=draftKyivDate();draftDay=today;
+ const a5=state.photos[0].filter(Boolean),marks={},files=[];
+ for(const f of a5)files.push({f,step:1});
+ for(const [k,m] of Object.entries(state.offerMarks)){if(!m.absent&&!m.photos.length)continue;marks[k]={absent:!!m.absent,photos:m.photos.slice()};for(const f of m.photos)files.push({f,step:2})}
+ if(!state.store&&!files.length&&!Object.keys(marks).length){if(draftDay)await clearDraft();return}
+ const today=promoKyivDate();draftDay=today;
  const toStore=[];
- for(let i=0;i<state.photos.length;i++)for(const f of state.photos[i]){
-  if(!f||draftFileIds.has(f))continue;
-  const id=DRAFT_KIND+':'+Date.now().toString(36)+Math.random().toString(36).slice(2,10);
-  let prepared=f;try{prepared=await preparePhoto(f,i+1)}catch(e){continue}
-  draftFileIds.set(f,id);toStore.push({id,blob:prepared,name:prepared.name||f.name||'photo.jpg',type:prepared.type||'image/jpeg',lastModified:f.lastModified||Date.now()});
- }
- const photos=state.photos.map(g=>g.map(f=>f?(draftFileIds.get(f)||null):null));
- const data={day:today,savedAt:Date.now(),storeId:state.store?state.store.id:'',employee:state.employee,zone:state.zone,tables:state.tables,
-  checked:!!state.checked,step:state.step,screen:state.screen,planKey:state.planKey,photos};
- const keep=new Set(photos.flat().filter(Boolean));
+ for(const {f,step} of files){if(draftFileIds.has(f))continue;const id=DRAFT_KIND+':'+Date.now().toString(36)+Math.random().toString(36).slice(2,10);
+  let prepared=f;try{prepared=await preparePhoto(f,step)}catch(e){continue}
+  draftFileIds.set(f,id);toStore.push({id,blob:prepared,name:prepared.name||f.name||'photo.jpg',type:prepared.type||'image/jpeg',lastModified:f.lastModified||Date.now()})}
+ const idOf=f=>draftFileIds.get(f);
+ const checks={};for(const {f} of files){const c=promoPrecheckCache.get(f),id=idOf(f);if(c&&id&&(c.status==='ok'||c.status==='replace'))checks[id]={status:c.status,reason:c.reason||'',items:c.items||[]}}
+ const data={day:today,savedAt:Date.now(),employee:state.employee,storeId:state.store?state.store.id:'',screen:state.screen,
+  a5:a5.map(idOf).filter(Boolean),marks:Object.fromEntries(Object.entries(marks).map(([k,m])=>[k,{absent:m.absent,photos:m.photos.map(idOf).filter(Boolean)}])),checks};
+ const keep=new Set([...data.a5,...Object.values(data.marks).flatMap(m=>m.photos)]);
  await draftTx(['drafts','files'],'readwrite',tx=>{const fs=tx.objectStore('files');for(const x of toStore)fs.put(x,x.id);tx.objectStore('drafts').put(data,DRAFT_KIND);
   const c=fs.openCursor();c.onsuccess=()=>{const cur=c.result;if(!cur)return;const k=String(cur.key);if(k.startsWith(DRAFT_KIND+':')&&!keep.has(k))cur.delete();cur.continue()}});
 }
 async function restoreDraft(){
  try{
-  if(typeof indexedDB==='undefined')return;
+  if(FIX_MODE||typeof indexedDB==='undefined')return;
   const d=await draftGet('drafts',DRAFT_KIND);if(!d)return;
-  if(d.day!==draftKyivDate()){await clearDraft();return} // новий день — мовчки починаємо заново
-  const store=STORES.find(s=>s.id===d.storeId)||null;if(!store)return;
-  if(new URLSearchParams(location.search).get('from')==='home'&&state.store&&state.store.id!==store.id)return; // інший магазин
+  if(d.day!==promoKyivDate()){await clearDraft();return}
+  if(FROM_HOME&&state.store&&d.storeId!==state.store.id)return; // на головній вибрали інший магазин // новий день — мовчки починаємо заново
+  const ids=[...new Set([...(d.a5||[]),...Object.values(d.marks||{}).flatMap(m=>m.photos||[])])];
   const files=new Map();
-  for(const id of new Set((d.photos||[]).flat().filter(Boolean))){const x=await draftGet('files',id);if(!x||!x.blob)continue;const f=new File([x.blob],x.name||'photo.jpg',{type:x.type||'image/jpeg',lastModified:x.lastModified||Date.now()});draftFileIds.set(f,id);files.set(id,f)}
-  state.store=store;state.employee=d.employee||'';state.zone=d.zone||'';state.tables=d.tables||'';state.checked=!!d.checked;
-  state.planKey=d.planKey||'';
-  if(Array.isArray(d.photos)&&d.photos.length===state.photos.length)state.photos=d.photos.map(g=>g.map(id=>id?(files.get(id)||null):null));
-  state.step=Math.max(0,Math.min(state.photos.length-1,Number(d.step)||0));
-  if(DRAFT_SCREENS.includes(d.screen))state.screen=d.screen;
+  for(const id of ids){const x=await draftGet('files',id);if(!x||!x.blob)continue;const f=new File([x.blob],x.name||'photo.jpg',{type:x.type||'image/jpeg',lastModified:x.lastModified||Date.now()});draftFileIds.set(f,id);files.set(id,f);
+   const c=d.checks&&d.checks[id];if(c)promoPrecheckCache.set(f,{status:c.status,reason:c.reason,items:c.items})}
+  const store=STORES.find(s=>s.id===d.storeId)||null;
+  if(store){state.store=store;state.autoStore=''}
+  if(d.employee)state.employee=d.employee;
+  state.photos[0]=(d.a5||[]).map(id=>files.get(id)).filter(Boolean);
+  state.offerMarks={};for(const [k,m] of Object.entries(d.marks||{}))state.offerMarks[k]={absent:!!m.absent,photos:(m.photos||[]).map(id=>files.get(id)).filter(Boolean)};
   draftDay=d.day;
+  if(store&&DRAFT_SCREENS.includes(d.screen)&&d.screen!=='store'){state.screen=d.screen;loadCurrentPromo()}
  }catch(e){console.warn('Чернетку не відновлено:',e)}
  finally{draftRestoring=false;render();startFlow()}
 }
 // Якщо додаток відкритий опівночі — мовчки скидаємо чернетку і починаємо заново.
-setInterval(()=>{if(draftDay&&draftDay!==draftKyivDate()&&!reportIdForUpload&&state.screen!=='done'){draftDay='';clearDraft().then(()=>location.reload())}},60000);
+setInterval(()=>{if(draftDay&&draftDay!==promoKyivDate()&&!state.uploading&&state.screen!=='upload'&&state.screen!=='done'){draftDay='';clearDraft().then(()=>location.reload())}},60000);
 
-// [НОВЕ 12.12.2026] Магазин, вибраний на головному екрані (або ?apid=), підставляється автоматично.
-(function(){let saved=null;try{saved=JSON.parse(localStorage.getItem('promoLastSelection')||'null')}catch(e){}
- const id=new URLSearchParams(location.search).get('apid')||(saved&&saved.storeId);
- const st=STORES.find(s=>s.id===id);if(st&&!state.store){state.store=st;if(saved&&saved.storeId===st.id&&typeof saved.employee==='string')state.employee=saved.employee}})();
-// [НОВЕ 12.12.2026] Кнопка «🏠 Головна». Незавершений фотозвіт перед переходом зберігається.
+// [НОВЕ 12.12.2026] Кнопка «🏠 Головна» — повернення на головний екран Merchandiser Assistant.
+// Незавершений звіт перед переходом зберігається (чернетка), тож нічого не губиться.
 const HOME_URL='https://nassmess53-del.github.io/apple-materials-app/home/';
 function goHome(){
- if(reportIdForUpload&&state.screen!=='done'){alert('Зачекайте, будь ласка, завершення надсилання.');return}
+ if(state.uploading||fix.sending){alert('Зачекайте, будь ласка, завершення надсилання.');return}
  clearTimeout(draftTimer);
- const save=(!draftRestoring&&DRAFT_SCREENS.includes(state.screen)&&!reportIdForUpload)?saveDraft:()=>Promise.resolve();
+ const save=(!FIX_MODE&&!draftRestoring&&DRAFT_SCREENS.includes(state.screen)&&!state.reportId)?saveDraft:()=>Promise.resolve();
  draftChain.then(save).catch(()=>{}).finally(()=>{location.href=HOME_URL});
 }
 document.getElementById('homeBtn').onclick=goHome;
-// [НОВЕ 13.12.2026] Магазин і відповідальний уже вибрані на головному екрані (from=home) —
-// одразу відкриваємо підготовку до фотозвіту. «← Назад» тоді повертає на головний екран.
-const FROM_HOME=new URLSearchParams(location.search).get('from')==='home';
+// [НОВЕ 13.12.2026] Магазин і відповідальний уже вибрані на головному екрані (from=home)
+// або в повідомленні бота (mode=fix) — не питаємо вдруге, одразу відкриваємо наступний крок.
+// «← Назад» з першого кроку тоді повертає на головний екран.
 let SKIP_START=false;
+function backToStart(){if(SKIP_START){goHome();return}state.screen='store';render()}
 function startFlow(){
- if(!FROM_HOME||!state.store||!empOk(state.employee))return;
+ if(!(FROM_HOME||FIX_MODE)||!state.store||!state.employee)return;
  SKIP_START=true;
- if(directory.status==='idle')loadDirectory(); // бренд-зона і столи з довідника
- if(state.screen==='store'){state.screen='rules';render()}
+ if(employeeDirectory.status==='idle')loadPromoEmployees();
+ if(state.screen!=='store')return;
+ if(FIX_MODE){openFix();return}
+ state.screen='currentPromo';render();loadCurrentPromo();
 }
 
 try{window.Telegram?.WebApp?.ready();window.Telegram?.WebApp?.expand()}catch(e){}render();restoreDraft();
