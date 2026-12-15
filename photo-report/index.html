@@ -254,8 +254,11 @@ function planogramKey(){const z=String(state.zone||'').trim(),t=String(state.tab
   const zk=zoneKey_(z),tk=zoneKey_(t),keys=Object.keys(ZONE_PLANOGRAMS);
   const k=keys.find(x=>{const [a,b='']=x.split('|');return zoneKey_(a)===zk&&zoneKey_(b)===tk})||keys.find(x=>{const [a,b='']=x.split('|');return zoneKey_(a)===zk&&!b});
   if(k)return ZONE_PLANOGRAMS[k];
-  if(/appleshop.*(30|3table|threetable)|appleshop3/.test(zk))return 'as3-274'; // Apple Shop 3.0 під іншою назвою
-  if(/solid|graphictable/.test(zk))return 'solid-5m'; // Apple Shop (Core) Solid під іншою назвою
+  if(/^appleshop/.test(zk)){ // Apple Shop під іншим написанням: спершу Core-варіанти, потім 3.0
+    if(/solid|graphictable/.test(zk))return 'solid-5m';                 // Apple Shop (Core) Solid / Graphic Table
+    if(/inline|backtoback/.test(zk))return 'inline-b2b-5m';              // Apple Shop (Core) Inline / Back to Back
+    if(/^appleshop30(?!0)|^appleshop3(?![0-9])|threetable/.test(zk))return 'as3-274'; // Apple Shop 3.0 / Three Table Shop
+  }
   return ''}
 function planogramFor(store){const p=PLANOGRAMS[planogramKey(store)];return p&&(p.image||p.layout)?p:null}
 // [НОВЕ 15.12.2026] Етапи, яких у цій бренд-зоні немає (напр. «Сторони» для великого столу Solid): plan.skip=['sides'].
