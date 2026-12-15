@@ -354,7 +354,7 @@ async function loadDirectory(){
     directory.stores=new Map((data.stores||[]).map(s=>[String(s.apid),{zone:String(s.zone||'').trim(),tables:String(s.tables||'').trim(),responsible:String(s.responsible||'').trim()}]));
     directory.employees=[...new Set((data.employees||[]).map(n=>String(n).trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'uk'));
     directory.status='ready';
-    if(state.store&&!state.employee&&!state.zone)applyStoreDefaults();
+    if(state.store&&!state.zone){const keep=state.employee;applyStoreDefaults();if(keep)state.employee=keep}
   }catch(error){directory.status='error';directory.error=error.message||'Не вдалося завантажити довідник магазинів.'}
   finally{if(state.screen==='store')render()}
 }
@@ -363,26 +363,35 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const label=s=>`${s.name} APID${s.id}`;
 function release(file){if(file&&state.previews.has(file)){URL.revokeObjectURL(state.previews.get(file));state.previews.delete(file)}}
 function preview(file){if(!state.previews.has(file))state.previews.set(file,URL.createObjectURL(file));return state.previews.get(file)}
+// [НОВЕ 13.12.2026] «Співробітник магазину» — фотозвіт робить не відповідальний, а інша людина.
+const STAFF_PREFIX='Співробітник магазину: ';
+const STAFF_LABEL='Співробітник магазину';
+const isStaff=v=>typeof v==='string'&&(v===STAFF_LABEL||v.startsWith(STAFF_PREFIX));
+const staffName=v=>typeof v==='string'&&v.startsWith(STAFF_PREFIX)?v.slice(STAFF_PREFIX.length):'';
+const staffValid=v=>isStaff(v); // ім'я необов'язкове
+const empOk=v=>isStaff(v)||!!v;
 function render(){
 scheduleDraftSave();
 if(state.screen==='store'){
 if(directory.status==='idle')loadDirectory();
 const ready=directory.status==='ready',needEmployee=ready&&directory.employees.length>0;
-const canGo=!!state.store&&(!needEmployee||!!state.employee);
-const empOptions=ready?`<option value="">Оберіть відповідального</option>${directory.employees.map(n=>`<option value="${esc(n)}" ${n===state.employee?'selected':''}>${esc(n)}</option>`).join('')}`:`<option value="">${directory.status==='error'?'Список недоступний':'Завантаження…'}</option>`;
+const canGo=!!state.store&&(!needEmployee||empOk(state.employee));
+const empOptions=ready?`<option value="">Оберіть відповідального</option>${directory.employees.map(n=>`<option value="${esc(n)}" ${n===state.employee?'selected':''}>${esc(n)}</option>`).join('')}<option value="__staff__" ${isStaff(state.employee)?'selected':''}>👤 Співробітник магазину</option>`:`<option value="">${directory.status==='error'?'Список недоступний':'Завантаження…'}</option>`;
 const zoneSel=state.zone+'|'+state.tables;
 const zoneOpts=`<option value="|" ${state.zone?'':'selected'}>Не вказано</option>${zoneOptions().map(([k,l])=>`<option value="${esc(k)}" ${k===zoneSel?'selected':''}>${esc(l)}</option>`).join('')}`;
-const details=state.store?`<div class="store-details"><p class="hint">${esc(label(state.store))}</p><label class="field">Відповідальний<select id="employeeSel" ${ready?'':'disabled'}>${empOptions}</select></label><label class="field">Бренд-зона<select id="zoneSel">${zoneOpts}</select></label>${directory.status==='error'?`<p class="warning">${esc(directory.error)} <button type="button" id="dirRetry">Повторити</button></p>`:''}</div>`:'';
-root.innerHTML=`<section class="card"><h2>1. Оберіть магазин</h2><p>Знайдіть магазин за назвою або APID.</p><input type="search" id="storeSearch" placeholder="Пошук магазину або APID" autocomplete="off" value="${state.store?esc(label(state.store)):''}"><div id="storeResults"></div>${details}</section><div class="footer"><button class="primary" style="width:100%" id="goRules" ${canGo?'':'disabled'}>Продовжити →</button></div>`;
+const details=state.store?`<div class="store-details"><p class="hint">${esc(label(state.store))}</p><label class="field">Відповідальний<select id="employeeSel" ${ready?'':'disabled'}>${empOptions}</select>${isStaff(state.employee)?`<input type="search" id="staffName" style="margin-top:8px" placeholder="Ім'я та прізвище (необов'язково)" value="${esc(staffName(state.employee))}" autocomplete="off">`:''}</label><label class="field">Бренд-зона<select id="zoneSel">${zoneOpts}</select></label>${directory.status==='error'?`<p class="warning">${esc(directory.error)} <button type="button" id="dirRetry">Повторити</button></p>`:''}</div>`:'';
+root.innerHTML=`<section class="card"><h2>1. Оберіть магазин</h2><p>Знайдіть магазин за назвою або APID.</p><input type="search" id="storeSearch" placeholder="Пошук магазину або APID" autocomplete="off" value="${state.store?esc(label(state.store)):''}"><div id="storeResults"></div>${details}</section><div class="footer actions"><button id="storeBack">← Назад</button><button class="primary" id="goRules" ${canGo?'':'disabled'}>Продовжити →</button></div>`;
+document.getElementById('storeBack').onclick=goHome; // [НОВЕ] «Назад» з першого екрана — на головну
 const input=document.getElementById('storeSearch');input.addEventListener('input',()=>showStores(input.value));if(!state.store)showStores('');
-document.getElementById('employeeSel')?.addEventListener('change',e=>{state.employee=e.target.value;document.getElementById('goRules').disabled=!(state.store&&(!needEmployee||state.employee))});
+document.getElementById('employeeSel')?.addEventListener('change',e=>{state.employee=e.target.value==='__staff__'?STAFF_LABEL:e.target.value;render();const st=document.getElementById('staffName');if(st)st.focus()});
+const staffInput=document.getElementById('staffName');if(staffInput)staffInput.oninput=()=>{{const n=staffInput.value.replace(/[\x00-\x1f]/g,'').trim().slice(0,80);state.employee=n?STAFF_PREFIX+n:STAFF_LABEL;}document.getElementById('goRules').disabled=!(state.store&&(!needEmployee||empOk(state.employee)))};
 document.getElementById('zoneSel')?.addEventListener('change',e=>{const [z,t='']=e.target.value.split('|');state.zone=z;state.tables=t});
 document.getElementById('dirRetry')?.addEventListener('click',()=>{directory.status='idle';render()});
 document.getElementById('goRules').onclick=()=>{state.screen='rules';render()};return;
 }
 if(state.screen==='rules'){
 root.innerHTML=`<section class="card"><div class="step">ПІДГОТОВКА</div><h2>Перед початком фотозвіту</h2><p>Переконайтеся, що бренд-зона підготовлена до фотозвіту:</p><ul><li>Бренд-зона чиста, техніка, графіка та цінники розміщені відповідно до актуальної планограми.</li><li>На всіх демопристроях працює або завантажується демоконтент.</li><li>Аксесуари розміщені відповідно до актуальних Merchandising Guidelines.</li><li>Усі пристрої заряджені та підключені до сигналізації.</li><li>На бренд-зоні відсутні сторонні предмети.</li></ul><label class="check"><input type="checkbox" id="ready" ${state.checked?'checked':''}>Підтверджую, що бренд-зона підготовлена до фотозвіту.</label></section><div class="footer actions"><button id="back">← Назад</button><button class="primary" id="start" ${state.checked?'':'disabled'}>Розпочати →</button></div>`;
-document.getElementById('ready').onchange=e=>{state.checked=e.target.checked;document.getElementById('start').disabled=!state.checked};document.getElementById('back').onclick=()=>{state.screen='store';render()};document.getElementById('start').onclick=()=>{applyPlanogram();state.screen='steps';render()};return;
+document.getElementById('ready').onchange=e=>{state.checked=e.target.checked;document.getElementById('start').disabled=!state.checked};document.getElementById('back').onclick=()=>{if(SKIP_START){goHome();return}state.screen='store';render()};document.getElementById('start').onclick=()=>{applyPlanogram();state.screen='steps';render()};return;
 }
 if(state.screen==='steps'){
 const i=state.step,s=STEPS[i],files=state.photos[i],isDCOTA=i===5;
@@ -412,7 +421,8 @@ document.getElementById('sendReport').onclick=sendReport;
 return;
 }
 if(state.screen==='done'){
-root.innerHTML=`<section class="card"><h2>Звіт надіслано ✅</h2><p>Файли фотозвіту успішно передано для збереження.</p><p><strong>${esc(label(state.store))}</strong></p></section>`;
+root.innerHTML=`<section class="card"><h2>Звіт надіслано ✅</h2><p>Файли фотозвіту успішно передано для збереження.</p><p><strong>${esc(label(state.store))}</strong></p></section><div class="footer"><button class="primary" id="doneHome" style="width:100%">🏠 На головну</button></div>`;
+document.getElementById('doneHome').onclick=goHome;
 return;
 }
 }
@@ -690,6 +700,7 @@ async function restoreDraft(){
   const d=await draftGet('drafts',DRAFT_KIND);if(!d)return;
   if(d.day!==draftKyivDate()){await clearDraft();return} // новий день — мовчки починаємо заново
   const store=STORES.find(s=>s.id===d.storeId)||null;if(!store)return;
+  if(new URLSearchParams(location.search).get('from')==='home'&&state.store&&state.store.id!==store.id)return; // інший магазин
   const files=new Map();
   for(const id of new Set((d.photos||[]).flat().filter(Boolean))){const x=await draftGet('files',id);if(!x||!x.blob)continue;const f=new File([x.blob],x.name||'photo.jpg',{type:x.type||'image/jpeg',lastModified:x.lastModified||Date.now()});draftFileIds.set(f,id);files.set(id,f)}
   state.store=store;state.employee=d.employee||'';state.zone=d.zone||'';state.tables=d.tables||'';state.checked=!!d.checked;
@@ -699,7 +710,7 @@ async function restoreDraft(){
   if(DRAFT_SCREENS.includes(d.screen))state.screen=d.screen;
   draftDay=d.day;
  }catch(e){console.warn('Чернетку не відновлено:',e)}
- finally{draftRestoring=false;render()}
+ finally{draftRestoring=false;render();startFlow()}
 }
 // Якщо додаток відкритий опівночі — мовчки скидаємо чернетку і починаємо заново.
 setInterval(()=>{if(draftDay&&draftDay!==draftKyivDate()&&!reportIdForUpload&&state.screen!=='done'){draftDay='';clearDraft().then(()=>location.reload())}},60000);
@@ -707,14 +718,26 @@ setInterval(()=>{if(draftDay&&draftDay!==draftKyivDate()&&!reportIdForUpload&&st
 // [НОВЕ 12.12.2026] Магазин, вибраний на головному екрані (або ?apid=), підставляється автоматично.
 (function(){let saved=null;try{saved=JSON.parse(localStorage.getItem('promoLastSelection')||'null')}catch(e){}
  const id=new URLSearchParams(location.search).get('apid')||(saved&&saved.storeId);
- const st=STORES.find(s=>s.id===id);if(st&&!state.store)state.store=st})();
+ const st=STORES.find(s=>s.id===id);if(st&&!state.store){state.store=st;if(saved&&saved.storeId===st.id&&typeof saved.employee==='string')state.employee=saved.employee}})();
 // [НОВЕ 12.12.2026] Кнопка «🏠 Головна». Незавершений фотозвіт перед переходом зберігається.
 const HOME_URL='https://nassmess53-del.github.io/apple-materials-app/home/';
-document.getElementById('homeBtn').onclick=()=>{
+function goHome(){
  if(reportIdForUpload&&state.screen!=='done'){alert('Зачекайте, будь ласка, завершення надсилання.');return}
  clearTimeout(draftTimer);
  const save=(!draftRestoring&&DRAFT_SCREENS.includes(state.screen)&&!reportIdForUpload)?saveDraft:()=>Promise.resolve();
  draftChain.then(save).catch(()=>{}).finally(()=>{location.href=HOME_URL});
-};
+}
+document.getElementById('homeBtn').onclick=goHome;
+// [НОВЕ 13.12.2026] Магазин і відповідальний уже вибрані на головному екрані (from=home) —
+// одразу відкриваємо підготовку до фотозвіту. «← Назад» тоді повертає на головний екран.
+const FROM_HOME=new URLSearchParams(location.search).get('from')==='home';
+let SKIP_START=false;
+function startFlow(){
+ if(!FROM_HOME||!state.store||!empOk(state.employee))return;
+ SKIP_START=true;
+ if(directory.status==='idle')loadDirectory(); // бренд-зона і столи з довідника
+ if(state.screen==='store'){state.screen='rules';render()}
+}
+
 try{window.Telegram?.WebApp?.ready();window.Telegram?.WebApp?.expand()}catch(e){}render();restoreDraft();
 </script></body></html>
