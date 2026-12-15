@@ -265,6 +265,16 @@ function planogramFor(store){const p=PLANOGRAMS[planogramKey(store)];return p&&(
 function skipStep(i){const p=planogramFor(state.store);return !!(p&&Array.isArray(p.skip)&&p.skip.includes(PLAN_KEYS[i]))}
 function shownSteps(){return STEPS.map((_,i)=>i).filter(i=>!skipStep(i))}
 function planStage(i){const p=planogramFor(state.store),k=PLAN_KEYS[i];const items=p&&k&&Array.isArray(p[k])&&p[k].length?p[k]:null;return items?{plan:p,items,key:k,required:items.filter(it=>!it.optional).length}:null}
+// [НОВЕ 15.12.2026] Те саме, що applyPlanogram, але зроблені фото залишаються на місці.
+function applyPlanogramKeep(){
+  const plan=planogramFor(state.store),key=plan?planogramKey(state.store):'';
+  if(state.planKey===key)return;
+  state.planKey=key;
+  PLAN_KEYS.forEach((k,i)=>{const kept=state.photos[i].filter(Boolean),items=plan&&Array.isArray(plan[k])?plan[k]:[];
+    const need=plan&&Array.isArray(plan.skip)&&plan.skip.includes(k)?0:(items.filter(it=>!it.optional).length||STEPS[i].min);
+    state.photos[i]=kept.concat(Array(Math.max(0,need-kept.length)).fill(null))});
+  if(skipStep(state.step||0)){const n=shownSteps().find(i=>i>=(state.step||0));if(n!==undefined)state.step=n}
+}
 // Під обрану зону підганяємо кількість фото на етапах 1–3 (лише коли зона змінилася).
 function applyPlanogram(){
   const plan=planogramFor(state.store),key=plan?planogramKey(state.store):'';
@@ -477,7 +487,10 @@ async function loadDirectory(){
     directory.stores=new Map((data.stores||[]).map(s=>[String(s.apid),{zone:String(s.zone||'').trim(),tables:String(s.tables||'').trim(),responsible:String(s.responsible||'').trim()}]));
     directory.employees=[...new Set((data.employees||[]).map(n=>String(n).trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'uk'));
     directory.status='ready';
-    if(state.store&&!state.zone){const keep=state.employee;applyStoreDefaults();if(keep)state.employee=keep}
+    if(state.store&&!state.zone){const keep=state.employee;applyStoreDefaults();if(keep)state.employee=keep;
+      // [НОВЕ 15.12.2026] Довідник довантажився, коли фотозвіт уже почато (натиснули «Розпочати» раніше) —
+      // підставляємо схему бренд-зони, не чіпаючи вже зроблених фото.
+      if(state.screen!=='store'&&state.zone){applyPlanogramKeep();render()}}
   }catch(error){directory.status='error';directory.error=error.message||'Не вдалося завантажити довідник магазинів.'}
   finally{if(state.screen==='store')render()}
 }
